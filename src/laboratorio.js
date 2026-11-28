@@ -61,13 +61,14 @@ export function laboratorio(obter,salvar){
     if(!confirm("Alterar a arquitetura reinicia somente a rede experimental selecionada. Continuar?"))return;
     obter().redes[chave()]=criar("mlp",exemplos(),ocultas);ultimo=null;selecionado=[1,0];salvar();desenhar();
   }
+  $("deep").onclick=()=>{interromper();const m=modelo(true);if(!m||m.tipo!=="mlp")return;if(!confirm("Criar uma arquitetura profunda com seis camadas ocultas? A rede experimental será reiniciada."))return;obter().redes[chave()]=criar("mlp",exemplos(),[6,8,9,9,8,6]);ultimo=null;selecionado=[1,0];salvar();desenhar()};
   $("add").onclick=()=>arquitetura(1);$("remove").onclick=()=>arquitetura(-1);
   $("treinar").onclick=()=>{if(timer!==null){interromper();return}try{if(!modelo(true))throw Error("Ensine uma operação antes.");$("treinar").textContent="Pausar";loop()}catch(e){$("status").textContent=e.message}};
   $("passo").onclick=()=>{interromper();try{passo();salvar()}catch(e){$("status").textContent=e.message}};
   $("reiniciar").onclick=()=>{interromper();if(!exemplos().length)return;if(confirm("Reiniciar apenas esta rede experimental?")){delete obter().redes?.[chave()];ultimo=null;modelo(true);salvar();desenhar()}};
   $("estimular").onclick=()=>{try{const m=modelo(true);if(!m)throw Error("Ensine uma operação antes.");ultimo=frente(m,...entrada());salvar();animar=true;desenhar();animar=false}catch(e){$("status").textContent=e.message}};
   for(const id of ["op","tipo"]){$(id).addEventListener("change",()=>{interromper();ultimo=null;selecionado=[1,0];modelo(true);salvar();desenhar()})}
-  for(const id of ["modo","zoom","a","b","sinais","linhas","brilho"]){$(id).addEventListener("change",()=>{ultimo=null;desenhar()})}
+  for(const id of ["modo","zoom","a","b","sinais","linhas","brilho","signal-speed"]){$(id).addEventListener("change",()=>{ultimo=null;desenhar()})}
   for(const b of document.querySelectorAll("[data-modo-lab]"))b.onclick=()=>{ $("modo").value=b.dataset.modoLab;ultimo=null;desenhar() };
   $("rot-esq").onclick=()=>{angulo-=.25;desenhar()};
   $("rot-dir").onclick=()=>{angulo+=.25;desenhar()};
@@ -130,12 +131,13 @@ export function laboratorio(obter,salvar){
   function desenhar(){
     const m=modelo(),wrap=$("rede"),metricas=$("metricas"),modo=$("modo").value;
     for(const b of document.querySelectorAll("[data-modo-lab]"))b.setAttribute("aria-pressed",String(b.dataset.modoLab===modo));
-    $("add").disabled=$("remove").disabled=!m||m.tipo!=="mlp";
+    $("deep").disabled=$("add").disabled=$("remove").disabled=!m||m.tipo!=="mlp";
     $("rede").closest("#laboratorio").dataset.modo=modo;wrap.replaceChildren();metricas.replaceChildren();
     if(!m){$("status").textContent=exemplos().length?"Clique em Treinar ou Propagar para criar a rede.":"Ensine uma operação para começar.";$("inspecao").textContent="Nenhuma rede experimental ativa.";graficos(null,null);return}
     let f;try{f=ultimo||frente(m,...entrada())}catch(e){$("status").textContent=e.message;return}
+    const amostras=exemplos(),acertos=m.epoca?amostras.filter(e=>Math.abs(frente(m,e.a,e.b).valor-e.r)<=.05*m.escala[2]).length:null;
     const total=f.ativacoes.reduce((s,c)=>s+c.length,0),conexoes=m.camadas.reduce((s,c)=>s+c.w.flat().length,0);
-    for(const [k,v] of [["Unidades",total],["Conexões",conexoes],["Épocas",m.epoca],["Erro treino",m.perdas.length?fmt(m.perdas.at(-1)):"—"],["Saída",fmt(f.valor)],["Impulsos",f.raster?f.raster.flat().reduce((s,v)=>s+v,0):"—"]]){const d=document.createElement("div"),s=document.createElement("strong"),l=document.createElement("small");s.textContent=v;l.textContent=k;d.append(s,l);metricas.append(d)}
+    for(const [k,v] of [["Unidades",total],["Conexões",conexoes],["Épocas",m.epoca],["Erro treino",m.perdas.length?fmt(m.perdas.at(-1)):"—"],["Acerto treino ±5% escala",acertos===null?"—":Math.round(100*acertos/amostras.length)+"%"],["Saída",fmt(f.valor)],["Impulsos",f.raster?f.raster.flat().reduce((s,v)=>s+v,0):"—"]]){const d=document.createElement("div"),s=document.createElement("strong"),l=document.createElement("small");s.textContent=v;l.textContent=k;d.append(s,l);metricas.append(d)}
     $("status").textContent=m.tipo==="snn"?"LIF · pesos de entrada fixos; leitura treinável":"MLP · retropropagação em todas as camadas";
     $("legenda").textContent=modo==="organico"?"Morfologia 3D projetada · geometria ilustrativa":modo==="fluxo"?"Fluxo das contribuições reais":"Arquitetura computacional";
     const S=svg("svg",{viewBox:"0 0 760 440",width:(Number($("zoom").value)*100)+"%",role:"img","aria-label":"Rede experimental com "+total+" unidades"},wrap);
@@ -153,7 +155,7 @@ export function laboratorio(obter,salvar){
         const qtd=modo==="fluxo"?Math.min(5,1+Math.floor(forca*4)):1;
         for(let k=0;k<qtd;k++){const p=svg("circle",{r:Math.min(3.5,1.7+forca),fill:modo==="fluxo"?(l%2?"#ecf956":"#16e3ee"):cor,opacity:.9,style:"filter:"+filtro},S);
           const fase=((k+1)/(qtd+1)+m.epoca*.13)%1;
-          if((animar||modo==="fluxo")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)svg("animateMotion",{path:d,dur:(.65+l*.15)+"s",begin:(-fase*.65)+"s",repeatCount:modo==="fluxo"?"indefinite":"1",fill:"freeze"},p);
+          if((animar||modo==="fluxo")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)svg("animateMotion",{path:d,dur:((.65+l*.15)/Number($("signal-speed").value))+"s",begin:(-fase*.65/Number($("signal-speed").value))+"s",repeatCount:modo==="fluxo"?"indefinite":"1",fill:"freeze"},p);
           else{p.setAttribute("cx",a.x+(b.x-a.x)*fase);p.setAttribute("cy",a.y+(b.y-a.y)*fase)}
         }
       }
