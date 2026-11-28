@@ -1,7 +1,7 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.1 | @copyright 2026 RNCWEB */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.2 | @copyright 2026 RNCWEB */
 // Identidade de origem: 82.78.67.87.69.66
-import {cerebroNovo,ensinar,ensinarFato,registrar,hipoteses,ensinarValidacao} from "./cerebro.js";
-import {abrir,carregar,salvar} from "./memoria.js";
+import {cerebroNovo,ensinar,ensinarFato,registrar,hipoteses,ensinarValidacao,ensinarTesteFinal} from "./cerebro.js";
+import {abrir,carregarSeguro,salvar,listarCopias} from "./memoria.js";
 
 import { laboratorio, restaurarRedes } from "./laboratorio.js";
 import {conversar,ensinarRelacao,restaurarCognicao,cognicaoNova,curiosidade} from "./cognicao.js";
@@ -13,11 +13,11 @@ c.cognicao=cognicaoNova();
 const lab=laboratorio(()=>c,persistir);
 function estado(t){$("estado").textContent=t}
 function elemento(tag,texto,classe){const e=document.createElement(tag);if(texto!==undefined)e.textContent=texto;if(classe)e.className=classe;return e}
-function persistir(){
+function persistir({checkpoint=false}={}){
   atualizar();
   if(!disponivel){estado("Memória indisponível — exporte seu cérebro");return}
   const copia=structuredClone(c);
-  fila=fila.catch(()=>{}).then(()=>salvar(copia)).then(()=>estado("Memória local salva")).catch(()=>estado("Erro ao salvar — exporte seu cérebro"));
+  fila=fila.catch(()=>{}).then(()=>salvar(copia,{checkpoint})).then(()=>estado("Memória local salva")).catch(e=>estado((e?.message||"Erro ao salvar")+" — exporte seu cérebro"));
 }
 function mensagem(autor,texto){
   const box=elemento("div",undefined,"mensagem "+(autor==="Você"?"voce":"ayni"));
@@ -58,7 +58,7 @@ function atualizar(){
   modelos.replaceChildren();memorias.replaceChildren();historico.replaceChildren();
   for(const [nome,o] of Object.entries(c.operacoes)){
     const d=elemento("div",undefined,"registro");
-    d.append(elemento("strong",nome),elemento("p",o.exemplos.length+" exemplos · "+(hipoteses(o.exemplos).length?"hipótese aprendida":"aguardando exemplos variados")+" · "+(o.validacao?.length||0)+" reservados para validação"));
+    d.append(elemento("strong",nome),elemento("p",o.exemplos.length+" exemplos · "+(hipoteses(o.exemplos).length?"hipótese aprendida":"aguardando exemplos variados")+" · "+(o.validacao?.length||0)+" reservados para validação · "+(o.testeFinal?.length||0)+" teste final"));
     if(o.pesos)d.append(elemento("div",o.pesos.map((v,i)=>["viés","a","b","a × b"][i]+": "+Number(v.toPrecision(6))).join("   |   "),"pesos"));
     if(!o.pesos){const h=hipoteses(o.exemplos)[0];if(h)d.append(elemento("div","Hipótese: "+h.tipo,"pesos"))}
     const ult=o.exemplos.slice(-5).map(e=>e.a+", "+e.b+" → "+e.r).join(" · ");
@@ -104,7 +104,7 @@ $("treino").addEventListener("submit",e=>{
     $("a").value="";$("b").value="";$("r").value="";$("a").focus();
   }catch(err){alert(err.message)}
 });
-$("validacao").addEventListener("submit",e=>{e.preventDefault();try{const n=ensinarValidacao(c,$("val-nome").value,$("val-a").valueAsNumber,$("val-b").valueAsNumber,$("val-r").valueAsNumber);registrar(c,"Validação","Amostra reservada");persistir();$("val-a").value="";$("val-b").value="";$("val-r").value="";mensagem("Ayni","Exemplo reservado. Esta operação possui "+n+" exemplos de validação.");}catch(err){alert(err.message)}});
+$("validacao").addEventListener("submit",e=>{e.preventDefault();try{const final=$("val-destino").value==="teste";const n=(final?ensinarTesteFinal:ensinarValidacao)(c,$("val-nome").value,$("val-a").valueAsNumber,$("val-b").valueAsNumber,$("val-r").valueAsNumber);registrar(c,final?"Teste final":"Validação","Amostra reservada");persistir();$("val-a").value="";$("val-b").value="";$("val-r").value="";mensagem("Ayni","Exemplo reservado. Esta operação possui "+n+(final?" exemplos de teste final.":" exemplos de validação."));}catch(err){alert(err.message)}});
 $("fato").addEventListener("submit",e=>{
   e.preventDefault();try{ensinarFato(c,$("chave").value,$("valor").value);persistir();e.target.reset();mensagem("Ayni","Guardei essa informação na memória.")}catch(err){alert(err.message)}
 });
@@ -113,32 +113,41 @@ $("exportar").addEventListener("click",()=>{
   const a=elemento("a");a.href=url;a.download="ayni-cerebro.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 function validar(d){
-  if(d?.versao!==1||!d.operacoes||!Array.isArray(d.fatos)||d.fatos.length>1000||Object.keys(d.operacoes).length>1000)throw Error("Arquivo incompatível.");
+  if(d?.versao!==1||!d.operacoes||typeof d.operacoes!=="object"||Array.isArray(d.operacoes)||!Array.isArray(d.fatos)||d.fatos.length>1000||Object.keys(d.operacoes).length>1000)throw Error("Arquivo incompatível.");
   const novo=cerebroNovo();
   for(const [nome,op] of Object.entries(d.operacoes)){
-    if(!Array.isArray(op.exemplos)||op.exemplos.length>200)throw Error("Operação inválida.");
+    if(!op||!Array.isArray(op.exemplos)||!op.exemplos.length||op.exemplos.length>200)throw Error("Operação inválida.");
     for(const e of op.exemplos)ensinar(novo,nome,e.a,e.b,e.r,{restaurando:true});
     if(op.validacao!==undefined){if(!Array.isArray(op.validacao)||op.validacao.length>50)throw Error("Validação inválida.");for(const e of op.validacao)ensinarValidacao(novo,nome,e.a,e.b,e.r)}
+    if(op.testeFinal!==undefined){if(!Array.isArray(op.testeFinal)||op.testeFinal.length>50)throw Error("Teste final inválido.");for(const e of op.testeFinal)ensinarTesteFinal(novo,nome,e.a,e.b,e.r)}
   }
   for(const f of d.fatos)ensinarFato(novo,f.pergunta,f.resposta);
   if(Number.isSafeInteger(d.testes?.total)&&Number.isSafeInteger(d.testes?.acertos)&&d.testes.total>=d.testes.acertos&&d.testes.acertos>=0)novo.testes=d.testes;
   if(Array.isArray(d.historico))novo.historico=d.historico.filter(h=>typeof h?.tipo==="string"&&typeof h.texto==="string"&&typeof h.data==="string"&&Number.isFinite(Date.parse(h.data))).slice(0,200).map(h=>({tipo:h.tipo.slice(0,80),texto:h.texto.slice(0,2000),data:h.data}));
   restaurarRedes(d,novo);
+  if(d.redes&&Object.keys(d.redes).length!==Object.keys(novo.redes).length)throw Error("Há redes inválidas no arquivo. A memória original foi mantida.");
   restaurarCognicao(d,novo);
   return novo;
 }
 $("importar").addEventListener("click",()=>$("arquivo").click());
 $("arquivo").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{if(f.size>25e6)throw Error("Arquivo muito grande.");const novo=validar(JSON.parse(await f.text()));if(confirm("Substituir a memória atual pelo arquivo importado?")){lab.interromper();c=novo;$("mensagens").replaceChildren();mensagem("Ayni","Cérebro restaurado.");persistir()}}catch(err){alert(err.message)}finally{e.target.value=""}
+  try{if(f.size>25e6)throw Error("Arquivo muito grande.");const novo=validar(JSON.parse(await f.text()));if(confirm("Substituir a memória atual pelo arquivo importado?")){lab.interromper();c=novo;$("mensagens").replaceChildren();mensagem("Ayni","Cérebro restaurado.");persistir({checkpoint:true})}}catch(err){alert(err.message)}finally{e.target.value=""}
+});
+$("copias").addEventListener("click",async()=>{
+  try{
+    await fila.catch(()=>{});const copias=await listarCopias(),root=$("lista-copias");root.replaceChildren();root.hidden=false;
+    if(!copias.length){root.append(elemento("p","Ainda não há cópias anteriores."));return}
+    for(const copia of copias){const d=elemento("div",undefined,"registro");d.append(elemento("strong",new Date(copia.data).toLocaleString("pt-BR")));const b=elemento("button","Restaurar esta cópia");b.onclick=()=>{try{const novo=validar(copia.dados);if(!confirm("Restaurar este estado? A versão atual será mantida em uma cópia local."))return;lab.interromper();c=novo;root.hidden=true;$("mensagens").replaceChildren();mensagem("Ayni","Estado anterior restaurado.");persistir({checkpoint:true})}catch(err){alert(err.message)}};d.append(b);root.append(d)}
+  }catch(e){alert(e.message)}
 });
 $("limpar").addEventListener("click",()=>{
   if(!confirm("Apagar todos os ensinamentos? Exporte uma cópia antes."))return;
-  lab.interromper();c=cerebroNovo();c.cognicao=cognicaoNova();$("mensagens").replaceChildren();mensagem("Ayni","Começando novamente.");persistir();
+  lab.interromper();c=cerebroNovo();c.cognicao=cognicaoNova();$("mensagens").replaceChildren();mensagem("Ayni","Começando novamente.");persistir({checkpoint:true});
 });
 async function iniciar(){
   const controles=[...document.querySelectorAll("button,input,textarea,select")];controles.forEach(e=>e.disabled=true);
-  try{await abrir();const dados=await carregar();if(dados)c=validar(dados);disponivel=true;estado("Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni","Bem-vindo de volta. Meus conhecimentos foram restaurados.");for(const e of (c.cognicao?.episodios||[]).slice(0,20).reverse()){mensagem("Você",e.pergunta);mensagem("Ayni",e.resposta)}}}
+  try{await abrir();const resultado=await carregarSeguro(validar),dados=resultado.dados;if(dados)c=dados;disponivel=true;estado(resultado.recuperado?"Memória recuperada da cópia local":"Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni",resultado.recuperado?"Recuperei uma cópia anterior após detectar uma memória inválida. Exporte uma cópia para garantir a recuperação.":"Bem-vindo de volta. Meus conhecimentos foram restaurados.");for(const e of (c.cognicao?.episodios||[]).slice(0,20).reverse()){mensagem("Você",e.pergunta);mensagem("Ayni",e.resposta)}}}
   catch(e){estado("Memória indisponível — exporte para preservar")}
   finally{atualizar();controles.forEach(e=>e.disabled=false)}
 }
