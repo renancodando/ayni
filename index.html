@@ -46,22 +46,22 @@
     <label>Modelo<select id="lab-tipo"><option value="mlp">Multicamadas · MLP</option><option value="snn">Impulsos · LIF</option></select></label>
     <label class="lab-modo-select">Visualização<select id="lab-modo"><option value="rede">Computacional</option><option value="fluxo">Fluxo sináptico</option><option value="organico">Morfológico 3D ilustrativo</option><option value="cientifico">Científico</option></select></label>
     <label>Taxa de aprendizado<input id="lab-taxa" type="number" min=".001" max=".1" step=".001" value=".03"></label>
-    <label>Épocas por segundo<input id="lab-vel" type="range" min="1" max="30" value="10"></label>
+    <label>Velocidade do sinal<input id="lab-signal-speed" type="range" min=".5" max="3" step=".1" value="1"></label><label>Épocas por segundo<input id="lab-vel" type="range" min="1" max="30" value="10"></label>
     <label>Entrada A<input id="lab-a" type="number" value="1" step="any"></label>
     <label>Entrada B<input id="lab-b" type="number" value="1" step="any"></label>
   </div>
-  <div class="acoes lab-acoes"><button id="lab-treinar" class="primario">Treinar</button><button id="lab-passo">Uma época</button><button id="lab-estimular">Propagar</button><button id="lab-add">+ Camada</button><button id="lab-remove">− Camada</button><button id="lab-reiniciar">Reiniciar rede experimental</button></div>
+  <div class="acoes lab-acoes"><button id="lab-treinar" class="primario">Treinar</button><button id="lab-passo">Uma época</button><button id="lab-estimular">Propagar</button><button id="lab-deep">Rede profunda</button><button id="lab-add">+ Camada</button><button id="lab-remove">− Camada</button><button id="lab-reiniciar">Reiniciar rede experimental</button></div>
   <p id="lab-status" role="status">Ensine uma operação para começar.</p>
   <div class="lab-metricas" id="lab-metricas"></div>
   <div class="lab-palco"><div class="lab-visor"><div class="lab-barra"><span id="lab-legenda">Rede neural</span><label>Zoom<input id="lab-zoom" type="range" min="1" max="3" step=".1" value="1"></label></div><div id="lab-rede" tabindex="0" aria-label="Rede neural interativa"></div><div class="lab-ferramentas"><button id="lab-rot-esq" title="Girar à esquerda">↶</button><button id="lab-rot-dir" title="Girar à direita">↷</button><button id="lab-rot-up" title="Inclinar para cima">↑</button><button id="lab-rot-down" title="Inclinar para baixo">↓</button><button id="lab-fit" title="Ajustar visualização">Ajustar</button><label class="lab-check"><input id="lab-sinais" type="checkbox" checked> Sinais</label><label class="lab-check"><input id="lab-linhas" type="checkbox" checked> Conexões</label><label class="lab-check"><input id="lab-brilho" type="checkbox" checked> Brilho</label></div><p id="lab-inspecao">Selecione um neurônio para inspecionar seus valores.</p></div>
   <div id="lab-graficos" class="lab-graficos">
-    <figure><figcaption>Erro quadrático médio normalizado · treino</figcaption><canvas id="lab-loss" width="440" height="160"></canvas></figure>
-    <figure><figcaption>Matriz sináptica · entrada → primeira camada</figcaption><canvas id="lab-pesos" width="440" height="160"></canvas></figure>
-    <figure><figcaption>Matriz sináptica · última camada → saída</figcaption><canvas id="lab-pesos2" width="440" height="160"></canvas></figure>
-    <figure><figcaption>Raster de impulsos · 32 passos</figcaption><canvas id="lab-raster" width="440" height="160"></canvas></figure>
-    <figure><figcaption>Potencial de membrana · neurônio selecionado</figcaption><canvas id="lab-potencial" width="440" height="160"></canvas></figure>
-    <figure><figcaption>Distribuição dos pesos</figcaption><canvas id="lab-dist" width="440" height="160"></canvas></figure>
-    <figure><figcaption>Ativações / frequência de disparos</figcaption><canvas id="lab-taxas" width="440" height="160"></canvas></figure>
+    <figure class="grafico-perda"><figcaption>Erro quadrático médio normalizado · treino</figcaption><canvas id="lab-loss" width="440" height="160"></canvas></figure>
+    <figure class="grafico-matriz"><figcaption>Matriz sináptica · entrada → primeira camada</figcaption><canvas id="lab-pesos" width="440" height="160"></canvas></figure>
+    <figure class="grafico-saida"><figcaption>Matriz sináptica · última camada → saída</figcaption><canvas id="lab-pesos2" width="440" height="160"></canvas></figure>
+    <figure class="grafico-raster"><figcaption>Raster de impulsos · 32 passos</figcaption><canvas id="lab-raster" width="440" height="160"></canvas></figure>
+    <figure class="grafico-potencial"><figcaption>Potencial de membrana · neurônio selecionado</figcaption><canvas id="lab-potencial" width="440" height="160"></canvas></figure>
+    <figure class="grafico-dist"><figcaption>Distribuição dos pesos</figcaption><canvas id="lab-dist" width="440" height="160"></canvas></figure>
+    <figure class="grafico-taxas"><figcaption>Ativações / frequência de disparos</figcaption><canvas id="lab-taxas" width="440" height="160"></canvas></figure>
   </div>
   </div>
   <p class="dica">MLP: retropropagação em todas as camadas. LIF: impulsos discretos, camada de entrada fixa e leitura treinável. A geometria morfológica 3D é ilustrativa; nós, pesos e impulsos vêm do modelo. Métricas de treino não medem generalização.</p>
