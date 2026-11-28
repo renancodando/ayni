@@ -1,12 +1,15 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.4.0 | @copyright 2026 RNCWEB */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.0 | @copyright 2026 RNCWEB */
 // Identidade de origem: 82.78.67.87.69.66
-import {cerebroNovo,ensinar,ensinarFato,perguntar,registrar} from "./cerebro.js";
+import {cerebroNovo,ensinar,ensinarFato,registrar} from "./cerebro.js";
 import {abrir,carregar,salvar} from "./memoria.js";
 
 import { laboratorio, restaurarRedes } from "./laboratorio.js";
+import {conversar,ensinarRelacao,restaurarCognicao,cognicaoNova} from "./cognicao.js";
+import {renderCognicao,renderMemorias} from "./cognicao-ui.js";
 
 const $=id=>document.getElementById(id);
-let c=cerebroNovo(),disponivel=false,fila=Promise.resolve();
+let c=cerebroNovo(),disponivel=false,fila=Promise.resolve(),atual="conversa";
+c.cognicao=cognicaoNova();
 const lab=laboratorio(()=>c,persistir);
 function estado(t){$("estado").textContent=t}
 function elemento(tag,texto,classe){const e=document.createElement(tag);if(texto!==undefined)e.textContent=texto;if(classe)e.className=classe;return e}
@@ -25,16 +28,19 @@ function mensagem(autor,texto){
   return box
 }
 function painel(id){
+  atual=id;
   if(id!=="laboratorio")lab.interromper();
   document.body.classList.toggle("lab-aberto",id==="laboratorio");
   for(const p of document.querySelectorAll(".painel"))p.hidden=p.id!==id;
   for(const b of document.querySelectorAll("[data-painel]"))b.setAttribute("aria-pressed",String(b.dataset.painel===id));
   lab.atualizar();
+  if(id==="cognicao")atualizarCognicao();if(id==="cerebro")renderMemorias(c);
 }
+function atualizarCognicao(){renderCognicao(c,{remover:r=>{if(!confirm("Remover esta relação?"))return;c.cognicao.relacoes=c.cognicao.relacoes.filter(x=>x!==r);registrar(c,"Revisão de conceito",r.s+" → "+r.o);persistir()},responder:item=>{painel("ensino");if(item.acao==="operacao"){$("nome").value=item.nome;$("a").focus()}else if(item.acao==="conceito"){$("rel-s").value=item.nome;$("rel-o").focus()}else{$("chave").value=item.texto;$("valor").focus()}}})}
 function atualizar(){
   lab.atualizar();
   $("nops").textContent=Object.values(c.operacoes).filter(o=>o.pesos).length;
-  $("nfatos").textContent=c.fatos.length;
+  $("nfatos").textContent=c.fatos.length+(c.cognicao?.relacoes.length||0);
   $("ntestes").textContent=c.testes.total?c.testes.acertos+"/"+c.testes.total:"0";
   const modelos=$("modelos"),memorias=$("memorias"),historico=$("historico");
   modelos.replaceChildren();memorias.replaceChildren();historico.replaceChildren();
@@ -50,6 +56,7 @@ function atualizar(){
   if(!modelos.children.length)modelos.append(elemento("p","Nenhuma operação ensinada."));
   if(!memorias.children.length)memorias.append(elemento("p","Nenhuma memória."));
   if(!historico.children.length)historico.append(elemento("p","Nenhuma experiência registrada."));
+  if(atual==="cognicao")atualizarCognicao();if(atual==="cerebro")renderMemorias(c);
 }
 function feedback(box,res){
   if(res.tipo!=="inferencia")return;
@@ -72,8 +79,10 @@ function feedback(box,res){
 for(const b of document.querySelectorAll("[data-painel]"))b.addEventListener("click",()=>painel(b.dataset.painel));
 $("pergunta").addEventListener("submit",e=>{
   e.preventDefault();const t=$("texto").value.trim();if(!t)return;
-  mensagem("Você",t);const res=perguntar(c,t);feedback(mensagem("Ayni",res.texto),res);$("texto").value="";
+  mensagem("Você",t);const res=conversar(c,t);const box=mensagem("Ayni",res.texto);if(res.nivel)box.append(elemento("small",res.nivel,"cog-etiqueta"));if(res.detalhes?.length){const d=elemento("details",undefined,"resposta-prova");d.append(elemento("summary","Ver raciocínio"));for(const passo of res.detalhes)d.append(elemento("p",passo));box.append(d)}feedback(box,res);$("texto").value="";persistir();
 });
+for(const b of document.querySelectorAll("[data-exemplo]"))b.onclick=()=>{$("texto").value=b.dataset.exemplo;$("texto").focus()};
+$("relacao").addEventListener("submit",e=>{e.preventDefault();try{const r=ensinarRelacao(c,$("rel-s").value,$("rel-tipo").value,$("rel-o").value);persistir();e.target.reset();mensagem("Ayni","Aprendi: "+r.s+(r.tipo==="isa"?" é ":" não é ")+r.o+".")}catch(err){alert(err.message)}});
 $("treino").addEventListener("submit",e=>{
   e.preventDefault();
   try{
@@ -100,6 +109,7 @@ function validar(d){
   if(Number.isSafeInteger(d.testes?.total)&&Number.isSafeInteger(d.testes?.acertos)&&d.testes.total>=d.testes.acertos&&d.testes.acertos>=0)novo.testes=d.testes;
   if(Array.isArray(d.historico))novo.historico=d.historico.filter(h=>typeof h?.tipo==="string"&&typeof h.texto==="string"&&typeof h.data==="string"&&Number.isFinite(Date.parse(h.data))).slice(0,200).map(h=>({tipo:h.tipo.slice(0,80),texto:h.texto.slice(0,2000),data:h.data}));
   restaurarRedes(d,novo);
+  restaurarCognicao(d,novo);
   return novo;
 }
 $("importar").addEventListener("click",()=>$("arquivo").click());
@@ -109,11 +119,11 @@ $("arquivo").addEventListener("change",async e=>{
 });
 $("limpar").addEventListener("click",()=>{
   if(!confirm("Apagar todos os ensinamentos? Exporte uma cópia antes."))return;
-  lab.interromper();c=cerebroNovo();$("mensagens").replaceChildren();mensagem("Ayni","Começando novamente.");persistir();
+  lab.interromper();c=cerebroNovo();c.cognicao=cognicaoNova();$("mensagens").replaceChildren();mensagem("Ayni","Começando novamente.");persistir();
 });
 async function iniciar(){
-  const controles=[...document.querySelectorAll("button,input,textarea")];controles.forEach(e=>e.disabled=true);
-  try{await abrir();const dados=await carregar();if(dados)c=validar(dados);disponivel=true;estado("Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni","Bem-vindo de volta. Meus conhecimentos foram restaurados.")}}
+  const controles=[...document.querySelectorAll("button,input,textarea,select")];controles.forEach(e=>e.disabled=true);
+  try{await abrir();const dados=await carregar();if(dados)c=validar(dados);disponivel=true;estado("Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni","Bem-vindo de volta. Meus conhecimentos foram restaurados.");for(const e of (c.cognicao?.episodios||[]).slice(0,20).reverse()){mensagem("Você",e.pergunta);mensagem("Ayni",e.resposta)}}}
   catch(e){estado("Memória indisponível — exporte para preservar")}
   finally{atualizar();controles.forEach(e=>e.disabled=false)}
 }
