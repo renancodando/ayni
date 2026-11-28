@@ -50,7 +50,7 @@ export function aprenderPontes(c,alvo){
   }
   let grupo=[];
   for(let i=0;i<Math.min(4,ex.length-2,fontes.length);i++){
-    const candidatos=fontes.filter(f=>!grupo.includes(f)).map(f=>testar([...grupo,f])).filter(Boolean).sort((a,b)=>a.mse-b.mse||a.treino-b.treino);
+    const candidatos=fontes.filter(f=>!grupo.includes(f)&&grupo.reduce((s,x)=>s+contagem(x.m).unidades,contagem(f.m).unidades)<=CAPACIDADE_ATIVA).map(f=>testar([...grupo,f])).filter(Boolean).sort((a,b)=>a.mse-b.mse||a.treino-b.treino);
     const n=candidatos[0];if(!n||melhor&&n.mse>=melhor.mse-1e-10)break;melhor=n;grupo=n.grupo;
   }
   if(!melhor||melhor.maximo>.05||!(melhor.mse+1e-12<baseline)){
@@ -63,9 +63,10 @@ export function aprenderPontes(c,alvo){
 export function consultarPonte(c,alvo,a,b){
   const p=c.modular?.pontes?.[alvo],op=Object.hasOwn(c.operacoes,alvo)?c.operacoes[alvo]:null;
   if(!p||!op||p.assinatura!==assinaturaAlvo(op)||!dentro(op.exemplos,a,b))return null;
-  const sinais=[];let valor=p.vies;
+  const sinais=[];let valor=p.vies,unidades=0;
   for(const f of p.fontes){const fonte=redeElegivel(c,f.chave);
     if(!fonte||assinatura(fonte.m)!==f.assinatura||!dentro(fonte.op.exemplos,a,b))return null;
+    unidades+=contagem(fonte.m).unidades;if(unidades>CAPACIDADE_ATIVA)return null;
     const bruto=frente(fonte.m,a,b).valor,sinal=bruto/f.escala,produto=sinal*f.peso;if(!Number.isFinite(produto))return null;
     valor+=produto;sinais.push({origem:f.chave,bruto,sinal,peso:f.peso,produto});
   }
@@ -90,7 +91,7 @@ export function registrarFluxo(c,texto,r,contextoUsado=false){
     if(r.modelo&&["mlp","snn","ponte"].includes(r.modelo))fluxo.push({origem:r.modelo==="ponte"?"ponte:"+r.nome:r.nome+":"+r.modelo,destino:"Raciocínio",dado:"Estimativa "+r.valor});
     fluxo.push({origem:"Raciocínio",destino:"Autoavaliação",dado:r.nivel||r.tipo});
   }
-  fluxo.push({origem:"Autoavaliação",destino:"Saída",dado:r.texto.slice(0,300)});
+  fluxo.push({origem:r.tipo==="ensino"||r.tipo==="memoria"?"Memória":"Autoavaliação",destino:"Saída",dado:r.texto.slice(0,300)});
   d.fluxo=fluxo.slice(0,60);
   if(Number.isFinite(r.valor)&&Math.abs(r.valor)<=1e6)d.contexto={valor:r.valor,operacao:r.nome||null,texto:r.texto.slice(0,300)};
 }
