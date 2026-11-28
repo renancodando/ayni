@@ -7,7 +7,7 @@
   <meta name="author" content="RNCWEB — Renan Pereira Fabres">
   <meta name="copyright" content="2026 RNCWEB">
   <meta name="application-name" content="Ayni">
-  <meta name="version" content="0.5.2">
+  <meta name="version" content="0.6.0">
   <meta name="date" content="2026-11-28">
   <meta name="description" content="Laboratório cognitivo local, experimental e educacional.">
   <meta name="project-id" content="rncweb.ayni">
@@ -18,7 +18,7 @@
   <script type="module" src="src/app.js"></script>
 </head>
 <body>
-<header><a class="marca" href="./">ayni<span>.</span></a><small>SISTEMA COGNITIVO / 0.5.2</small><span id="estado" role="status">Abrindo memória…</span></header>
+<header><a class="marca" href="./">ayni<span>.</span></a><small>SISTEMA COGNITIVO / 0.6.0</small><span id="estado" role="status">Abrindo memória…</span></header>
 <main>
 <nav class="navegacao" aria-label="Áreas da Ayni">
 <button data-painel="conversa" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H4l1.8-4A8 8 0 1 1 20 11Z"/></svg><span>Conversar</span></button>
@@ -26,6 +26,7 @@
 <button data-painel="cognicao" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m10 8-4 7m8-7 4 7M8 18h8"/></svg><span>Cognição</span></button>
 <button data-painel="cerebro" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Memória</span></button>
 <button data-painel="laboratorio" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="m7 7 4 4m-4 6 4-4m2-2 4-4m-4 6 4 4"/></svg><span>Rede neural</span></button>
+<button data-painel="modular" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="m6 7 4 3m8-3-4 3M6 17l4-3m8 3-4-3"/></svg><span>Cérebro global</span></button>
 </nav>
   <aside class="identidade">
     <div class="habitat" aria-hidden="true"><div class="halo"></div><div class="robo"><div class="antena"></div><div class="cabeca"><div class="rosto"><i></i><i></i><b></b></div></div><div class="corpo"><em></em></div><div class="braco esquerdo"></div><div class="braco direito"></div><div class="pes"></div></div><div class="chao"></div></div>
@@ -52,6 +53,7 @@
 <article class="superficie"><div class="secao-cab"><span>02</span><h3>Curiosidade</h3></div><p>Questões geradas a partir das lacunas encontradas.</p><div id="cog-duvidas" class="cog-lista"></div></article>
 <article class="superficie cog-rastro"><div class="secao-cab"><span>03</span><h3>Último raciocínio</h3></div><p>Memória operacional: evidências e etapas da última consulta.</p><div id="cog-rastro"></div></article></div>
 </section>
+    <section id="modular" class="painel" hidden><div class="titulo"><div class="rotulo">04 / ARQUITETURA MODULAR</div><h2>Cérebro global</h2><p>Redes reais, pontes aprendidas e fluxo da última interação. A arquitetura simbólica coordena os módulos; os sinais das pontes são numéricos.</p></div><div id="mod-metricas" class="cog-metricas"></div><div class="mod-grid"><article class="superficie mod-mapa"><div class="secao-cab"><span>01</span><h3>Conexões entre redes</h3></div><p>Selecione uma região para ver seus parâmetros. Linhas representam pontes aprendidas; redes sem ligação continuam independentes.</p><div id="mod-grafo"></div><div id="mod-info" aria-live="polite"></div></article><article class="superficie"><div class="secao-cab"><span>02</span><h3>Transferência de conhecimento</h3></div><p>Selecione uma operação de destino. Ayni testa sinais de outras redes validadas, mantendo apenas combinações aprovadas.</p><form id="mod-aprender"><label>Destino<select id="mod-alvo"></select></label><button class="primario">Aprender / reajustar pontes</button></form><p id="mod-status" role="status"></p><div id="mod-pontes"></div></article><article class="superficie"><div class="secao-cab"><span>03</span><h3>Memória temporal</h3></div><div id="mod-contexto"></div><p>Experimente: <code>somar(último resultado; 5)</code>, após ensinar a operação.</p></article><article class="superficie"><div class="secao-cab"><span>04</span><h3>Fluxo cognitivo real</h3></div><div id="mod-fluxo" class="mod-lista"></div></article><article class="superficie"><div class="secao-cab"><span>05</span><h3>Diário de pontes</h3></div><div id="mod-eventos" class="mod-lista"></div></article></div></section>
     <section id="cerebro" class="painel" hidden><div class="titulo"><div class="rotulo">04 / INSPEÇÃO</div><h2>Memórias da Ayni</h2><p>Conhecimento dividido por função, com histórico e rastreabilidade.</p></div><div class="mem-grid"><article class="superficie"><div class="secao-cab"><span>01</span><h3>Procedimental</h3></div><p>Operações aprendidas e seus parâmetros.</p><div id="modelos"></div></article><article class="superficie"><div class="secao-cab"><span>02</span><h3>Semântica</h3></div><p>Fatos, conceitos e relações.</p><div id="memorias"></div><div id="mem-relacoes"></div></article><article class="superficie"><div class="secao-cab"><span>03</span><h3>Episódica</h3></div><p>Conversas recentes e experiências de aprendizagem.</p><div id="mem-episodios"></div><div id="historico"></div></article><article class="superficie"><div class="secao-cab"><span>04</span><h3>Operacional</h3></div><p>Última consulta processada.</p><div id="mem-operacional"></div></article></div><section class="superficie"><h3>Recuperação local</h3><p>Até cinco estados anteriores, mantidos no navegador. Não substituem a exportação para um arquivo externo.</p><button id="copias">Ver cópias anteriores</button><div id="lista-copias" hidden></div></section><button id="limpar" class="perigo">Reiniciar cérebro</button></section>
 <section id="laboratorio" class="painel" hidden>
   <div class="lab-topo"><div><small>AYNI / LABORATÓRIO NEURAL</small><h2>Arquitetura neural</h2></div><div class="lab-modos" aria-label="Modos de visualização"><button data-modo-lab="organico">01 · Morfologia</button><button data-modo-lab="fluxo">02 · Fluxo</button><button data-modo-lab="rede">03 · Arquitetura</button><button data-modo-lab="cientifico">04 · Ciência</button></div><button id="lab-full">Tela cheia</button></div>
@@ -78,9 +80,9 @@
     <figure class="grafico-taxas"><figcaption>Ativações / frequência de disparos</figcaption><canvas id="lab-taxas" width="440" height="160"></canvas></figure>
   </div>
   </div>
-  <section id="lab-evolucao" class="lab-evolucao" hidden><div class="lab-evolucao-top"><div><small>PLASTICIDADE ESTRUTURAL</small><h3>Diário de evolução</h3></div><span id="lab-evolucao-resumo"></span></div><p>Mutações exigem pelo menos dois exemplos de validação separados, cadastrados em Ensinar. O candidato é comparado à rede-controle no treino e na validação. MLP apenas.</p><div id="lab-eventos"></div></section>
+  <section id="lab-evolucao" class="lab-evolucao" hidden><div class="lab-evolucao-top"><div><small>PLASTICIDADE ESTRUTURAL</small><h3>Diário de evolução</h3></div><span id="lab-evolucao-resumo"></span></div><p>Mutações exigem pelo menos dois exemplos de validação separados, cadastrados em Ensinar. O candidato é comparado à rede-controle no treino e na validação. MLP e SNN, com mutações avaliadas.</p><div id="lab-eventos"></div></section>
   <p class="dica">MLP: retropropagação em todas as camadas. LIF: impulsos discretos, camada de entrada fixa e leitura treinável. A geometria morfológica 3D é ilustrativa; nós, pesos e impulsos vêm do modelo. Métricas de treino não medem generalização. Validação é reutilizada na seleção de modelos e não equivale a teste final independente.</p>
 </section>
   </section>
-</main><footer><span>AYNI · SISTEMA EXPERIMENTAL</span><span>Dados locais · IndexedDB · RNCWEB / 0.5.2</span></footer>
+</main><footer><span>AYNI · SISTEMA EXPERIMENTAL</span><span>Dados locais · IndexedDB · RNCWEB / 0.6.0</span></footer>
 </body></html>
