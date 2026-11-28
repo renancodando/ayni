@@ -7,7 +7,7 @@
   <meta name="author" content="RNCWEB — Renan Pereira Fabres">
   <meta name="copyright" content="2026 RNCWEB">
   <meta name="application-name" content="Ayni">
-  <meta name="version" content="0.6.0">
+  <meta name="version" content="0.6.1">
   <meta name="date" content="2026-11-28">
   <meta name="description" content="Laboratório cognitivo local, experimental e educacional.">
   <meta name="project-id" content="rncweb.ayni">
@@ -18,7 +18,7 @@
   <script type="module" src="src/app.js"></script>
 </head>
 <body>
-<header><a class="marca" href="./">ayni<span>.</span></a><small>SISTEMA COGNITIVO / 0.6.0</small><span id="estado" role="status">Abrindo memória…</span></header>
+<header><a class="marca" href="./">ayni<span>.</span></a><small>SISTEMA COGNITIVO / 0.6.1</small><span id="estado" role="status">Abrindo memória…</span></header>
 <main>
 <nav class="navegacao" aria-label="Áreas da Ayni">
 <button data-painel="conversa" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H4l1.8-4A8 8 0 1 1 20 11Z"/></svg><span>Conversar</span></button>
@@ -57,6 +57,7 @@
     <section id="cerebro" class="painel" hidden><div class="titulo"><div class="rotulo">04 / INSPEÇÃO</div><h2>Memórias da Ayni</h2><p>Conhecimento dividido por função, com histórico e rastreabilidade.</p></div><div class="mem-grid"><article class="superficie"><div class="secao-cab"><span>01</span><h3>Procedimental</h3></div><p>Operações aprendidas e seus parâmetros.</p><div id="modelos"></div></article><article class="superficie"><div class="secao-cab"><span>02</span><h3>Semântica</h3></div><p>Fatos, conceitos e relações.</p><div id="memorias"></div><div id="mem-relacoes"></div></article><article class="superficie"><div class="secao-cab"><span>03</span><h3>Episódica</h3></div><p>Conversas recentes e experiências de aprendizagem.</p><div id="mem-episodios"></div><div id="historico"></div></article><article class="superficie"><div class="secao-cab"><span>04</span><h3>Operacional</h3></div><p>Última consulta processada.</p><div id="mem-operacional"></div></article></div><section class="superficie"><h3>Recuperação local</h3><p>Até cinco estados anteriores, mantidos no navegador. Não substituem a exportação para um arquivo externo.</p><button id="copias">Ver cópias anteriores</button><div id="lista-copias" hidden></div></section><button id="limpar" class="perigo">Reiniciar cérebro</button></section>
 <section id="laboratorio" class="painel" hidden>
   <div class="lab-topo"><div><small>AYNI / LABORATÓRIO NEURAL</small><h2>Arquitetura neural</h2></div><div class="lab-modos" aria-label="Modos de visualização"><button data-modo-lab="organico">01 · Morfologia</button><button data-modo-lab="fluxo">02 · Fluxo</button><button data-modo-lab="rede">03 · Arquitetura</button><button data-modo-lab="cientifico">04 · Ciência</button></div><button id="lab-full">Tela cheia</button></div>
+  <div id="lab-demo-aviso" class="lab-demo-aviso" hidden><strong>Demonstração isolada</strong><span>Treinamento real em exemplos de soma, com pesos, ativações e erros calculados. Esta sessão não ensina nem altera os conhecimentos da Ayni. Para trabalhar com sua memória, selecione uma operação que você ensinou.</span></div>
   <div class="lab-controles">
     <label>Operação<select id="lab-op"></select></label>
     <label>Modelo<select id="lab-tipo"><option value="mlp">MLP · rede adaptativa</option><option value="snn">Impulsos · LIF</option></select></label>
@@ -74,15 +75,17 @@
     <figure class="grafico-perda"><figcaption>Erro quadrático médio normalizado · treino</figcaption><canvas id="lab-loss" width="440" height="160"></canvas></figure>
     <figure class="grafico-matriz"><figcaption>Matriz sináptica · entrada → primeira camada</figcaption><canvas id="lab-pesos" width="440" height="160"></canvas></figure>
     <figure class="grafico-saida"><figcaption>Matriz sináptica · última camada → saída</figcaption><canvas id="lab-pesos2" width="440" height="160"></canvas></figure>
-    <figure class="grafico-raster"><figcaption>Raster de impulsos · 32 passos</figcaption><canvas id="lab-raster" width="440" height="160"></canvas></figure>
-    <figure class="grafico-potencial"><figcaption>Potencial de membrana · neurônio selecionado</figcaption><canvas id="lab-potencial" width="440" height="160"></canvas></figure>
+    <figure class="grafico-raster"><figcaption id="lab-raster-titulo">Raster de impulsos · 32 passos</figcaption><canvas id="lab-raster" width="440" height="160"></canvas></figure>
+    <figure class="grafico-potencial"><figcaption id="lab-potencial-titulo">Potencial de membrana · neurônio selecionado</figcaption><canvas id="lab-potencial" width="440" height="160"></canvas></figure>
     <figure class="grafico-dist"><figcaption>Distribuição dos pesos</figcaption><canvas id="lab-dist" width="440" height="160"></canvas></figure>
+    <figure class="grafico-previsoes"><figcaption>Previsão × esperado · verde / dourado</figcaption><canvas id="lab-previsoes" width="440" height="160"></canvas></figure>
+    <figure class="grafico-erros"><figcaption>Erro por amostra · previsão − esperado</figcaption><canvas id="lab-erro-amostras" width="440" height="160"></canvas></figure>
     <figure class="grafico-taxas"><figcaption>Ativações / frequência de disparos</figcaption><canvas id="lab-taxas" width="440" height="160"></canvas></figure>
   </div>
   </div>
   <section id="lab-evolucao" class="lab-evolucao" hidden><div class="lab-evolucao-top"><div><small>PLASTICIDADE ESTRUTURAL</small><h3>Diário de evolução</h3></div><span id="lab-evolucao-resumo"></span></div><p>Mutações exigem pelo menos dois exemplos de validação separados, cadastrados em Ensinar. O candidato é comparado à rede-controle no treino e na validação. MLP e SNN, com mutações avaliadas.</p><div id="lab-eventos"></div></section>
-  <p class="dica">MLP: retropropagação em todas as camadas. LIF: impulsos discretos, camada de entrada fixa e leitura treinável. A geometria morfológica 3D é ilustrativa; nós, pesos e impulsos vêm do modelo. Métricas de treino não medem generalização. Validação é reutilizada na seleção de modelos e não equivale a teste final independente.</p>
+  <p class="dica">MLP: retropropagação em todas as camadas. LIF: impulsos discretos, pesos de entrada adaptáveis por mutações e leitura treinável. A geometria morfológica 3D é ilustrativa; nós, pesos e impulsos vêm do modelo. Métricas de treino não medem generalização. Validação é reutilizada na seleção de modelos e não equivale a teste final independente.</p>
 </section>
   </section>
-</main><footer><span>AYNI · SISTEMA EXPERIMENTAL</span><span>Dados locais · IndexedDB · RNCWEB / 0.6.0</span></footer>
+</main><footer><span>AYNI · SISTEMA EXPERIMENTAL</span><span>Dados locais · IndexedDB · RNCWEB / 0.6.1</span></footer>
 </body></html>
