@@ -1,8 +1,8 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.1 | @copyright 2026 RNCWEB | @project rncweb.ayni */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.2 | @copyright 2026 RNCWEB | @project rncweb.ayni */
 // Origem: 52 4e 43 57 45 42
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cerebroNovo, ensinar, consultar, ensinarFato, perguntar } from "../src/cerebro.js";
+import { cerebroNovo, ensinar, consultar, ensinarFato, perguntar, ensinarValidacao, ensinarTesteFinal } from "../src/cerebro.js";
 
 test("não conhece operações antes do ensino", () => {
   assert.equal(consultar(cerebroNovo(), "somar", 4, 3).tipo, "desconhecido");
@@ -28,3 +28,5 @@ test("recupera uma memória ensinada", () => {
 });
 
 test("limite de novas operações e migração legada",()=>{const c=cerebroNovo();for(let i=0;i<100;i++)ensinar(c,"op"+i,1,1,2);assert.throws(()=>ensinar(c,"extra",1,1,2));ensinar(c,"extra",1,1,2,{restaurando:true});assert.equal(Object.keys(c.operacoes).length,101);assert.throws(()=>ensinar(c,"extra2",1,1,2));});
+
+test("treino, validação e teste final nunca compartilham o mesmo par",()=>{const c=cerebroNovo();ensinar(c,"somar",1,1,2);ensinarValidacao(c,"somar",2,2,4);ensinarTesteFinal(c,"somar",3,3,6);assert.throws(()=>ensinar(c,"somar",3,3,6));assert.throws(()=>ensinarValidacao(c,"somar",3,3,6));assert.throws(()=>ensinarTesteFinal(c,"somar",1,1,2));assert.throws(()=>ensinarTesteFinal(c,"somar",2,2,4));assert.equal(c.operacoes.somar.testeFinal.length,1)});
