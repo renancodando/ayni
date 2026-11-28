@@ -4,7 +4,7 @@ import {cerebroNovo,ensinar,ensinarFato,registrar} from "./cerebro.js";
 import {abrir,carregar,salvar} from "./memoria.js";
 
 import { laboratorio, restaurarRedes } from "./laboratorio.js";
-import {conversar,ensinarRelacao,restaurarCognicao,cognicaoNova} from "./cognicao.js";
+import {conversar,ensinarRelacao,restaurarCognicao,cognicaoNova,curiosidade} from "./cognicao.js";
 import {renderCognicao,renderMemorias} from "./cognicao-ui.js";
 
 const $=id=>document.getElementById(id);
@@ -34,9 +34,20 @@ function painel(id){
   for(const p of document.querySelectorAll(".painel"))p.hidden=p.id!==id;
   for(const b of document.querySelectorAll("[data-painel]"))b.setAttribute("aria-pressed",String(b.dataset.painel===id));
   lab.atualizar();
-  if(id==="cognicao")atualizarCognicao();if(id==="cerebro")renderMemorias(c);
+  if(id==="cognicao")atualizarCognicao();if(id==="cerebro")renderMemorias(c);if(id==="conversa")atualizarCuriosidade();
 }
-function atualizarCognicao(){renderCognicao(c,{remover:r=>{if(!confirm("Remover esta relação?"))return;c.cognicao.relacoes=c.cognicao.relacoes.filter(x=>x!==r);registrar(c,"Revisão de conceito",r.s+" → "+r.o);persistir()},responder:item=>{painel("ensino");if(item.acao==="operacao"){$("nome").value=item.nome;$("a").focus()}else if(item.acao==="conceito"){$("rel-s").value=item.nome;$("rel-o").focus()}else{$("chave").value=item.texto;$("valor").focus()}}})}
+function responderCuriosidade(item){
+  if(item.acao==="revisar"){painel("cognicao");return}
+  painel("ensino");
+  if(item.acao==="operacao"){$("nome").value=item.nome;$("a").focus()}
+  else if(item.acao==="conceito"){$("rel-s").value=item.nome;$("rel-o").focus()}
+  else{$("chave").value=item.texto;$("valor").focus()}
+}
+function atualizarCuriosidade(){
+  const item=curiosidade(c)[0],box=$("cog-pergunta-ativa");box.hidden=!item;
+  if(item){$("cog-pergunta-texto").textContent=item.texto;$("cog-pergunta-acao").textContent=item.acao==="revisar"?"Revisar":"Ensinar";$("cog-pergunta-acao").onclick=()=>responderCuriosidade(item)}
+}
+function atualizarCognicao(){renderCognicao(c,{remover:r=>{if(!confirm("Remover esta relação?"))return;c.cognicao.relacoes=c.cognicao.relacoes.filter(x=>x!==r);registrar(c,"Revisão de conceito",r.s+" → "+r.o);persistir()},responder:responderCuriosidade})}
 function atualizar(){
   lab.atualizar();
   $("nops").textContent=Object.values(c.operacoes).filter(o=>o.pesos).length;
@@ -56,7 +67,7 @@ function atualizar(){
   if(!modelos.children.length)modelos.append(elemento("p","Nenhuma operação ensinada."));
   if(!memorias.children.length)memorias.append(elemento("p","Nenhuma memória."));
   if(!historico.children.length)historico.append(elemento("p","Nenhuma experiência registrada."));
-  if(atual==="cognicao")atualizarCognicao();if(atual==="cerebro")renderMemorias(c);
+  if(atual==="cognicao")atualizarCognicao();if(atual==="cerebro")renderMemorias(c);if(atual==="conversa")atualizarCuriosidade();
 }
 function feedback(box,res){
   if(res.tipo!=="inferencia")return;
