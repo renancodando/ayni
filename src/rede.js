@@ -190,20 +190,21 @@ function candidatoLinear(m,ex,val){
   const coef=A.map(r=>r[3]);if(!linhas.every(r=>Math.abs(coef[0]+coef[1]*r[1]+coef[2]*r[2]-r[3])<1e-8))return m;
   const n=clonar(m);n.ativacao="linear";
   // Procura dois caminhos separados, mantendo as máscaras estruturais.
-  function caminho(l,i,ocupados){
+  function caminho(l,i,ocupados,falhas=new Set()){
+    const chave=l+":"+i;if(falhas.has(chave))return null;
     const c=n.camadas[l];if(l===n.camadas.length-1)return c.ativa?.[0]?.[i]===false?null:[0];
-    for(let j=0;j<c.w.length;j++){if(c.ativa?.[j]?.[i]===false||ocupados?.[l]===j)continue;const resto=caminho(l+1,j,ocupados);if(resto)return [j,...resto]}return null;
+    for(let j=0;j<c.w.length;j++){if(c.ativa?.[j]?.[i]===false||ocupados?.[l]===j)continue;const resto=caminho(l+1,j,ocupados,falhas);if(resto)return [j,...resto]}falhas.add(chave);return null;
   }
   const a=caminho(0,0),b=a&&caminho(0,1,a);if(!a||!b)return m;
   for(const c of n.camadas){c.w.forEach(r=>r.fill(0));c.b.fill(0)}
   for(const [input,rota] of [[0,a],[1,b]]){let i=input;rota.forEach((j,l)=>{n.camadas[l].w[j][i]=l===rota.length-1?coef[input+1]:1;i=j})}
   n.camadas.at(-1).b[0]=coef[0];
   const treino=erroRede(n,ex),v=erroRede(n,val),antes=erroRede(m,val);
-  if(!validarRede(n)||treino>1e-12||!(v+1e-12<antes)||v>erroRede(m,ex)+1e-8)return m;
+  if(!validarRede(n)||treino>1e-12||!(v+1e-12<antes)||v>1e-12)return m;
   n.perdas=[...n.perdas.slice(-299),treino];n.revisaoPendente=false;return n;
 }
 function treinarSeguro(m,ex,taxa,val=[],mutar=false,somenteEvoluir=false){
-  if(!validarRede(m)||!ex.length)throw Error("Rede inválida.");
+  if(!validarRede(m)||!Array.isArray(ex)||!ex.length||!Number.isFinite(taxa)||taxa<=0||taxa>.1)throw Error("Rede ou taxa inválida.");
   const separado=validacaoSeparada(ex,val),base=erroRede(m,ex),baseVal=separado?erroRede(m,val):0;
   for(let tentativa=0;tentativa<4;tentativa++){
     const t=taxa/2**tentativa;let n=clonar(m);
