@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.1 | @copyright 2026 RNCWEB | @project rncweb.ayni */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.2 | @copyright 2026 RNCWEB | @project rncweb.ayni */
 // Identidade de origem: \u0052\u004e\u0043\u0057\u0045\u0042
 function normalizar(t){return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g," ")}
 
@@ -25,7 +25,7 @@ function registrar(c,tipo,texto){c.historico.unshift({tipo,texto,data:new Date()
 function ensinar(c,nome,a,b,r,{restaurando=false}={}){
   nome=normalizar(nome);if(!/^[a-z][a-z0-9 -]{0,39}$/.test(nome)||["__proto__","constructor","prototype"].includes(nome)||![a,b,r].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))throw Error("Nome ou números inválidos (limite: 1 milhão).");
   if(!Object.hasOwn(c.operacoes,nome)){if(Object.keys(c.operacoes).length>=(restaurando?1000:100))throw Error("Limite de 100 operações. Exporte antes de reorganizar.");c.operacoes[nome]={exemplos:[],pesos:null};}
-  const op=c.operacoes[nome];if(op.validacao?.some(e=>e.a===a&&e.b===b))throw Error("Este par está reservado para validação. Use outro exemplo.");const anterior=op.exemplos.find(e=>e.a===a&&e.b===b);
+  const op=c.operacoes[nome];if([...op.validacao||[],...op.testeFinal||[]].some(e=>e.a===a&&e.b===b))throw Error("Este par está reservado para avaliação. Use outro exemplo.");const anterior=op.exemplos.find(e=>e.a===a&&e.b===b);
   if(anterior)anterior.r=r;else {if(op.exemplos.length>=200)throw Error("Limite de 200 exemplos por operação.");op.exemplos.push({a,b,r})}
   op.pesos=ajustar(op.exemplos,3)||ajustar(op.exemplos,4);
   registrar(c,"Ensino",nome+": "+a+", "+b+" → "+r);
@@ -69,10 +69,19 @@ function hipoteses(ex){
 function ensinarValidacao(c,nome,a,b,r){
   nome=normalizar(nome);const op=Object.hasOwn(c.operacoes,nome)?c.operacoes[nome]:null;
   if(!op||![a,b,r].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))throw Error("Operação ou valores inválidos.");
-  if(op.exemplos.some(e=>e.a===a&&e.b===b))throw Error("Validação exige uma entrada que nunca foi ensinada.");
+  if([...op.exemplos,...op.testeFinal||[]].some(e=>e.a===a&&e.b===b))throw Error("Validação exige uma entrada que não esteja no treino ou teste final.");
   op.validacao??=[];const e=op.validacao.find(e=>e.a===a&&e.b===b);
   if(e)e.r=r;else{if(op.validacao.length>=50)throw Error("Limite de 50 exemplos de validação.");op.validacao.push({a,b,r})}
   return op.validacao.length;
 }
 
-export { hipoteses, avaliarHipotese, ensinarValidacao, normalizar, cerebroNovo, entradas, ajustar, prever, registrar, ensinar, consultar, ensinarFato, perguntar };
+function ensinarTesteFinal(c,nome,a,b,r){
+  nome=normalizar(nome);const op=Object.hasOwn(c.operacoes,nome)?c.operacoes[nome]:null;
+  if(!op||![a,b,r].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))throw Error("Operação ou valores inválidos.");
+  if([...op.exemplos,...op.validacao||[]].some(e=>e.a===a&&e.b===b))throw Error("Teste final exige entrada separada do treino e da validação.");
+  op.testeFinal??=[];const e=op.testeFinal.find(e=>e.a===a&&e.b===b);
+  if(e)e.r=r;else{if(op.testeFinal.length>=50)throw Error("Limite de 50 exemplos de teste final.");op.testeFinal.push({a,b,r})}
+  return op.testeFinal.length;
+}
+
+export { ensinarTesteFinal, hipoteses, avaliarHipotese, ensinarValidacao, normalizar, cerebroNovo, entradas, ajustar, prever, registrar, ensinar, consultar, ensinarFato, perguntar };
