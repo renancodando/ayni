@@ -35,6 +35,7 @@ function evento(c,tipo,alvo,detalhe){
 export function aprenderPontes(c,alvo){
   alvo=normalizar(alvo);const op=Object.hasOwn(c.operacoes,alvo)?c.operacoes[alvo]:null;
   if(!op||op.exemplos.length<4||!validacaoSeparada(op.exemplos,op.validacao||[]))throw Error("Reserve pelo menos quatro exemplos de treino e dois de validação no destino.");
+  if(!op.validacao.every(e=>dentro(op.exemplos,e.a,e.b)))throw Error("Para aprender pontes, a validação precisa estar dentro da faixa de treino do destino.");
   const fs=selecionar(c,alvo),d=estado(c),ex=op.exemplos,val=op.validacao,escala=Math.max(1,...ex.map(e=>Math.abs(e.r)));
   if(!fs.length)throw Error("Nenhuma outra rede treinada e validada cobre o domínio das amostras de destino.");
   const fontes=fs.map(f=>({...f,escala:f.m.escala[2],treino:ex.map(e=>frente(f.m,e.a,e.b).valor/f.m.escala[2]),validacao:val.map(e=>frente(f.m,e.a,e.b).valor/f.m.escala[2])}));
@@ -83,15 +84,15 @@ export function registrarFluxo(c,texto,r,contextoUsado=false){
   const d=estado(c),fluxo=[{origem:"Entrada",destino:"Linguagem",dado:texto.slice(0,300)}];
   if(contextoUsado)fluxo.push({origem:"Memória temporal",destino:"Linguagem",dado:"Reutilizou o resultado anterior."});
   if(r.tipo==="ensino")fluxo.push({origem:"Linguagem",destino:"Memória",dado:r.texto});
-  else if(r.tipo==="memoria")fluxo.push({origem:"Linguagem",destino:"Memória",dado:r.texto});
+  else if(r.tipo==="memoria"||r.tipo==="contexto")fluxo.push({origem:"Linguagem",destino:"Memória",dado:r.texto});
   else{
     fluxo.push({origem:"Linguagem",destino:r.tipo==="composicao"?"Planejamento":"Raciocínio",dado:r.tipo});
-    if(r.tipo==="composicao")for(const p of r.passos||[])fluxo.push({origem:"Planejamento",destino:"Raciocínio",dado:p.nome+" → "+p.valor});
+    if(r.tipo==="composicao")for(const p of r.passos||[]){fluxo.push({origem:"Planejamento",destino:"Raciocínio",dado:p.nome+" → "+p.valor});if(["mlp","snn","ponte"].includes(p.modelo))fluxo.push({origem:p.modelo==="ponte"?"ponte:"+p.nome:p.nome+":"+p.modelo,destino:"Raciocínio",dado:"Estimativa "+p.valor});}
     for(const p of [...(r.pontes||[]),...(r.passos||[]).flatMap(p=>p.pontes||[])])for(const s of p.sinais)fluxo.push({origem:s.origem,destino:"ponte:"+p.alvo,dado:"Sinal "+s.sinal.toPrecision(5)+" × "+s.peso.toPrecision(5)});
     if(r.modelo&&["mlp","snn","ponte"].includes(r.modelo))fluxo.push({origem:r.modelo==="ponte"?"ponte:"+r.nome:r.nome+":"+r.modelo,destino:"Raciocínio",dado:"Estimativa "+r.valor});
     fluxo.push({origem:"Raciocínio",destino:"Autoavaliação",dado:r.nivel||r.tipo});
   }
-  fluxo.push({origem:r.tipo==="ensino"||r.tipo==="memoria"?"Memória":"Autoavaliação",destino:"Saída",dado:r.texto.slice(0,300)});
+  fluxo.push({origem:r.tipo==="ensino"||r.tipo==="memoria"||r.tipo==="contexto"?"Memória":"Autoavaliação",destino:"Saída",dado:r.texto.slice(0,300)});
   d.fluxo=fluxo.slice(0,60);
   if(Number.isFinite(r.valor)&&Math.abs(r.valor)<=1e6)d.contexto={valor:r.valor,operacao:r.nome||null,texto:r.texto.slice(0,300)};
 }
