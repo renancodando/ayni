@@ -7,7 +7,7 @@
   <meta name="author" content="RNCWEB — Renan Pereira Fabres">
   <meta name="copyright" content="2026 RNCWEB">
   <meta name="application-name" content="Ayni">
-  <meta name="version" content="0.3.0">
+  <meta name="version" content="0.3.1">
   <meta name="date" content="2026-11-28">
   <meta name="description" content="Laboratório neural local, experimental e educacional.">
   <meta name="project-id" content="rncweb.ayni">
@@ -17,7 +17,7 @@
   <script type="module" src="src/app.js"></script>
 </head>
 <body>
-<header><a class="marca" href="./">ayni<span>.</span></a><small>Laboratório de aprendizagem / 0.3.0</small><span id="estado" role="status">Abrindo memória…</span></header>
+<header><a class="marca" href="./">ayni<span>.</span></a><small>Laboratório de aprendizagem / 0.3.1</small><span id="estado" role="status">Abrindo memória…</span></header>
 <main>
   <aside class="identidade">
     <div class="habitat" aria-hidden="true"><div class="halo"></div><div class="robo"><div class="antena"></div><div class="cabeca"><div class="rosto"><i></i><i></i><b></b></div></div><div class="corpo"><em></em></div><div class="braco esquerdo"></div><div class="braco direito"></div><div class="pes"></div></div><div class="chao"></div></div>
@@ -40,11 +40,11 @@
     </section>
     <section id="cerebro" class="painel" hidden><div class="titulo"><div class="rotulo">04 / INSPEÇÃO</div><h2>Cérebro</h2><p>Pesos reais dos modelos lineares e bilineares. Uma unidade treinável por operação; não é uma rede biológica.</p></div><div id="modelos"></div><hr><h3>Memórias</h3><div id="memorias"></div><hr><h3>Histórico de aprendizagem</h3><div id="historico"></div><button id="limpar" class="perigo">Reiniciar cérebro</button></section>
 <section id="laboratorio" class="painel" hidden>
-  <div class="titulo"><div class="rotulo">05 / LABORATÓRIO NEURAL</div><h2>Arquitetura viva</h2><p>Experimentos sobre os seus exemplos. O cálculo principal permanece independente.</p></div>
+  <div class="lab-topo"><div><small>AYNI / LABORATÓRIO NEURAL</small><h2>Arquitetura neural</h2></div><div class="lab-modos" aria-label="Modos de visualização"><button data-modo-lab="organico">01 · Morfologia</button><button data-modo-lab="fluxo">02 · Fluxo</button><button data-modo-lab="rede">03 · Arquitetura</button><button data-modo-lab="cientifico">04 · Ciência</button></div><button id="lab-full">Tela cheia</button></div>
   <div class="lab-controles">
     <label>Operação<select id="lab-op"></select></label>
     <label>Modelo<select id="lab-tipo"><option value="mlp">Multicamadas · MLP</option><option value="snn">Impulsos · LIF</option></select></label>
-    <label>Visualização<select id="lab-modo"><option value="rede">Computacional</option><option value="fluxo">Fluxo sináptico</option><option value="organico">Morfológico ilustrativo</option><option value="cientifico">Científico</option></select></label>
+    <label class="lab-modo-select">Visualização<select id="lab-modo"><option value="rede">Computacional</option><option value="fluxo">Fluxo sináptico</option><option value="organico">Morfológico 3D ilustrativo</option><option value="cientifico">Científico</option></select></label>
     <label>Taxa de aprendizado<input id="lab-taxa" type="number" min=".001" max=".1" step=".001" value=".03"></label>
     <label>Épocas por segundo<input id="lab-vel" type="range" min="1" max="30" value="10"></label>
     <label>Entrada A<input id="lab-a" type="number" value="1" step="any"></label>
@@ -53,17 +53,19 @@
   <div class="acoes lab-acoes"><button id="lab-treinar" class="primario">Treinar</button><button id="lab-passo">Uma época</button><button id="lab-estimular">Propagar</button><button id="lab-reiniciar">Reiniciar rede experimental</button></div>
   <p id="lab-status" role="status">Ensine uma operação para começar.</p>
   <div class="lab-metricas" id="lab-metricas"></div>
-  <div class="lab-visor"><div class="lab-barra"><span id="lab-legenda">Rede neural</span><label>Zoom<input id="lab-zoom" type="range" min="1" max="3" step=".1" value="1"></label></div><div id="lab-rede" tabindex="0" aria-label="Rede neural interativa"></div><p id="lab-inspecao">Selecione um neurônio para inspecionar seus valores.</p></div>
+  <div class="lab-palco"><div class="lab-visor"><div class="lab-barra"><span id="lab-legenda">Rede neural</span><label>Zoom<input id="lab-zoom" type="range" min="1" max="3" step=".1" value="1"></label></div><div id="lab-rede" tabindex="0" aria-label="Rede neural interativa"></div><div class="lab-ferramentas"><button id="lab-rot-esq" title="Girar à esquerda">↶</button><button id="lab-rot-dir" title="Girar à direita">↷</button><button id="lab-fit" title="Ajustar visualização">Ajustar</button><label class="lab-check"><input id="lab-sinais" type="checkbox" checked> Sinais</label><label class="lab-check"><input id="lab-linhas" type="checkbox" checked> Conexões</label><label class="lab-check"><input id="lab-brilho" type="checkbox" checked> Brilho</label></div><p id="lab-inspecao">Selecione um neurônio para inspecionar seus valores.</p></div>
   <div id="lab-graficos" class="lab-graficos">
     <figure><figcaption>Erro quadrático médio normalizado · treino</figcaption><canvas id="lab-loss" width="440" height="160"></canvas></figure>
-    <figure><figcaption>Matriz de pesos · todas as camadas</figcaption><canvas id="lab-pesos" width="440" height="160"></canvas></figure>
+    <figure><figcaption>Matriz sináptica · entrada → primeira camada</figcaption><canvas id="lab-pesos" width="440" height="160"></canvas></figure>
+    <figure><figcaption>Matriz sináptica · última camada → saída</figcaption><canvas id="lab-pesos2" width="440" height="160"></canvas></figure>
     <figure><figcaption>Raster de impulsos · 32 passos</figcaption><canvas id="lab-raster" width="440" height="160"></canvas></figure>
     <figure><figcaption>Potencial de membrana · neurônio selecionado</figcaption><canvas id="lab-potencial" width="440" height="160"></canvas></figure>
     <figure><figcaption>Distribuição dos pesos</figcaption><canvas id="lab-dist" width="440" height="160"></canvas></figure>
     <figure><figcaption>Ativações / frequência de disparos</figcaption><canvas id="lab-taxas" width="440" height="160"></canvas></figure>
   </div>
-  <p class="dica">MLP: retropropagação em todas as camadas. LIF: impulsos discretos, camada de entrada fixa e leitura treinável. As ramificações morfológicas são ilustrativas; nós, pesos e impulsos vêm do modelo. Métricas de treino não medem generalização.</p>
+  </div>
+  <p class="dica">MLP: retropropagação em todas as camadas. LIF: impulsos discretos, camada de entrada fixa e leitura treinável. A geometria morfológica 3D é ilustrativa; nós, pesos e impulsos vêm do modelo. Métricas de treino não medem generalização.</p>
 </section>
   </section>
-</main><footer>Experimento local · IndexedDB · Sem IA externa <span>RNC / 0.3.0</span></footer>
+</main><footer>Experimento local · IndexedDB · Sem IA externa <span>RNC / 0.3.1</span></footer>
 </body></html>
