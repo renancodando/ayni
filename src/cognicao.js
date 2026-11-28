@@ -40,6 +40,8 @@ export function deduzir(c,sujeito,objeto){
   for(const [x,p] of caminhos){const r=(neg.get(x)||[]).find(r=>r.o===o);if(r){negativo=[...p,r];break}}
   // Não tratar identidade vazia de conceito desconhecido como prova.
   const sim=!!positivo&&(positivo.length>0||rel.some(r=>r.s===s||r.o===s)),nao=!!negativo;
+  const conflitoPremissa=positivo?.find(r=>(neg.get(r.s)||[]).some(n=>n.o===r.o));
+  if(sim&&conflitoPremissa&&!negativo){const contra=(neg.get(conflitoPremissa.s)||[]).find(n=>n.o===conflitoPremissa.o);return {s,o,estado:"contradicao",positivo,negativo:[contra]};}
   return {s,o,estado:sim&&nao?"contradicao":sim?"sim":nao?"nao":"incerto",positivo:sim?positivo:null,negativo};
 }
 const frase=r=>r.s+(r.tipo==="isa"?" é ":" não é ")+r.o;
@@ -100,7 +102,7 @@ export function resolver(c,t,{aprender=false}={}){
     try{const valor=avaliarExpressao(c,analisarExpressao(q),passos);return {tipo:"composicao",texto:"Resultado: "+valor+".",valor,passos,nivel:passos.every(p=>p.nivel==="Exemplo confirmado")?"Composição de exemplos":"Composição de hipóteses",detalhes:passos.map(p=>p.nome+"("+p.a+"; "+p.b+") = "+p.valor+" · "+p.nivel)}}
     catch(e){return {tipo:"desconhecido",texto:e.message,detalhes:passos.map(p=>p.nome+" → "+p.valor)}}
   }
-  if(/^aprenda:\s*/.test(q)||(aprender&&!texto.endsWith("?")&&/\s(?:é|são)\s/iu.test(texto))){
+  if(/^aprenda:\s*/.test(q)||(aprender&&!texto.endsWith("?")&&!/^(quanto|qual|quem|como|onde|quando|por que|o que|calcule|calcular|faca)\b/.test(q)&&/\s(?:é|são)\s/iu.test(texto)&&!/[0-9]/.test(texto))){
     try{const r=interpretar(q.replace(/^aprenda:\s*/,""));if(!r)throw Error("Use «aprenda: cachorro é um animal».");if(aprender){ensinarRelacao(c,r.s,r.tipo,r.o);return {tipo:"ensino",texto:"Aprendi que "+frase(r)+".",detalhes:["Relação gravada na memória semântica."]}}}
     catch(e){return {tipo:"desconhecido",texto:e.message}}
   }
@@ -143,7 +145,7 @@ export function curiosidade(c){
 export function restaurarCognicao(origem,novo){
   const d=cognicaoNova(),x=origem?.cognicao;if(!x||typeof x!=="object"){novo.cognicao=d;return}
   const vistos=new Set();
-  for(const r of (Array.isArray(x.relacoes)?x.relacoes:[]).slice(0,1000))try{if(!r||!["isa","nao"].includes(r.tipo))continue;const s=conceito(r.s),o=conceito(r.o),k=JSON.stringify([s,r.tipo,o]);if(!vistos.has(k)&&!(s===o&&r.tipo==="isa")){vistos.add(k);d.relacoes.push({s,o,tipo:r.tipo})}}catch{}
+  for(const r of (Array.isArray(x.relacoes)?x.relacoes:[]).slice(0,1000))try{if(!r||typeof r.s!=="string"||typeof r.o!=="string"||!["isa","nao"].includes(r.tipo))continue;const s=conceito(r.s),o=conceito(r.o),k=JSON.stringify([s,r.tipo,o]);if(!vistos.has(k)&&!(s===o&&r.tipo==="isa")){vistos.add(k);d.relacoes.push({s,o,tipo:r.tipo})}}catch{}
   d.duvidas=(Array.isArray(x.duvidas)?x.duvidas:[]).filter(q=>typeof q==="string"&&q.length<=300).slice(0,100);
   d.episodios=(Array.isArray(x.episodios)?x.episodios:[]).filter(e=>e&&typeof e.pergunta==="string"&&typeof e.resposta==="string"&&typeof e.tipo==="string"&&typeof e.data==="string"&&Number.isFinite(Date.parse(e.data))).slice(0,100).map(e=>({pergunta:e.pergunta.slice(0,300),resposta:e.resposta.slice(0,2000),tipo:e.tipo.slice(0,40),data:e.data}));
   const u=x.ultima;if(u&&typeof u.pergunta==="string"&&typeof u.texto==="string")d.ultima={pergunta:u.pergunta.slice(0,300),texto:u.texto.slice(0,2000),tipo:String(u.tipo||"").slice(0,40),nivel:String(u.nivel||"").slice(0,100),detalhes:(Array.isArray(u.detalhes)?u.detalhes:[]).filter(s=>typeof s==="string").slice(0,40).map(s=>s.slice(0,1000))};
