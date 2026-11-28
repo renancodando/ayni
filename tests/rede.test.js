@@ -1,7 +1,7 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.3.2 */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.4.0 */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { criar, frente, epoca, validarRede, inspecionarUnidade } from "../src/rede.js";
+import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, evoluir, adaptarExemplos } from "../src/rede.js";
 const exemplos=[{a:1,b:1,r:2},{a:2,b:1,r:3},{a:1,b:3,r:4},{a:-2,b:2,r:0},{a:3,b:3,r:6}];
 for(const tipo of ["mlp","snn"]){
   test(tipo+" reduz erro e preserva estado válido",()=>{
@@ -40,3 +40,19 @@ for(const tipo of ["mlp","snn"]){
     assert.equal(JSON.stringify(m),antes);
   });
 }
+
+test("plasticidade altera a topologia, mantém máscaras e preserva a memória",()=>{
+  let m=criar("mlp",exemplos);const inicial=contagem(m);
+  for(let i=0;i<200;i++){
+    epoca(m,exemplos,.03);
+    if(i%10===9)m=evoluir(m,exemplos,.03);
+    assert.ok(validarRede(m));
+    for(const c of m.camadas)c.ativa?.forEach((r,j)=>r.forEach((ativa,k)=>{if(!ativa)assert.equal(c.w[j][k],0)}));
+  }
+  assert.ok(m.plasticidade.aceitas>0);
+  assert.notEqual(contagem(m).conexoes,inicial.conexoes);
+  assert.ok(validarRede(JSON.parse(JSON.stringify(m))));
+  const n=adaptarExemplos(m,[...exemplos,{a:100,b:100,r:200}]);
+  assert.ok(Math.abs(frente(m,1,2).valor-frente(n,1,2).valor)<1e-9);
+  assert.equal(contagem(m).conexoes,contagem(n).conexoes);
+});
