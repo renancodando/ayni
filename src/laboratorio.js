@@ -1,5 +1,5 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.6.0
+ * @version 0.6.1
  * @copyright 2026 RNCWEB
  * @module laboratorio
  */
@@ -14,7 +14,17 @@ export function restaurarRedes(d,novo){
     if(Object.hasOwn(novo.operacoes,nome)&&validarRede(m)&&k===nome+":"+m.tipo){const ex=novo.operacoes[nome].exemplos,n=adaptarExemplos(m,ex);novo.redes[k]=identificar(n);}
   }
 }
-export function laboratorio(obter,salvar){
+export const DEMO_LAB="__laboratorio_demo__";
+export function criarDemonstracao(){
+  const exemplos=[[-3,-2,-5],[-2,2,0],[-1,-1,-2],[0,0,0],[0,3,3],[1,1,2],[2,-1,1],[2,3,5],[3,0,3],[3,3,6]].map(([a,b,r])=>({a,b,r}));
+  return {operacoes:{[DEMO_LAB]:{exemplos,validacao:[{a:-2,b:-1,r:-3},{a:1,b:2,r:3},{a:2,b:2,r:4}],testeFinal:[{a:-3,b:1,r:-2},{a:0,b:2,r:2},{a:3,b:1,r:4}]}},redes:{}};
+}
+export function laboratorio(obterReal,salvarReal){
+  const demo=criarDemonstracao();
+  const emDemo=()=>$("op").value===DEMO_LAB;
+  const obter=()=>emDemo()?demo:obterReal();
+  const salvar=()=>{if(!emDemo())salvarReal();};
+  let ultimaOperacao=null;
   let timer=null,selecionado=[1,0],animar=false,ultimo=null,ref=null,angulo=0.25,inclinacao=0.12;
   const anteriores=new WeakMap();
   let rodando=false,worker=null,pendente=null,geracao=0,ocupado=false,ultimoRender=0;
@@ -26,20 +36,20 @@ export function laboratorio(obter,salvar){
     c.redes??={};const k=chave(),m=c.redes[k];
     if(m?.assinatura===JSON.stringify(ex))return m;
     if(m){const n=adaptarExemplos(m,ex);if(n.assinatura===JSON.stringify(ex)){c.redes[k]=n;return n}return null}
-    if(criarNovo){c.redes[k]=criar($("tipo").value,ex);return c.redes[k]}
+    if(criarNovo){const n=criar($("tipo").value,ex);if(emDemo()){for(let i=0;i<12;i++)epoca(n,ex,.025)}c.redes[k]=n;return n}
     return null;
   }
   function parar(){rodando=false;geracao++;clearTimeout(timer);timer=null;if(worker){worker.terminate();worker=null}if(pendente){pendente(null);pendente=null}ocupado=false;$("treinar").textContent="Treinar"}
   function atualizar(){
-    if(ref!==obter()){parar();ref=obter();ultimo=null}
-    const op=$("op"),anterior=op.value,nomes=Object.keys(obter().operacoes);
+    if(ref!==obterReal()){parar();ref=obterReal();ultimo=null}
+    const op=$("op"),anterior=op.value,nomes=[...Object.keys(obterReal().operacoes),DEMO_LAB];
     if(nomes.join("|")!==[...op.options].map(o=>o.value).join("|")){
-      op.replaceChildren();for(const nome of nomes){const o=document.createElement("option");o.value=nome;o.textContent=nome;op.append(o)}
-      if(nomes.includes(anterior))op.value=anterior;
+      op.replaceChildren();for(const nome of nomes){const o=document.createElement("option");o.value=nome;o.textContent=nome===DEMO_LAB?"Demonstração isolada · soma":nome;op.append(o)}
+      op.value=nomes.includes(anterior)?anterior:nomes[0];
     }
-    for(const [k,m] of Object.entries(obter().redes||{})){const nome=k.slice(0,k.lastIndexOf(":")),ex=obter().operacoes[nome]?.exemplos;if(ex?.length)obter().redes[k]=adaptarExemplos(m,ex)}
+    for(const [k,m] of Object.entries(obterReal().redes||{})){const nome=k.slice(0,k.lastIndexOf(":")),ex=obterReal().operacoes[nome]?.exemplos;if(ex?.length)obterReal().redes[k]=adaptarExemplos(m,ex)}
     if($("rede").closest("[hidden]"))return;
-    modelo(true);desenhar();
+    ultimaOperacao=op.value;modelo(true);desenhar();
   }
   function entrada(){
     const a=$("a").valueAsNumber,b=$("b").valueAsNumber;
@@ -101,7 +111,7 @@ export function laboratorio(obter,salvar){
   $("passo").onclick=async()=>{interromper();try{await passo();salvar()}catch(e){$("status").textContent=e.message}};
   $("reiniciar").onclick=()=>{interromper();if(!exemplos().length)return;if(confirm("Reiniciar apenas esta rede experimental?")){delete obter().redes?.[chave()];ultimo=null;modelo(true);salvar();desenhar()}};
   $("estimular").onclick=()=>{try{const m=modelo(true);if(!m)throw Error("Ensine uma operação antes.");ultimo=frente(m,...entrada());salvar();animar=true;desenhar();animar=false}catch(e){$("status").textContent=e.message}};
-  for(const id of ["op","tipo"]){$(id).addEventListener("change",()=>{$("resultado-final").hidden=true;interromper();ultimo=null;selecionado=[1,0];modelo(true);salvar();desenhar()})}
+  for(const id of ["op","tipo"]){$(id).addEventListener("change",()=>{$("resultado-final").hidden=true;const estavaTreinando=rodando||ocupado,eraReal=ultimaOperacao!==DEMO_LAB;parar();ultimo=null;selecionado=[1,0];ultimaOperacao=$("op").value;modelo(true);if(estavaTreinando&&eraReal&&emDemo())salvarReal();else salvar();desenhar()})}
   for(const id of ["modo","zoom","a","b","sinais","linhas","brilho","signal-speed"]){$(id).addEventListener("change",()=>{ultimo=null;desenhar()})}
   for(const b of document.querySelectorAll("[data-modo-lab]"))b.onclick=()=>{ $("modo").value=b.dataset.modoLab;ultimo=null;desenhar() };
   $("rot-esq").onclick=()=>{angulo-=.25;desenhar()};
@@ -141,17 +151,17 @@ export function laboratorio(obter,salvar){
   function svg(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(parent)parent.append(e);return e}
   function texto(parent,x,y,t){const e=svg("text",{x,y,fill:"#b4c5c1","font-size":11,"text-anchor":"middle"},parent);e.textContent=t;return e}
   function fmt(v){return Number(v.toPrecision(4)).toString()}
-  function grafico(id){const c=$(id),g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.fillStyle=$("modo").value==="organico"?"#414141":"#0d1320";g.fillRect(0,0,c.width,c.height);return [g,c.width,c.height]}
+  function grafico(id){const c=$(id),g=c.getContext("2d");if(!g)throw Error("Canvas 2D indisponível neste navegador.");g.clearRect(0,0,c.width,c.height);g.fillStyle=$("modo").value==="organico"?"#414141":"#0d1320";g.fillRect(0,0,c.width,c.height);return [g,c.width,c.height]}
   function vazio(g,w,h,t){g.fillStyle="#a6b5a9";g.font="13px system-ui";g.textAlign="center";g.fillText(t,w/2,h/2);g.textAlign="start"}
   function linha(id,valores){
     const [g,w,h]=grafico(id);if(!valores?.length){vazio(g,w,h,"Sem dados");return}
     const min=Math.min(0,...valores),max=Math.max(1e-9,...valores),range=max-min||1;
     g.strokeStyle="#34463f";g.beginPath();g.moveTo(25,h-20);g.lineTo(w-10,h-20);g.stroke();
-    g.strokeStyle="#7ee6cf";g.lineWidth=2;g.beginPath();valores.forEach((v,i)=>{const x=25+(w-35)*i/Math.max(1,valores.length-1),y=8+(h-28)*(max-v)/range;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.fillStyle="#a6b5a9";g.font="11px monospace";g.fillText(fmt(max),2,12);g.fillText(fmt(min),2,h-5);
+    g.strokeStyle="#7ee6cf";g.lineWidth=2;g.beginPath();valores.forEach((v,i)=>{const x=25+(w-35)*i/Math.max(1,valores.length-1),y=8+(h-28)*(max-v)/range;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();const ultimo=valores.at(-1),xx=25+(w-35)*(valores.length-1)/Math.max(1,valores.length-1),yy=8+(h-28)*(max-ultimo)/range;g.fillStyle="#7ee6cf";g.beginPath();g.arc(xx,yy,3,0,Math.PI*2);g.fill();g.fillStyle="#a6b5a9";g.font="11px monospace";g.fillText(fmt(max),2,12);g.fillText(fmt(min),2,h-5);
   }
   function barras(id,vs){const [g,w,h]=grafico(id);if(!vs?.length){vazio(g,w,h,"Sem dados");return}const max=Math.max(1e-9,...vs.map(Math.abs));const dx=(w-20)/vs.length;g.strokeStyle="#52645e";g.beginPath();g.moveTo(10,h/2);g.lineTo(w-10,h/2);g.stroke();vs.forEach((v,i)=>{g.fillStyle=v<0?"#cda46b":"#66cdb6";const y=v/max*(h/2-12);g.fillRect(10+i*dx,y>=0?h/2-y:h/2,Math.max(1,dx-2),Math.abs(y))})}
   function graficos(m,f){
-    linha("loss",m?.perdas);
+    linha("loss",m?(m.perdas.length?m.perdas:[exemplos().reduce((s,e)=>s+((frente(m,e.a,e.b).valor-e.r)/m.escala[2])**2,0)/Math.max(1,exemplos().length)]):null);
     const pesos=m?.camadas.flatMap(c=>c.w.flatMap((r,j)=>r.filter((_,i)=>c.ativa?.[j]?.[i]!==false)))||[];
     for(const [id,c] of [["pesos",m?.camadas[0]],["pesos2",m?.camadas.at(-1)]]){
       const [g,w,h]=grafico(id);if(!c){vazio(g,w,h,"Sem pesos");continue}
@@ -159,8 +169,10 @@ export function laboratorio(obter,salvar){
       c.w.forEach((r,j)=>r.forEach((p,i)=>{if(c.ativa?.[j]?.[i]===false)return;const v=Math.abs(p)/max;g.fillStyle=p<0?"hsl(35 78% "+(20+v*46)+"%)":"hsl(174 66% "+(17+v*49)+"%)";g.fillRect(10+i*dx,10+j*dy,Math.max(1,dx-1),Math.max(1,dy-1))}));
     }
     const [r,rw,rh]=grafico("raster");if(f?.raster){const dx=rw/f.raster.length,dy=rh/f.raster[0].length;f.raster.forEach((col,t)=>col.forEach((v,j)=>{if(v){r.fillStyle=j<4?"#e2b16a":"#73dbc2";r.fillRect(t*dx,j*dy,Math.max(1,dx-2),Math.max(1,dy-2))}}))}else vazio(r,rw,rh,"Disponível no modelo LIF");
-    linha("potencial",selecionado[0]===1?f?.tracos?.map(t=>t[selecionado[1]]):null);
+    const traces=f?.tracos,indice=selecionado[0]===1&&selecionado[1]< (traces?.[0]?.length||0)?selecionado[1]:0;linha("potencial",traces?.map(t=>t[indice]));$("potencial-titulo").textContent=traces?"Potencial de membrana · N"+String(indice+1).padStart(2,"0"):"Potencial de membrana · exclusivo da SNN";$("raster-titulo").textContent=traces?"Raster de impulsos · 32 passos":"Raster de impulsos · exclusivo da SNN";
     const bins=Array(12).fill(0);const max=Math.max(1e-9,...pesos.map(Math.abs));for(const p of pesos)bins[Math.min(11,Math.max(0,Math.floor((p/max+1)*6)))]++;barras("dist",pesos.length?bins:[]);barras("taxas",f?.ativacoes.flat());
+    const ex=m?exemplos():[],pred=ex.map(e=>frente(m,e.a,e.b).valor);barras("erro-amostras",ex.map((e,i)=>pred[i]-e.r));
+    const [g,w,h]=grafico("previsoes");if(!ex.length){vazio(g,w,h,"Sem exemplos");return}const maximo=Math.max(1e-9,...ex.map(e=>Math.abs(e.r)),...pred.map(Math.abs)),dx=(w-24)/ex.length;g.strokeStyle="#52645e";g.beginPath();g.moveTo(12,h/2);g.lineTo(w-12,h/2);g.stroke();ex.forEach((e,i)=>{for(const [k,v,cor] of [[0,e.r,"#d9aa67"],[1,pred[i],"#68d8c4"]]){const y=v/maximo*(h/2-12);g.fillStyle=cor;g.fillRect(12+i*dx+k*dx*.42,y>=0?h/2-y:h/2,Math.max(1,dx*.38),Math.abs(y));}});
   }
   function seletorUnidades(m){
     const layer=$("layer"),unit=$("unit"),wrap=layer.closest(".lab-seletor");
@@ -174,7 +186,7 @@ export function laboratorio(obter,salvar){
   $("layer").addEventListener("change",()=>seletorUnidades(modelo()));
   $("open-unit").onclick=()=>{if(modelo())abrirInspecao(Number($("layer").value),Number($("unit").value))};
   function desenhar(){
-    const m=modelo(),wrap=$("rede"),metricas=$("metricas"),modo=$("modo").value;seletorUnidades(m);
+    const m=modelo(),wrap=$("rede"),metricas=$("metricas"),modo=$("modo").value;seletorUnidades(m);$("demo-aviso").hidden=!emDemo();
     for(const b of document.querySelectorAll("[data-modo-lab]"))b.setAttribute("aria-pressed",String(b.dataset.modoLab===modo));
     $("deep").disabled=$("add").disabled=$("remove").disabled=!m||m.tipo!=="mlp";$("plasticidade").disabled=$("evoluir").disabled=!m;
     $("rede").closest("#laboratorio").dataset.modo=modo;wrap.replaceChildren();metricas.replaceChildren();
@@ -185,14 +197,14 @@ export function laboratorio(obter,salvar){
     const v=avaliarValidacao(m,amostras,validacao()),[aa,bb]=entrada(),fora=["a","b"].some((k,i)=>[aa,bb][i]<Math.min(...amostras.map(e=>e[k]))||[aa,bb][i]>Math.max(...amostras.map(e=>e[k])));
     for(const [k,v] of [["Unidades",total],["Conexões ativas",conexoes],["Possíveis",possiveis],["Mutações aceitas",m.plasticidade?.aceitas??0],["Épocas",m.epoca],["Erro treino",m.perdas.length?fmt(m.perdas.at(-1)):"—"],["Acerto treino ±5% escala",acertos===null?"—":Math.round(100*acertos/amostras.length)+"%"],["Validação (MSE)",v?fmt(v.erro):"Sem amostras"],["Saída experimental",fora?"Fora do domínio":fmt(f.valor)],["Impulsos",f.raster?f.raster.flat().reduce((s,v)=>s+v,0):"—"]]){const d=document.createElement("div"),s=document.createElement("strong"),l=document.createElement("small");s.textContent=v;l.textContent=k;d.append(s,l);metricas.append(d)}
     $("status").textContent=m.tipo==="snn"?"LIF · leitura treinável e entrada adaptável por mutações · "+($("plasticidade").checked?"plasticidade ativada":"plasticidade pausada"):"MLP · "+($("plasticidade").checked?(validacaoSeparada(amostras,validacao())?"plasticidade ativa · avaliação a cada 12 épocas":"plasticidade aguarda 2 amostras de validação"):"estrutura estável · pesos treináveis");
-    if(m.revisaoPendente)$("status").textContent+=" · novos exemplos: retreine a rede.";if(m.ativacao==="linear")$("status").textContent+=" · ativação linear selecionada por validação.";if(f.ganho>1)$("status").textContent+=" · ganho de faixa "+fmt(f.ganho)+".";if(fora)$("status").textContent+=" · entrada fora do domínio: previsão experimental, não confiável."
+    if(emDemo())$("status").textContent+=" · sessão de demonstração, sem alterar a memória real.";if(m.revisaoPendente)$("status").textContent+=" · novos exemplos: retreine a rede.";if(m.ativacao==="linear")$("status").textContent+=" · ativação linear selecionada por validação.";if(f.ganho>1)$("status").textContent+=" · ganho de faixa "+fmt(f.ganho)+".";if(fora)$("status").textContent+=" · entrada fora do domínio: previsão experimental, não confiável."
     $("legenda").textContent=modo==="organico"?"Morfologia 3D projetada · geometria ilustrativa":modo==="fluxo"?"Fluxo das contribuições reais":"Arquitetura computacional";
     const S=svg("svg",{viewBox:"0 0 760 440",width:(Number($("zoom").value)*100)+"%",role:"group","aria-label":"Rede experimental com "+total+" unidades"},wrap);
     const organico=modo==="organico";
     const pos=f.ativacoes.map((col,l)=>col.map((v,j)=>organico?{...projetar(...pontoOrganico(l,j)),v}:{x:60+l*640/(f.ativacoes.length-1),y:50+(j+1)*340/(col.length+1),v}));
     if(organico)pos.forEach((col,l)=>col.forEach((p,j)=>{if(l>0)ramo(S,pontoOrganico(l,j),l*13+j,["#b92f27","#a45bc9","#91bd48","#d1c847"][j%4])}));
     const filtro=$("brilho").checked&&conexoes<400?"drop-shadow(0 0 4px #56dccc)":"none";
-    const mostrarLinhas=$("linhas").checked,mostrarSinais=$("sinais").checked&&!rodando;
+    const mostrarLinhas=$("linhas").checked,mostrarSinais=$("sinais").checked;
     m.camadas.forEach((c,l)=>c.w.forEach((linha,j)=>linha.forEach((w,i)=>{
       if(c.ativa?.[j]?.[i]===false)return;
       const a=pos[l][i],b=pos[l+1][j],cor=w<0?"#d9a55f":"#65d9c4",forca=Math.abs(w*a.v);
@@ -203,11 +215,11 @@ export function laboratorio(obter,salvar){
         const hit=svg("path",{d,fill:"none",stroke:"transparent","stroke-width":9,"pointer-events":"stroke",style:"cursor:pointer"},S);
         hit.addEventListener("click",()=>abrirInspecao(l+1,j,{l,i,j}));
       }
-      if(mostrarSinais&&(modo==="fluxo"||animar)&&forca>1e-5){
-        const qtd=modo==="fluxo"?Math.min(conexoes>300?1:3,1+Math.floor(forca*4)):1;
+      if(mostrarSinais&&(modo==="fluxo"||animar||rodando)&&forca>1e-5){
+        const qtd=modo==="fluxo"&&!rodando?Math.min(conexoes>300?1:3,1+Math.floor(forca*4)):1;
         for(let k=0;k<qtd;k++){const p=svg("circle",{r:Math.min(3.5,1.7+forca),fill:modo==="fluxo"?(l%2?"#ecf956":"#16e3ee"):cor,opacity:.9,"pointer-events":"none",style:"filter:"+filtro},S);
           const fase=((k+1)/(qtd+1)+m.epoca*.13)%1;
-          if((animar||modo==="fluxo")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)svg("animateMotion",{path:d,dur:((.65+l*.15)/Number($("signal-speed").value))+"s",begin:(-fase*.65/Number($("signal-speed").value))+"s",repeatCount:modo==="fluxo"?"indefinite":"1",fill:"freeze"},p);
+          if((animar||modo==="fluxo"||rodando)&&!matchMedia("(prefers-reduced-motion: reduce)").matches)svg("animateMotion",{path:d,dur:((.65+l*.15)/Number($("signal-speed").value))+"s",begin:(-fase*.65/Number($("signal-speed").value))+"s",repeatCount:modo==="fluxo"||rodando?"indefinite":"1",fill:"freeze"},p);
           else{p.setAttribute("cx",a.x+(b.x-a.x)*fase);p.setAttribute("cy",a.y+(b.y-a.y)*fase)}
         }
       }
@@ -238,7 +250,7 @@ export function laboratorio(obter,salvar){
   const dialog=document.createElement("dialog");dialog.className="neuro-dialog";dialog.setAttribute("aria-labelledby","neuro-titulo");
   const cab=document.createElement("div");cab.className="neuro-cab";
   const titulo=document.createElement("h2");titulo.id="neuro-titulo";titulo.textContent="Inspetor neural";
-  const fechar=document.createElement("button");fechar.type="button";fechar.textContent="Fechar ×";fechar.onclick=()=>dialog.close();cab.append(titulo,fechar);
+  const fechar=document.createElement("button");fechar.type="button";fechar.textContent="Fechar ×";fechar.onclick=()=>{if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");};cab.append(titulo,fechar);
   const corpo=document.createElement("div");corpo.className="neuro-corpo";dialog.append(cab,corpo);document.getElementById("laboratorio").append(dialog);
   dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
   function el(tag,t,cls,p){const x=document.createElement(tag);if(t!==null)x.textContent=t;if(cls)x.className=cls;if(p)p.append(x);return x}
@@ -273,7 +285,7 @@ export function laboratorio(obter,salvar){
       if(info.disparos!==null)metrica(grade,"Disparos / 32 passos",info.disparos.length+"/32");
       el("p","Estímulo atual: A = "+nfmt(a)+" · B = "+nfmt(b)+". Os valores internos são normalizados/codificados conforme o modelo.",null,val);
       if(sinapse){
-        const e=info.recebidas.find(r=>r.j===sinapse.i),p=bloco("Sinapse selecionada");
+        const e=info.recebidas.find(r=>r.j===sinapse.i),p=bloco("Sinapse selecionada");if(!e)throw Error("Esta conexão foi modificada pela evolução. Selecione outra.");
         el("p",nomeUnidade(sinapse.l,sinapse.i)+" → "+nomeUnidade(l,j),null,p);
         const g=el("div",null,"neuro-grade",p);metrica(g,"Peso",nfmt(e.peso));metrica(g,"Ativação de origem",nfmt(e.valor));metrica(g,"Contribuição",nfmt(e.contribuicao));metrica(g,"Mudança na última época",nfmt(e.delta));
       }
@@ -297,7 +309,7 @@ export function laboratorio(obter,salvar){
       const am=bloco("Ensinamentos que mais ativam esta unidade");
       el("p","Até oito exemplos da operação, ordenados pela magnitude da ativação atual. São associações calculadas, não memórias armazenadas dentro de uma bolinha.",null,am);
       if(info.amostras.length)tabela(am,["Exemplo A, B","Ensinado","Ativação","Previsão"],info.amostras.map(e=>[{t:e.a+", "+e.b,fn:()=>{$("a").value=String(e.a);$("b").value=String(e.b);abrirInspecao(l,j)}},nfmt(e.r),nfmt(e.ativacao),nfmt(e.previsao)]));
-      if(!dialog.open)dialog.showModal();
+      if(!dialog.open){if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");}
       corpo.scrollTop=0;
     }catch(e){$("status").textContent="Inspeção: "+e.message}
   }
