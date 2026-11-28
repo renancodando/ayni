@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.3.0 */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.3.1 */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { criar, frente, epoca, validarRede } from "../src/rede.js";
@@ -17,3 +17,10 @@ for(const tipo of ["mlp","snn"]){
     }
   });
 }
+
+test("arquitetura de seis camadas ocultas mantém estado válido",()=>{
+  const m=criar("mlp",exemplos,[6,8,9,9,8,6]);
+  assert.equal(m.camadas.length,7);
+  for(let i=0;i<20;i++)epoca(m,exemplos,.03);
+  assert.ok(validarRede(JSON.parse(JSON.stringify(m))));
+});
