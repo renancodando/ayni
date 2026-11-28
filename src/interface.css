@@ -166,3 +166,6 @@ body.lab-aberto header{max-width:1800px;padding:12px clamp(12px,3vw,32px)}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 
 .curiosidade-ativa{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#26372b;border:1px solid #435b43;border-radius:10px;padding:10px 12px;margin:10px 0}.curiosidade-ativa>div{min-width:0}.curiosidade-ativa small{font:9px monospace;letter-spacing:1px;color:#a8cda4;display:block}.curiosidade-ativa strong{font-size:13px;display:block;margin-top:4px}.curiosidade-ativa button{flex:none;font-size:11px;padding:7px 10px;min-height:38px}
+
+@media(min-width:1051px){.ensino-secoes .relacao-form{grid-column:auto}#relacao{grid-template-columns:minmax(0,1fr)}}
+.trabalho{scroll-margin-top:72px}
