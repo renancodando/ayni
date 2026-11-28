@@ -1,5 +1,5 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.5.1
+ * @version 0.5.2
  * @copyright 2026 RNCWEB
  * @since 2026-11-28
  * @module rede-neural
@@ -15,7 +15,8 @@ function criar(tipo,exemplos,ocultas=[8,6]){
 function frente(m,a,b,silenciar=null){
   const x=[a/m.escala[0],b/m.escala[1]];
   if(m.tipo==="snn"){
-    const entrada=[Math.max(0,x[0]),Math.max(0,-x[0]),Math.max(0,x[1]),Math.max(0,-x[1])].map((v,i)=>silenciar?.[0]===0&&silenciar[1]===i?0:Math.min(1,v));
+    const ganho=Math.max(1,...x.map(Math.abs));
+    const entrada=[Math.max(0,x[0]),Math.max(0,-x[0]),Math.max(0,x[1]),Math.max(0,-x[1])].map((v,i)=>silenciar?.[0]===0&&silenciar[1]===i?0:v/ganho);
     const acumulador=Array(4).fill(0),potencial=Array(12).fill(0),contagem=Array(12).fill(0),raster=[],tracos=[];
     for(let t=0;t<32;t++){
       const spikes=entrada.map((v,i)=>{acumulador[i]+=v;if(acumulador[i]>=1){acumulador[i]-=1;return 1}return 0});
@@ -23,21 +24,21 @@ function frente(m,a,b,silenciar=null){
       raster.push([...spikes,...ocultos]);tracos.push([...potencial]);
     }
     const taxas=contagem.map(v=>v/32);const out=silenciar?.[0]===2?0:m.camadas[1].b[0]+taxas.reduce((s,v,i)=>s+v*m.camadas[1].w[0][i],0);
-    return {ativacoes:[entrada,taxas,[out]],raster,tracos,valor:out*m.escala[2],foraDaEscala:Math.abs(x[0])>1||Math.abs(x[1])>1};
+    return {ativacoes:[entrada,taxas,[out]],raster,tracos,valor:out*m.escala[2]*ganho,ganho,foraDaEscala:Math.abs(x[0])>1||Math.abs(x[1])>1};
   }
-  const ativacoes=[x.map((v,i)=>silenciar?.[0]===0&&silenciar[1]===i?0:v)];for(let l=0;l<m.camadas.length;l++){const {w,b}=m.camadas[l],ant=ativacoes[l];ativacoes.push(w.map((linha,j)=>{const z=b[j]+linha.reduce((s,v,i)=>s+v*ant[i],0);return silenciar?.[0]===l+1&&silenciar[1]===j?0:l===m.camadas.length-1?z:Math.tanh(z)}))}
+  const ativacoes=[x.map((v,i)=>silenciar?.[0]===0&&silenciar[1]===i?0:v)];for(let l=0;l<m.camadas.length;l++){const {w,b}=m.camadas[l],ant=ativacoes[l];ativacoes.push(w.map((linha,j)=>{const z=b[j]+linha.reduce((s,v,i)=>s+v*ant[i],0);return silenciar?.[0]===l+1&&silenciar[1]===j?0:l===m.camadas.length-1||m.ativacao==="linear"?z:Math.tanh(z)}))}
   return {ativacoes,valor:ativacoes.at(-1)[0]*m.escala[2]};
 }
 
 function epoca(m,exemplos,taxa){
   if(!exemplos.length)return;
   for(const e of exemplos){
-    const f=frente(m,e.a,e.b),erro=f.ativacoes.at(-1)[0]-e.r/m.escala[2];
+    const f=frente(m,e.a,e.b),erro=f.ativacoes.at(-1)[0]-e.r/(m.escala[2]*(f.ganho||1));
     if(m.tipo==="snn"){
       const c=m.camadas[1];for(let i=0;i<c.w[0].length;i++)c.w[0][i]-=taxa*erro*f.ativacoes[1][i];c.b[0]-=taxa*erro;
     }else{
       let delta=[erro];
-      for(let l=m.camadas.length-1;l>=0;l--){const c=m.camadas[l],ant=f.ativacoes[l];const anterior=ant.map((v,i)=>delta.reduce((s,d,j)=>s+d*c.w[j][i],0)*(l===0?1:1-v*v));for(let j=0;j<c.w.length;j++){for(let i=0;i<ant.length;i++)if(c.ativa?.[j]?.[i]!==false)c.w[j][i]-=taxa*delta[j]*ant[i];c.b[j]-=taxa*delta[j]}delta=anterior}
+      for(let l=m.camadas.length-1;l>=0;l--){const c=m.camadas[l],ant=f.ativacoes[l];const anterior=ant.map((v,i)=>delta.reduce((s,d,j)=>s+d*c.w[j][i],0)*(l===0||m.ativacao==="linear"?1:1-v*v));for(let j=0;j<c.w.length;j++){for(let i=0;i<ant.length;i++)if(c.ativa?.[j]?.[i]!==false)c.w[j][i]-=taxa*delta[j]*ant[i];c.b[j]-=taxa*delta[j]}delta=anterior}
     }
   }
   const mse=exemplos.reduce((s,e)=>s+((frente(m,e.a,e.b).valor-e.r)/m.escala[2])**2,0)/exemplos.length;
@@ -46,7 +47,7 @@ function epoca(m,exemplos,taxa){
 }
 
 function validarRede(m){
-  if(!m||!["mlp","snn"].includes(m.tipo)||!Array.isArray(m.escala)||m.escala.length!==3||!m.escala.every(v=>Number.isFinite(v)&&v>=1&&v<=1e6)||!Number.isSafeInteger(m.epoca)||m.epoca<0||typeof m.assinatura!=="string"||m.assinatura.length>30000||!Array.isArray(m.perdas)||m.perdas.length>300||!m.perdas.every(v=>Number.isFinite(v)&&v>=0))return false;
+  if(!m||(m.ativacao!==undefined&&(m.tipo!=="mlp"||m.ativacao!=="linear"))||!["mlp","snn"].includes(m.tipo)||!Array.isArray(m.escala)||m.escala.length!==3||!m.escala.every(v=>Number.isFinite(v)&&v>=1&&v<=1e6)||!Number.isSafeInteger(m.epoca)||m.epoca<0||typeof m.assinatura!=="string"||m.assinatura.length>30000||!Array.isArray(m.perdas)||m.perdas.length>300||!m.perdas.every(v=>Number.isFinite(v)&&v>=0))return false;
   const t=m.tipo==="snn"?[4,12,1]:[2,...(Array.isArray(m.camadas)?m.camadas.map(c=>c?.w?.length):[])];
   if(m.tipo==="mlp"&&(t.length<3||t.length>9||t.at(-1)!==1||!t.slice(1,-1).every(n=>Number.isInteger(n)&&n>=2&&n<=16)))return false;
   return Array.isArray(m.camadas)&&m.camadas.length===t.length-1&&validarPlasticidade(m)&&m.camadas.every((c,l)=>Array.isArray(c.w)&&c.w.length===t[l+1]&&c.w.every(r=>Array.isArray(r)&&r.length===t[l]&&r.every(v=>Number.isFinite(v)&&Math.abs(v)<1e6))&&Array.isArray(c.b)&&c.b.length===t[l+1]&&c.b.every(v=>Number.isFinite(v)&&Math.abs(v)<1e6));
@@ -65,7 +66,7 @@ function inspecionarUnidade(m,a,b,l,j,exemplos=[],anterior=null){
   const disparos=f.raster&&!saida?f.raster.map((r,t)=>r[(entrada?0:4)+j]?t+1:null).filter(t=>t!==null):null;
   const sem=frente(m,a,b,[l,j]).valor;
   const amostras=exemplos.map(e=>{const p=frente(m,e.a,e.b);return {...e,ativacao:p.ativacoes[l][j],previsao:p.valor}}).sort((x,y)=>Math.abs(y.ativacao)-Math.abs(x.ativacao)).slice(0,8);
-  return {l,j,entrada,saida,impulso,canal,ativacao,bruto:entrada?(canal.startsWith("A")?a:b):null,funcao:entrada?(m.tipo==="snn"?"Codificação por taxa":"Normalização"):saida?"Linear":impulso?"Integração e disparo (LIF)":"tanh",vies:camada?.b[j]??null,deltaVies:comparar&&camada?camada.b[j]-anterior.camadas[l-1].b[j]:null,z:camada&&!impulso?camada.b[j]+recebidas.reduce((s,r)=>s+r.contribuicao,0):null,recebidas,enviadas,disparos,potencial:impulso?f.tracos.map(t=>t[j]):null,resultado:f.valor,sem,diferenca:f.valor-sem,amostras,epoca:m.epoca};
+  return {l,j,entrada,saida,impulso,canal,ativacao,bruto:entrada?(canal.startsWith("A")?a:b):null,funcao:entrada?(m.tipo==="snn"?"Codificação por taxa":"Normalização"):saida?"Linear":impulso?"Integração e disparo (LIF)":m.ativacao==="linear"?"Linear":"tanh",vies:camada?.b[j]??null,deltaVies:comparar&&camada?camada.b[j]-anterior.camadas[l-1].b[j]:null,z:camada&&!impulso?camada.b[j]+recebidas.reduce((s,r)=>s+r.contribuicao,0):null,recebidas,enviadas,disparos,potencial:impulso?f.tracos.map(t=>t[j]):null,ganho:f.ganho||1,resultado:f.valor,sem,diferenca:f.valor-sem,amostras,epoca:m.epoca};
 }
 
 
@@ -96,7 +97,7 @@ function adaptarExemplos(m,ex){
   if(m.assinatura===sig)return m;
   const novo=clonar(m),e=[Math.max(1,...ex.map(x=>Math.abs(x.a))),Math.max(1,...ex.map(x=>Math.abs(x.b))),Math.max(1,...ex.map(x=>Math.abs(x.r)))];
   if(m.tipo==="mlp"){for(const r of novo.camadas[0].w)for(let i=0;i<r.length;i++)r[i]*=e[i]/m.escala[i];}
-  else{e[0]=Math.max(e[0],m.escala[0]);e[1]=Math.max(e[1],m.escala[1]);}
+  else{e[0]=m.escala[0];e[1]=m.escala[1];}
   const c=novo.camadas.at(-1),f=m.escala[2]/e[2];c.w=c.w.map(r=>r.map(v=>v*f));c.b=c.b.map(v=>v*f);
   novo.escala=e;novo.assinatura=sig;novo.perdas=[];novo.revisaoPendente=true;
   return validarRede(novo)?novo:m;
@@ -178,4 +179,43 @@ function avaliarValidacao(m,ex,val){
   return {erro,maximo,total:val.length};
 }
 
-export { validacaoSeparada, avaliarValidacao, criar, frente, epoca, validarRede, inspecionarUnidade, contagem, prepararPlasticidade, adaptarExemplos, evoluir, erroRede };
+
+/* Uma hipótese linear é uma topologia real de pesos, não um atalho na resposta. */
+function candidatoLinear(m,ex,val){
+  if(m.tipo!=="mlp"||m.ativacao==="linear"||ex.length<4||!validacaoSeparada(ex,val))return m;
+  const linhas=ex.map(e=>[1,e.a/m.escala[0],e.b/m.escala[1],e.r/m.escala[2]]);
+  const A=Array.from({length:3},(_,i)=>Array.from({length:4},(_,j)=>linhas.reduce((s,r)=>s+r[i]*r[j],0)));
+  for(let i=0;i<3;i++){let p=i;for(let j=i+1;j<3;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;if(Math.abs(A[p][i])<1e-10)return m;
+    [A[i],A[p]]=[A[p],A[i]];const d=A[i][i];A[i]=A[i].map(v=>v/d);for(let j=0;j<3;j++)if(j!==i){const f=A[j][i];A[j]=A[j].map((v,k)=>v-f*A[i][k])}}
+  const coef=A.map(r=>r[3]);if(!linhas.every(r=>Math.abs(coef[0]+coef[1]*r[1]+coef[2]*r[2]-r[3])<1e-8))return m;
+  const n=clonar(m);n.ativacao="linear";
+  // Procura dois caminhos separados, mantendo as máscaras estruturais.
+  function caminho(l,i,ocupados){
+    const c=n.camadas[l];if(l===n.camadas.length-1)return c.ativa?.[0]?.[i]===false?null:[0];
+    for(let j=0;j<c.w.length;j++){if(c.ativa?.[j]?.[i]===false||ocupados?.[l]===j)continue;const resto=caminho(l+1,j,ocupados);if(resto)return [j,...resto]}return null;
+  }
+  const a=caminho(0,0),b=a&&caminho(0,1,a);if(!a||!b)return m;
+  for(const c of n.camadas){c.w.forEach(r=>r.fill(0));c.b.fill(0)}
+  for(const [input,rota] of [[0,a],[1,b]]){let i=input;rota.forEach((j,l)=>{n.camadas[l].w[j][i]=l===rota.length-1?coef[input+1]:1;i=j})}
+  n.camadas.at(-1).b[0]=coef[0];
+  const treino=erroRede(n,ex),v=erroRede(n,val),antes=erroRede(m,val);
+  if(!validarRede(n)||treino>1e-12||!(v+1e-12<antes)||v>erroRede(m,ex)+1e-8)return m;
+  n.perdas=[...n.perdas.slice(-299),treino];n.revisaoPendente=false;return n;
+}
+function treinarSeguro(m,ex,taxa,val=[],mutar=false,somenteEvoluir=false){
+  if(!validarRede(m)||!ex.length)throw Error("Rede inválida.");
+  const separado=validacaoSeparada(ex,val),base=erroRede(m,ex),baseVal=separado?erroRede(m,val):0;
+  for(let tentativa=0;tentativa<4;tentativa++){
+    const t=taxa/2**tentativa;let n=clonar(m);
+    try{
+      if(!somenteEvoluir)epoca(n,ex,t);
+      if(mutar&&(somenteEvoluir||n.epoca%12===0))n=evoluir(n,ex,t,val);
+      n=candidatoLinear(n,ex,val);
+      const e=erroRede(n,ex),v=separado?erroRede(n,val):0;
+      if(validarRede(n)&&e<=base*1.02+1e-8&&(!separado||v<=baseVal*1.03+1e-8))return n;
+    }catch{}
+  }
+  throw Error("Treino revertido: o erro piorou. O último modelo foi preservado. Revise exemplos ou reduza a taxa.");
+}
+
+export { candidatoLinear, treinarSeguro, validacaoSeparada, avaliarValidacao, criar, frente, epoca, validarRede, inspecionarUnidade, contagem, prepararPlasticidade, adaptarExemplos, evoluir, erroRede };
