@@ -95,12 +95,12 @@ function registrarDuvida(c,t){
 export function resolver(c,t,{aprender=false}={}){
   const texto=String(t).trim(),q=limpo(texto);
   if(!q)return {tipo:"desconhecido",texto:"Escreva uma pergunta."};
-  if(texto.includes("(")){
+  if(texto.includes("(")&&!c.fatos.some(f=>f.chave===q)){
     const passos=[];
     try{const valor=avaliarExpressao(c,analisarExpressao(q),passos);return {tipo:"composicao",texto:"Resultado: "+valor+".",valor,passos,nivel:passos.every(p=>p.nivel==="Exemplo confirmado")?"Composição de exemplos":"Composição de hipóteses",detalhes:passos.map(p=>p.nome+"("+p.a+"; "+p.b+") = "+p.valor+" · "+p.nivel)}}
     catch(e){return {tipo:"desconhecido",texto:e.message,detalhes:passos.map(p=>p.nome+" → "+p.valor)}}
   }
-  if(/^aprenda:\s*/.test(q)){
+  if(/^aprenda:\s*/.test(q)||(aprender&&!texto.endsWith("?")&&/\s(?:é|são)\s/iu.test(texto))){
     try{const r=interpretar(q.replace(/^aprenda:\s*/,""));if(!r)throw Error("Use «aprenda: cachorro é um animal».");if(aprender){ensinarRelacao(c,r.s,r.tipo,r.o);return {tipo:"ensino",texto:"Aprendi que "+frase(r)+".",detalhes:["Relação gravada na memória semântica."]}}}
     catch(e){return {tipo:"desconhecido",texto:e.message}}
   }
@@ -134,7 +134,7 @@ export function conversar(c,t){
 }
 export function curiosidade(c){
   const d=dados(c),itens=[];
-  for(const q of d.duvidas){const r=resolver(c,q);if(r.tipo==="desconhecido"||r.tipo==="contradicao")itens.push({tipo:"Pergunta pendente",texto:q,acao:"pergunta"})}
+  for(const q of d.duvidas){const r=resolver(c,q);if(r.tipo==="desconhecido"||r.tipo==="contradicao")itens.push({tipo:"Pergunta pendente",texto:q,acao:r.tipo==="contradicao"?"revisar":"pergunta"})}
   for(const [nome,o] of Object.entries(c.operacoes))if(!o.pesos)itens.push({tipo:"Prática",texto:"Pode me ensinar mais exemplos de "+nome+"?",acao:"operacao",nome});
   const sujeitos=new Set(d.relacoes.map(r=>r.s));
   for(const o of new Set(d.relacoes.filter(r=>r.tipo==="isa").map(r=>r.o)))if(!sujeitos.has(o))itens.push({tipo:"Conceito",texto:"A qual categoria pertence "+o+"?",acao:"conceito",nome:o});
