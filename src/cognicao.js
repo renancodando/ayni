@@ -1,10 +1,11 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.5.2
+ * @version 0.6.0
  * @copyright 2026 RNCWEB
  * @project rncweb.ayni
  */
 import {normalizar,consultar,perguntar,hipoteses,avaliarHipotese,registrar} from "./cerebro.js";
 import {frente,avaliarValidacao,validarRede} from "./rede.js";
+import {consultarPonte,registrarFluxo} from "./modular.js";
 
 export function cognicaoNova(){return {relacoes:[],duvidas:[],episodios:[],ultima:null}}
 const dados=c=>c.cognicao??=cognicaoNova();
@@ -82,18 +83,21 @@ export function consultarIntegrado(c,nome,a,b){
     if(f.ganho>1)notas.push("SNN: ganho de faixa "+Number(f.ganho.toPrecision(4))+"; estimativa aproximada.");
     candidatos.push({tipo,valor:f.valor,v});notas.push(tipo.toUpperCase()+": estimativa "+Number(f.valor.toPrecision(7))+" (erro relativo máximo nos exemplos de validação: "+(v.maximo*100).toFixed(2)+"%).");
   }
+  const ponte=consultarPonte(c,nome,a,b),pontes=ponte?[{alvo:nome,sinais:ponte.sinais}]:[];
+  if(ponte)notas.push("Ponte neural: estimativa "+Number(ponte.valor.toPrecision(7))+" por "+ponte.sinais.length+" sinais de outras operações.");
   if(Number.isFinite(base.valor)){
     const audit=auditar(c,nome,a,b,base.valor,base.tipo);
     const hs=hipoteses(ex),reservados=val.filter(e=>!ex.some(x=>x.a===e.a&&x.b===e.b));
     const conflito=reservados.some(e=>hs.some(h=>{const v=avaliarHipotese(h,e.a,e.b);return !Number.isFinite(v)||Math.abs(v-e.r)>1e-6*Math.max(1,Math.abs(e.r))}));
     if(conflito)return {tipo:"desconhecido",nome,a,b,texto:"A hipótese matemática contradiz exemplos de validação. Preciso revisar os ensinamentos.",nivel:"Validação inconsistente",detalhes:[...audit.detalhes,...notas,"Ao menos um exemplo reservado não corresponde à hipótese. Nenhuma resposta numérica foi confirmada."]};
-    return {...base,...audit,detalhes:[...audit.detalhes,...notas,...(reservados.length?[reservados.length+" exemplos reservados compatíveis com a hipótese."]:[]),"Resposta selecionada: modelo simbólico "+base.modelo+"."]};
+    return {...base,...audit,pontes,detalhes:[...audit.detalhes,...notas,...(reservados.length?[reservados.length+" exemplos reservados compatíveis com a hipótese."]:[]),"Resposta selecionada: modelo simbólico "+base.modelo+"."]};
   }
   if(hipoteses(ex).length)return {...base,nivel:"Hipótese indefinida ou divergente",detalhes:notas};
+  if(ponte)candidatos.push({tipo:"ponte",valor:ponte.valor,v:{maximo:ponte.p.maximo}});
   candidatos.sort((a,b)=>a.v.maximo-b.v.maximo);
   if(candidatos.length&&candidatos.every(r=>Math.abs(r.valor-candidatos[0].valor)<=.05*Math.max(1,Math.abs(candidatos[0].valor)))){
     const r=candidatos[0],valor=Number(r.valor.toPrecision(8));
-    return {tipo:"inferencia",nome,a,b,valor,modelo:r.tipo,texto:"Minha estimativa neural ("+r.tipo.toUpperCase()+") é "+valor+". Você pode confirmar ou corrigir?",nivel:"Estimativa neural validada em amostras",detalhes:[...notas,"A validação não garante acerto em novas entradas."]};
+    return {tipo:"inferencia",nome,a,b,valor,modelo:r.tipo,pontes,texto:"Minha estimativa neural ("+r.tipo.toUpperCase()+") é "+valor+". Você pode confirmar ou corrigir?",nivel:"Estimativa neural validada em amostras",detalhes:[...notas,"A validação não garante acerto em novas entradas."]};
   }
   return {...base,nivel:"Conhecimento insuficiente",detalhes:notas};
 }
@@ -121,7 +125,7 @@ function avaliarExpressao(c,n,passos){
   if(!Number.isFinite(r.valor))throw Error(r.texto);
   const audit=r.nivel?r:auditar(c,n.nome,a,b,r.valor,r.tipo);
   if(audit.nivel==="Hipóteses divergentes")throw Error("A operação "+n.nome+" tem hipóteses divergentes; preciso de mais exemplos.");
-  passos.push({nome:n.nome,a,b,valor:r.valor,nivel:audit.nivel});return r.valor;
+  passos.push({nome:n.nome,a,b,valor:r.valor,nivel:audit.nivel,modelo:r.modelo,pontes:r.pontes||[]});return r.valor;
 }
 function registrarDuvida(c,t){
   const d=dados(c),chave=limpo(t);
@@ -163,7 +167,21 @@ export function resolver(c,t,{aprender=false}={}){
   return {...base,nivel:base.tipo==="memoria"?"Memória textual":"Conhecimento insuficiente"};
 }
 export function conversar(c,t){
-  const r=resolver(c,t,{aprender:true}),d=dados(c);
+  const anterior=c.modular?.contexto,q=limpo(t);
+  let r,contextoUsado=false;
+  if(/^(ultimo resultado|qual foi o ultimo resultado|repita o ultimo resultado)$/.test(q)){
+    r=anterior?{tipo:"contexto",valor:anterior.valor,texto:"O último resultado foi "+anterior.valor+".",nivel:"Memória temporal",detalhes:[anterior.texto]}:{tipo:"desconhecido",texto:"Ainda não tenho um resultado numérico anterior."};contextoUsado=!!anterior;
+  }else{
+    let entrada=t;
+    if(anterior&&!/^aprenda:/.test(q)&&/(?:\(|;|\bde\s+|\be\s+|\bcom\s+)\s*(?:ultimo resultado|último resultado)(?=\s*(?:[;)]|\be\b|\bcom\b|[?!.]*$))/iu.test(t)){
+      const valor=anterior.valor.toFixed(12).replace(/\.?0+$/,"")||"0";
+      entrada=t.replace(/(?:último|ultimo) resultado/giu,valor);contextoUsado=true;
+    }
+    r=resolver(c,entrada,{aprender:true});
+    if(contextoUsado)r={...r,detalhes:["Memória temporal: reutilizei "+anterior.valor+".",...(r.detalhes||[])]};
+  }
+  registrarFluxo(c,t,r,contextoUsado);
+  const d=dados(c);
   if(r.tipo==="contradicao"||(r.tipo==="desconhecido"&&(/\?$/.test(t.trim())||/^(calcule|quanto|qual|quem|como|onde|quando|por que|o que)\b/.test(limpo(t))||t.includes("("))))registrarDuvida(c,t);
   d.ultima={pergunta:t.slice(0,300),texto:r.texto.slice(0,2000),tipo:r.tipo,nivel:r.nivel||"Registro",detalhes:(r.detalhes||[]).slice(0,40)};
   d.episodios.unshift({pergunta:d.ultima.pergunta,resposta:d.ultima.texto,tipo:r.tipo,data:new Date().toISOString()});d.episodios=d.episodios.slice(0,100);
