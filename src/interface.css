@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.6.0 | @copyright 2026 RNCWEB */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.6.1 | @copyright 2026 RNCWEB */
 :root{--fundo:#101614;--painel:#18211e;--linha:#2c3a34;--texto:#eef2e9;--suave:#a9b8ae;--verde:#b9ddad;--r:20px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 html{min-width:0;scrollbar-gutter:stable}
 body{background:var(--fundo);min-width:0;overflow-wrap:anywhere}
@@ -177,3 +177,18 @@ body.lab-aberto header{max-width:1800px;padding:12px clamp(12px,3vw,32px)}
 /* Arquitetura global: mapas reais e leitura compacta. */
 .mod-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}.mod-grid>article{min-width:0}.mod-mapa{grid-row:span 2}#mod-grafo{min-height:180px;border:1px solid #3a514b;border-radius:12px;background:#101c1b;overflow:hidden}#mod-grafo svg{display:block;width:100%;height:auto}#mod-grafo svg g:focus{outline:none}#mod-grafo svg g:focus rect{stroke:#fff;stroke-width:2}#mod-info{margin-top:10px}#mod-info button{margin-top:8px;min-height:44px}.mod-lista,#mod-pontes{display:grid;gap:6px;max-height:360px;overflow:auto;overscroll-behavior:contain}.mod-item{display:grid;gap:4px;border-bottom:1px solid #38473e;padding:9px 0;min-width:0;overflow-wrap:anywhere}.mod-item strong{font-size:13px}.mod-item small{font:12px/1.45 monospace;color:#adc2b4}#mod-metricas{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}#mod-status{font-size:13px;overflow-wrap:anywhere}#mod-aprender select{width:100%}#mod-aprender button{white-space:normal}
 @media(max-width:760px){.navegacao{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;position:static}.navegacao button{flex-direction:row;min-height:44px;font-size:11px;padding:5px;gap:5px}.navegacao button svg{width:18px;height:18px;flex-basis:18px}.mod-grid{grid-template-columns:minmax(0,1fr);gap:8px}.mod-mapa{grid-row:auto}#mod-metricas{grid-template-columns:repeat(2,minmax(0,1fr))}.mod-item small{font-size:11px}#mod-grafo{min-height:110px}}
+
+/* Laboratório: gráficos visíveis em todos os modos, sem sobreposição ao grafo. */
+#laboratorio .lab-demo-aviso{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;background:#172b2e;border:1px solid #385d60;border-radius:8px;padding:11px 14px;margin:8px 0;color:#c3dcd8;font:12px/1.5 system-ui}#laboratorio .lab-demo-aviso[hidden]{display:none!important}#laboratorio .lab-demo-aviso strong{color:#85e0c7}#laboratorio .lab-demo-aviso span{flex:1 1 220px;min-width:0}
+#laboratorio[data-modo] .lab-palco{grid-template-columns:minmax(0,1fr);min-height:0}
+#laboratorio[data-modo] .lab-graficos{display:grid;position:static;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));width:auto;pointer-events:auto;gap:8px;z-index:auto}
+#laboratorio[data-modo] .lab-graficos figure{display:block;grid-column:auto;grid-row:auto;background:var(--lab-panel)}
+#laboratorio[data-modo] .lab-graficos canvas{display:block;width:100%;height:auto}
+#laboratorio[data-modo=fluxo]{display:block}
+#laboratorio[data-modo] .lab-visor{padding:12px;min-height:0;contain:none}
+#laboratorio[data-modo] .lab-ferramentas{position:static;width:auto;display:flex;flex-wrap:wrap}
+#laboratorio[data-modo] .lab-check{font-size:11px}
+#laboratorio[data-modo] #lab-rede{display:block;min-height:120px;height:auto;max-height:65dvh;overflow:auto}
+#laboratorio[data-modo] #lab-rede svg{min-width:0;display:block;max-width:none;height:auto;overflow:visible}
+@media(max-width:760px){#laboratorio[data-modo] .lab-graficos{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#laboratorio[data-modo] .lab-visor{padding:6px}#laboratorio[data-modo] #lab-rede{min-height:100px;max-height:55dvh}#laboratorio[data-modo] .lab-graficos figcaption{line-height:1.3;min-height:2.6em}}
+@media(max-width:360px){#laboratorio[data-modo] .lab-graficos{grid-template-columns:minmax(0,1fr)}}
