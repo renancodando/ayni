@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.2 */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.6.0 */
 import {treinarSeguro,validarRede} from "./rede.js";
 self.onmessage=({data:d})=>{
   try{
