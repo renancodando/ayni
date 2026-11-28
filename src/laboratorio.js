@@ -1,5 +1,5 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.3.0
+ * @version 0.3.1
  * @copyright 2026 RNCWEB
  * @module laboratorio
  */
@@ -15,7 +15,7 @@ export function restaurarRedes(d,novo){
   }
 }
 export function laboratorio(obter,salvar){
-  let timer=null,selecionado=[1,0],animar=false,ultimo=null,ref=null;
+  let timer=null,selecionado=[1,0],animar=false,ultimo=null,ref=null,angulo=0.25,inclinacao=0.12;
   const chave=()=>$("op").value+":"+$("tipo").value;
   const exemplos=()=>obter().operacoes[$("op").value]?.exemplos||[];
   function modelo(criarNovo=false){
@@ -34,7 +34,7 @@ export function laboratorio(obter,salvar){
       if(nomes.includes(anterior))op.value=anterior;
     }
     if($("rede").closest("[hidden]"))return;
-    desenhar();
+    modelo(true);desenhar();
   }
   function entrada(){
     const a=$("a").valueAsNumber,b=$("b").valueAsNumber;
@@ -54,17 +54,59 @@ export function laboratorio(obter,salvar){
     catch(e){parar();$("status").textContent=e.message;salvar()}
   }
   function interromper(){if(timer!==null){parar();salvar()}}
+  function arquitetura(delta){
+    interromper();const m=modelo(true);if(!m||m.tipo!=="mlp"){ $("status").textContent="Camadas configuráveis apenas na MLP.";return }
+    const ocultas=m.camadas.slice(0,-1).map(c=>c.w.length);
+    if(delta>0&&ocultas.length<7)ocultas.push(8);else if(delta<0&&ocultas.length>1)ocultas.pop();else return;
+    if(!confirm("Alterar a arquitetura reinicia somente a rede experimental selecionada. Continuar?"))return;
+    obter().redes[chave()]=criar("mlp",exemplos(),ocultas);ultimo=null;selecionado=[1,0];salvar();desenhar();
+  }
+  $("add").onclick=()=>arquitetura(1);$("remove").onclick=()=>arquitetura(-1);
   $("treinar").onclick=()=>{if(timer!==null){interromper();return}try{if(!modelo(true))throw Error("Ensine uma operação antes.");$("treinar").textContent="Pausar";loop()}catch(e){$("status").textContent=e.message}};
   $("passo").onclick=()=>{interromper();try{passo();salvar()}catch(e){$("status").textContent=e.message}};
   $("reiniciar").onclick=()=>{interromper();if(!exemplos().length)return;if(confirm("Reiniciar apenas esta rede experimental?")){delete obter().redes?.[chave()];ultimo=null;modelo(true);salvar();desenhar()}};
   $("estimular").onclick=()=>{try{const m=modelo(true);if(!m)throw Error("Ensine uma operação antes.");ultimo=frente(m,...entrada());salvar();animar=true;desenhar();animar=false}catch(e){$("status").textContent=e.message}};
-  for(const id of ["op","tipo"]){$(id).addEventListener("change",()=>{interromper();ultimo=null;selecionado=[1,0];desenhar()})}
-  for(const id of ["modo","zoom","a","b"]){$(id).addEventListener("change",()=>{ultimo=null;desenhar()})}
+  for(const id of ["op","tipo"]){$(id).addEventListener("change",()=>{interromper();ultimo=null;selecionado=[1,0];modelo(true);salvar();desenhar()})}
+  for(const id of ["modo","zoom","a","b","sinais","linhas","brilho"]){$(id).addEventListener("change",()=>{ultimo=null;desenhar()})}
+  for(const b of document.querySelectorAll("[data-modo-lab]"))b.onclick=()=>{ $("modo").value=b.dataset.modoLab;ultimo=null;desenhar() };
+  $("rot-esq").onclick=()=>{angulo-=.25;desenhar()};
+  $("rot-dir").onclick=()=>{angulo+=.25;desenhar()};
+  $("rot-up").onclick=()=>{inclinacao-=.2;desenhar()};
+  $("rot-down").onclick=()=>{inclinacao+=.2;desenhar()};
+  $("fit").onclick=()=>{angulo=.25;inclinacao=.12;$("zoom").value=1;desenhar()};
+  $("full").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.getElementById("laboratorio").requestFullscreen)await document.getElementById("laboratorio").requestFullscreen();else $("status").textContent="Tela cheia indisponível neste navegador."}catch(e){$("status").textContent="Tela cheia indisponível neste navegador."}};
+  let arrasto=null;
+  $("rede").addEventListener("pointerdown",e=>{if($("modo").value==="organico"&&e.pointerType==="mouse"&&!e.target.closest("[role=button]"))arrasto={x:e.clientX,y:e.clientY}});
+  window.addEventListener("pointermove",e=>{if(!arrasto)return;angulo+=(e.clientX-arrasto.x)*.008;inclinacao+=(e.clientY-arrasto.y)*.008;arrasto={x:e.clientX,y:e.clientY};desenhar()});
+  window.addEventListener("pointerup",()=>arrasto=null);
+  function projetar(x,y,z){
+    const xx=x*Math.cos(angulo)+z*Math.sin(angulo),zz=z*Math.cos(angulo)-x*Math.sin(angulo);
+    const yy=y*Math.cos(inclinacao)-zz*Math.sin(inclinacao);
+    const profundidade=zz*Math.cos(inclinacao)+y*Math.sin(inclinacao),f=650/(650+profundidade);
+    return {x:380+xx*f,y:220+yy*f,z:profundidade};
+  }
+  function pontoOrganico(l,j){
+    const k=l*13+j,theta=k*2.399963,raio=38+((k*37)%100);
+    return [Math.cos(theta)*raio,Math.sin(theta)*raio*.8,Math.sin(k*1.7)*110];
+  }
+  function ramo(S,origem,seed,cor){
+    const random=n=>{const v=Math.sin(seed*117.1+n*53.7)*43758.5453;return v-Math.floor(v)};
+    for(let k=0;k<5;k++){
+      const t=k*1.256+random(k)*.6,u=random(k+15)*2-1,raio=50+random(k+20)*95;
+      let p=origem.slice(),d="";
+      for(let i=0;i<=5;i++){
+        if(i){p=[p[0]+Math.cos(t+i*.19)*raio/5,p[1]+Math.sin(t+i*.19)*raio/5,p[2]+u*raio/5];}
+        const q=projetar(...p);d+=(i?" L ":"M ")+q.x+" "+q.y;
+        if(i===3){const tip=projetar(p[0]+Math.cos(t+1)*36,p[1]+Math.sin(t+1)*36,p[2]-22);svg("path",{d:"M "+q.x+" "+q.y+" L "+tip.x+" "+tip.y,stroke:cor,"stroke-opacity":.42,"stroke-width":.65,fill:"none"},S)}
+      }
+      svg("path",{d,stroke:cor,"stroke-opacity":.65,"stroke-width":.85,fill:"none"},S);
+    }
+  }
   document.addEventListener("visibilitychange",()=>{if(document.hidden)interromper()});
   function svg(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(parent)parent.append(e);return e}
   function texto(parent,x,y,t){const e=svg("text",{x,y,fill:"#b4c5c1","font-size":11,"text-anchor":"middle"},parent);e.textContent=t;return e}
   function fmt(v){return Number(v.toPrecision(4)).toString()}
-  function grafico(id){const c=$(id),g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.fillStyle="#101819";g.fillRect(0,0,c.width,c.height);return [g,c.width,c.height]}
+  function grafico(id){const c=$(id),g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.fillStyle=$("modo").value==="organico"?"#414141":"#0d1320";g.fillRect(0,0,c.width,c.height);return [g,c.width,c.height]}
   function vazio(g,w,h,t){g.fillStyle="#a6b5a9";g.font="13px system-ui";g.textAlign="center";g.fillText(t,w/2,h/2);g.textAlign="start"}
   function linha(id,valores){
     const [g,w,h]=grafico(id);if(!valores?.length){vazio(g,w,h,"Sem dados");return}
@@ -76,34 +118,50 @@ export function laboratorio(obter,salvar){
   function graficos(m,f){
     linha("loss",m?.perdas);
     const pesos=m?.camadas.flatMap(c=>c.w.flat())||[];
-    const [g,w,h]=grafico("pesos");if(pesos.length){const cols=Math.ceil(Math.sqrt(pesos.length*2)),rows=Math.ceil(pesos.length/cols),max=Math.max(1e-9,...pesos.map(Math.abs));pesos.forEach((p,i)=>{g.fillStyle=p<0?"rgba(235,167,79,"+(.12+.88*Math.abs(p)/max)+")":"rgba(72,218,186,"+(.12+.88*Math.abs(p)/max)+")";g.fillRect(i%cols*w/cols,Math.floor(i/cols)*h/rows,w/cols-1,h/rows-1)})}else vazio(g,w,h,"Sem pesos");
+    for(const [id,c] of [["pesos",m?.camadas[0]],["pesos2",m?.camadas.at(-1)]]){
+      const [g,w,h]=grafico(id);if(!c){vazio(g,w,h,"Sem pesos");continue}
+      const cols=c.w[0].length,rows=c.w.length,max=Math.max(1e-9,...c.w.flat().map(Math.abs)),dx=(w-20)/cols,dy=(h-20)/rows;
+      c.w.forEach((r,j)=>r.forEach((p,i)=>{const v=Math.abs(p)/max;g.fillStyle=p<0?"hsl(35 78% "+(20+v*46)+"%)":"hsl(174 66% "+(17+v*49)+"%)";g.fillRect(10+i*dx,10+j*dy,Math.max(1,dx-1),Math.max(1,dy-1))}));
+    }
     const [r,rw,rh]=grafico("raster");if(f?.raster){const dx=rw/f.raster.length,dy=rh/f.raster[0].length;f.raster.forEach((col,t)=>col.forEach((v,j)=>{if(v){r.fillStyle=j<4?"#e2b16a":"#73dbc2";r.fillRect(t*dx,j*dy,Math.max(1,dx-2),Math.max(1,dy-2))}}))}else vazio(r,rw,rh,"Disponível no modelo LIF");
-    linha("potencial",f?.tracos?.map(t=>t[selecionado[0]===1?selecionado[1]:0]??0));
+    linha("potencial",selecionado[0]===1?f?.tracos?.map(t=>t[selecionado[1]]):null);
     const bins=Array(12).fill(0);const max=Math.max(1e-9,...pesos.map(Math.abs));for(const p of pesos)bins[Math.min(11,Math.max(0,Math.floor((p/max+1)*6)))]++;barras("dist",pesos.length?bins:[]);barras("taxas",f?.ativacoes.flat());
   }
   function desenhar(){
     const m=modelo(),wrap=$("rede"),metricas=$("metricas"),modo=$("modo").value;
+    for(const b of document.querySelectorAll("[data-modo-lab]"))b.setAttribute("aria-pressed",String(b.dataset.modoLab===modo));
+    $("add").disabled=$("remove").disabled=!m||m.tipo!=="mlp";
     $("rede").closest("#laboratorio").dataset.modo=modo;wrap.replaceChildren();metricas.replaceChildren();
     if(!m){$("status").textContent=exemplos().length?"Clique em Treinar ou Propagar para criar a rede.":"Ensine uma operação para começar.";$("inspecao").textContent="Nenhuma rede experimental ativa.";graficos(null,null);return}
     let f;try{f=ultimo||frente(m,...entrada())}catch(e){$("status").textContent=e.message;return}
-    const total=m.camadas.reduce((s,c)=>s+c.w.length,0),conexoes=m.camadas.reduce((s,c)=>s+c.w.flat().length,0);
+    const total=f.ativacoes.reduce((s,c)=>s+c.length,0),conexoes=m.camadas.reduce((s,c)=>s+c.w.flat().length,0);
     for(const [k,v] of [["Unidades",total],["Conexões",conexoes],["Épocas",m.epoca],["Erro treino",m.perdas.length?fmt(m.perdas.at(-1)):"—"],["Saída",fmt(f.valor)],["Impulsos",f.raster?f.raster.flat().reduce((s,v)=>s+v,0):"—"]]){const d=document.createElement("div"),s=document.createElement("strong"),l=document.createElement("small");s.textContent=v;l.textContent=k;d.append(s,l);metricas.append(d)}
     $("status").textContent=m.tipo==="snn"?"LIF · pesos de entrada fixos; leitura treinável":"MLP · retropropagação em todas as camadas";
-    $("legenda").textContent=modo==="organico"?"Morfologia ilustrativa · dados reais":modo==="fluxo"?"Fluxo das contribuições reais":"Arquitetura computacional";
+    $("legenda").textContent=modo==="organico"?"Morfologia 3D projetada · geometria ilustrativa":modo==="fluxo"?"Fluxo das contribuições reais":"Arquitetura computacional";
     const S=svg("svg",{viewBox:"0 0 760 440",width:(Number($("zoom").value)*100)+"%",role:"img","aria-label":"Rede experimental com "+total+" unidades"},wrap);
-    const pos=f.ativacoes.map((col,l)=>col.map((v,j)=>({x:60+l*640/(f.ativacoes.length-1),y:50+(j+1)*340/(col.length+1),v})));
+    const organico=modo==="organico";
+    const pos=f.ativacoes.map((col,l)=>col.map((v,j)=>organico?{...projetar(...pontoOrganico(l,j)),v}:{x:60+l*640/(f.ativacoes.length-1),y:50+(j+1)*340/(col.length+1),v}));
+    if(organico)pos.forEach((col,l)=>col.forEach((p,j)=>{if(l>0)ramo(S,pontoOrganico(l,j),l*13+j,["#b92f27","#a45bc9","#91bd48","#d1c847"][j%4])}));
+    const filtro=$("brilho").checked?"drop-shadow(0 0 4px #56dccc)":"none";
+    const mostrarLinhas=$("linhas").checked,mostrarSinais=$("sinais").checked;
     m.camadas.forEach((c,l)=>c.w.forEach((linha,j)=>linha.forEach((w,i)=>{
       const a=pos[l][i],b=pos[l+1][j],cor=w<0?"#d9a55f":"#65d9c4",forca=Math.abs(w*a.v);
-      const d=modo==="organico"?"M "+a.x+" "+a.y+" Q "+((a.x+b.x)/2)+" "+(a.y+(j%3-1)*50)+" "+b.x+" "+b.y:"M "+a.x+" "+a.y+" L "+b.x+" "+b.y;
-      const edge=svg("path",{d,fill:"none",stroke:cor,"stroke-opacity":Math.min(.85,.13+Math.abs(w)*.42),"stroke-width":Math.min(4,.5+Math.abs(w)*1.3)},S);
+      const d=organico?"M "+a.x+" "+a.y+" Q "+((a.x+b.x)/2)+" "+(a.y+(j%3-1)*50)+" "+b.x+" "+b.y:"M "+a.x+" "+a.y+" L "+b.x+" "+b.y;
+      const edge=svg("path",{d,fill:"none",stroke:cor,visibility:mostrarLinhas?"visible":"hidden","stroke-opacity":Math.min(.85,.13+Math.abs(w)*.42),"stroke-width":Math.min(4,.5+Math.abs(w)*1.3)},S);
       const title=svg("title",{},edge);title.textContent="Peso "+fmt(w)+" · contribuição "+fmt(w*a.v);
-      if((modo==="fluxo"||animar)&&forca>1e-5){const p=svg("circle",{r:Math.min(4,1.5+forca),fill:cor,opacity:.9},S);if(animar&&!matchMedia("(prefers-reduced-motion: reduce)").matches)svg("animateMotion",{path:d,dur:(.6+l*.3)+"s",repeatCount:"1",fill:"freeze"},p);else{p.setAttribute("cx",(a.x+b.x)/2);p.setAttribute("cy",(a.y+b.y)/2)}}
+      if(mostrarSinais&&(modo==="fluxo"||animar)&&forca>1e-5){
+        const qtd=modo==="fluxo"?Math.min(5,1+Math.floor(forca*4)):1;
+        for(let k=0;k<qtd;k++){const p=svg("circle",{r:Math.min(3.5,1.7+forca),fill:modo==="fluxo"?(l%2?"#ecf956":"#16e3ee"):cor,opacity:.9,style:"filter:"+filtro},S);
+          const fase=((k+1)/(qtd+1)+m.epoca*.13)%1;
+          if((animar||modo==="fluxo")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)svg("animateMotion",{path:d,dur:(.65+l*.15)+"s",begin:(-fase*.65)+"s",repeatCount:modo==="fluxo"?"indefinite":"1",fill:"freeze"},p);
+          else{p.setAttribute("cx",a.x+(b.x-a.x)*fase);p.setAttribute("cy",a.y+(b.y-a.y)*fase)}
+        }
+      }
     })));
-    pos.forEach((col,l)=>{texto(S,col[0].x,24,l===0?"ENTRADA":l===pos.length-1?"SAÍDA":"CAMADA "+l);col.forEach((p,j)=>{
+    pos.forEach((col,l)=>{if(!organico)texto(S,col[0].x,24,l===0?"ENTRADA":l===pos.length-1?"SAÍDA":"CAMADA "+l);col.forEach((p,j)=>{
       const n=svg("g",{role:"button",tabindex:0,"aria-label":"Camada "+l+", unidade "+j},S);
-      if(modo==="organico"&&l>0){for(let k=0;k<6;k++){const ang=k*Math.PI/3+j;const x=p.x+Math.cos(ang)*17,y=p.y+Math.sin(ang)*17;svg("path",{d:"M "+p.x+" "+p.y+" L "+x+" "+y+" l "+Math.cos(ang+.5)*8+" "+Math.sin(ang+.5)*8,stroke:"#83bbaa","stroke-width":.7,fill:"none"},n)}}
-      svg("circle",{cx:p.x,cy:p.y,r:8,fill:Math.abs(p.v)>.01?"#72d9bd":"#263b3c",stroke:selecionado[0]===l&&selecionado[1]===j?"#fff":"#6b9e94","stroke-width":1.5},n);
-      if(col.length<=8)texto(n,p.x,p.y+20,fmt(p.v));
+      svg("circle",{cx:p.x,cy:p.y,r:organico?5:7,style:"filter:"+filtro,fill:organico?["#d95440","#af67cf","#9ebd55","#dbc550"][j%4]:Math.abs(p.v)>.01?"#72d9bd":"#263b3c",stroke:selecionado[0]===l&&selecionado[1]===j?"#fff":"#6b9e94","stroke-width":1.5},n);
+      if(!organico&&col.length<=8)texto(n,p.x,p.y+20,fmt(p.v));
       const t=svg("title",{},n);t.textContent="Ativação "+fmt(p.v);
       const select=()=>{selecionado=[l,j];inspecionar(m,f);graficos(m,f)};n.addEventListener("click",select);n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select()}});
     })});
