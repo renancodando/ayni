@@ -1,9 +1,9 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.5.0
+ * @version 0.5.1
  * @copyright 2026 RNCWEB
  * @module laboratorio
  */
-import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, adaptarExemplos, evoluir } from "./rede.js";
+import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, adaptarExemplos, evoluir, avaliarValidacao, validacaoSeparada } from "./rede.js";
 const $=id=>document.getElementById("lab-"+id);
 const NS="http://www.w3.org/2000/svg";
 export function restaurarRedes(d,novo){
@@ -11,23 +11,25 @@ export function restaurarRedes(d,novo){
   if(!d?.redes||typeof d.redes!=="object")return;
   for(const [k,m] of Object.entries(d.redes).slice(0,200)){
     const i=k.lastIndexOf(":");const nome=k.slice(0,i);
-    if(Object.hasOwn(novo.operacoes,nome)&&validarRede(m)&&k===nome+":"+m.tipo){const ex=novo.operacoes[nome].exemplos,n=adaptarExemplos(m,ex);if(n.assinatura===JSON.stringify(ex))novo.redes[k]=n;}
+    if(Object.hasOwn(novo.operacoes,nome)&&validarRede(m)&&k===nome+":"+m.tipo){const ex=novo.operacoes[nome].exemplos,n=adaptarExemplos(m,ex);novo.redes[k]=n;}
   }
 }
 export function laboratorio(obter,salvar){
   let timer=null,selecionado=[1,0],animar=false,ultimo=null,ref=null,angulo=0.25,inclinacao=0.12;
   const anteriores=new WeakMap();
+  let rodando=false,worker=null,pendente=null,geracao=0,ocupado=false,ultimoRender=0;
+  const validacao=()=>obter().operacoes[$("op").value]?.validacao||[];
   const chave=()=>$("op").value+":"+$("tipo").value;
   const exemplos=()=>obter().operacoes[$("op").value]?.exemplos||[];
   function modelo(criarNovo=false){
     const c=obter(),ex=exemplos();if(!ex.length)return null;
     c.redes??={};const k=chave(),m=c.redes[k];
     if(m?.assinatura===JSON.stringify(ex))return m;
-    if(m?.tipo==="mlp"){const n=adaptarExemplos(m,ex);if(n.assinatura===JSON.stringify(ex)){c.redes[k]=n;return n}}
+    if(m){const n=adaptarExemplos(m,ex);if(n.assinatura===JSON.stringify(ex)){c.redes[k]=n;return n}return null}
     if(criarNovo){c.redes[k]=criar($("tipo").value,ex);return c.redes[k]}
     return null;
   }
-  function parar(){clearTimeout(timer);timer=null;$("treinar").textContent="Treinar"}
+  function parar(){rodando=false;geracao++;clearTimeout(timer);timer=null;if(worker){worker.terminate();worker=null}if(pendente){pendente(null);pendente=null}ocupado=false;$("treinar").textContent="Treinar"}
   function atualizar(){
     if(ref!==obter()){parar();ref=obter();ultimo=null}
     const op=$("op"),anterior=op.value,nomes=Object.keys(obter().operacoes);
@@ -35,7 +37,7 @@ export function laboratorio(obter,salvar){
       op.replaceChildren();for(const nome of nomes){const o=document.createElement("option");o.value=nome;o.textContent=nome;op.append(o)}
       if(nomes.includes(anterior))op.value=anterior;
     }
-    for(const [k,m] of Object.entries(obter().redes||{})){const nome=k.slice(0,k.lastIndexOf(":")),ex=obter().operacoes[nome]?.exemplos;if(ex?.length&&m.tipo==="mlp")obter().redes[k]=adaptarExemplos(m,ex)}
+    for(const [k,m] of Object.entries(obter().redes||{})){const nome=k.slice(0,k.lastIndexOf(":")),ex=obter().operacoes[nome]?.exemplos;if(ex?.length)obter().redes[k]=adaptarExemplos(m,ex)}
     if($("rede").closest("[hidden]"))return;
     modelo(true);desenhar();
   }
@@ -44,20 +46,39 @@ export function laboratorio(obter,salvar){
     if(![a,b].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))throw Error("Entradas inválidas.");
     return [a,b];
   }
-  function passo(){
-    const m=modelo(true);if(!m)throw Error("Ensine uma operação antes.");
-    const taxa=$("taxa").valueAsNumber;
+  function calcular(m,ex,taxa,val,mutar,somenteEvoluir){
+    if(typeof Worker==="undefined")return new Promise((resolve,reject)=>setTimeout(()=>{try{let n=structuredClone(m);if(!somenteEvoluir)epoca(n,ex,taxa);if(mutar&&(somenteEvoluir||n.epoca%12===0))n=evoluir(n,ex,taxa,val);resolve(n)}catch(e){reject(e)}},0));
+    return new Promise((resolve,reject)=>{
+      try{
+        worker??=new Worker(new URL("./treino-worker.js",import.meta.url),{type:"module"});
+        pendente=resolve;
+        worker.onmessage=e=>{pendente=null;if(e.data.erro)reject(Error(e.data.erro));else resolve(e.data.modelo)};
+        worker.onerror=e=>{pendente=null;worker?.terminate();worker=null;reject(Error(e.message||"Falha no worker de treino."))};
+        worker.postMessage({modelo:m,exemplos:ex,taxa,validacao:val,evoluir:mutar,somenteEvoluir});
+      }catch(e){pendente=null;reject(e)}
+    });
+  }
+  async function passo(somenteEvoluir=false){
+    if(ocupado)return;
+    const m=modelo(true);if(!m)throw Error("Ensine uma operação ou revise a rede preservada.");
+    const taxa=$("taxa").valueAsNumber,ex=exemplos(),val=validacao();
     if(!Number.isFinite(taxa)||taxa<.001||taxa>.1)throw Error("Taxa entre 0,001 e 0,1.");
-    let copia=structuredClone(m);
-    epoca(copia,exemplos(),taxa);
-    if($("plasticidade").checked&&copia.tipo==="mlp"&&copia.epoca%12===0)copia=evoluir(copia,exemplos(),taxa);if(!validarRede(copia))throw Error("Treinamento instável.");
-    anteriores.set(copia,{tipo:m.tipo,assinatura:m.assinatura,epoca:m.epoca,camadas:m.camadas});obter().redes[chave()]=copia;ultimo=null;desenhar();
+    if(somenteEvoluir&&(m.tipo!=="mlp"||ex.length<3||!validacaoSeparada(ex,val)))throw Error("Evolução exige MLP, três exemplos de treino e dois exemplos separados de validação.");
+    const id=geracao,k=chave(),origem=obter();ocupado=true;
+    try{
+      const copia=await calcular(m,ex,taxa,val,somenteEvoluir||$("plasticidade").checked,somenteEvoluir);
+      if(!copia||id!==geracao||k!==chave()||origem!==obter())return;
+      if(!validarRede(copia))throw Error("Treinamento instável.");
+      anteriores.set(copia,{tipo:m.tipo,assinatura:m.assinatura,epoca:m.epoca,camadas:m.camadas});origem.redes[k]=copia;ultimo=null;
+      if(!rodando||performance.now()-ultimoRender>=200){ultimoRender=performance.now();desenhar()}
+    }finally{if(id===geracao)ocupado=false}
   }
-  function loop(){
-    try{passo();if(modelo().epoca%10===0)salvar();timer=setTimeout(loop,1000/Number($("vel").value))}
-    catch(e){parar();$("status").textContent=e.message;salvar()}
+  async function loop(){
+    const id=geracao;
+    try{await passo();if(id!==geracao||!rodando)return;if(modelo().epoca%10===0)salvar();timer=setTimeout(loop,1000/Number($("vel").value))}
+    catch(e){if(id!==geracao)return;parar();salvar();$("status").textContent=e.message}
   }
-  function interromper(){if(timer!==null){parar();salvar()}}
+  function interromper(){if(rodando||ocupado){parar();salvar();desenhar()}}
   function arquitetura(delta){
     interromper();const m=modelo(true);if(!m||m.tipo!=="mlp"){ $("status").textContent="Camadas configuráveis apenas na MLP.";return }
     const ocultas=m.camadas.slice(0,-1).map(c=>c.w.length);
@@ -65,12 +86,12 @@ export function laboratorio(obter,salvar){
     if(!confirm("Alterar a arquitetura reinicia somente a rede experimental selecionada. Continuar?"))return;
     obter().redes[chave()]=criar("mlp",exemplos(),ocultas);ultimo=null;selecionado=[1,0];salvar();desenhar();
   }
-  $("evoluir").onclick=()=>{interromper();try{const m=modelo(true);if(!m||m.tipo!=="mlp"||exemplos().length<3)throw Error("A plasticidade requer MLP e pelo menos três exemplos.");const taxa=$("taxa").valueAsNumber;if(!Number.isFinite(taxa)||taxa<.001||taxa>.1)throw Error("Taxa inválida.");const n=evoluir(structuredClone(m),exemplos(),taxa);obter().redes[chave()]=n;ultimo=null;salvar();desenhar()}catch(e){$("status").textContent=e.message}};
+  $("evoluir").onclick=async()=>{interromper();try{await passo(true);salvar();desenhar()}catch(e){$("status").textContent=e.message}};
   $("plasticidade").addEventListener("change",()=>desenhar());
   $("deep").onclick=()=>{interromper();const m=modelo(true);if(!m||m.tipo!=="mlp")return;if(!confirm("Criar uma arquitetura profunda com seis camadas ocultas? A rede experimental será reiniciada."))return;obter().redes[chave()]=criar("mlp",exemplos(),[6,8,9,9,8,6]);ultimo=null;selecionado=[1,0];salvar();desenhar()};
   $("add").onclick=()=>arquitetura(1);$("remove").onclick=()=>arquitetura(-1);
-  $("treinar").onclick=()=>{if(timer!==null){interromper();return}try{if(!modelo(true))throw Error("Ensine uma operação antes.");$("treinar").textContent="Pausar";loop()}catch(e){$("status").textContent=e.message}};
-  $("passo").onclick=()=>{interromper();try{passo();salvar()}catch(e){$("status").textContent=e.message}};
+  $("treinar").onclick=()=>{if(rodando||ocupado){interromper();return}try{if(!modelo(true))throw Error("Ensine uma operação antes.");rodando=true;$("treinar").textContent="Pausar";loop()}catch(e){$("status").textContent=e.message}};
+  $("passo").onclick=async()=>{interromper();try{await passo();salvar()}catch(e){$("status").textContent=e.message}};
   $("reiniciar").onclick=()=>{interromper();if(!exemplos().length)return;if(confirm("Reiniciar apenas esta rede experimental?")){delete obter().redes?.[chave()];ultimo=null;modelo(true);salvar();desenhar()}};
   $("estimular").onclick=()=>{try{const m=modelo(true);if(!m)throw Error("Ensine uma operação antes.");ultimo=frente(m,...entrada());salvar();animar=true;desenhar();animar=false}catch(e){$("status").textContent=e.message}};
   for(const id of ["op","tipo"]){$(id).addEventListener("change",()=>{interromper();ultimo=null;selecionado=[1,0];modelo(true);salvar();desenhar()})}
@@ -154,8 +175,10 @@ export function laboratorio(obter,salvar){
     let f;try{f=ultimo||frente(m,...entrada())}catch(e){$("status").textContent=e.message;return}
     const amostras=exemplos(),acertos=m.epoca?amostras.filter(e=>Math.abs(frente(m,e.a,e.b).valor-e.r)<=.05*m.escala[2]).length:null;
     const {unidades:total,conexoes,possiveis}=contagem(m);mostrarEvolucao(m);
-    for(const [k,v] of [["Unidades",total],["Conexões ativas",conexoes],["Possíveis",possiveis],["Mutações aceitas",m.plasticidade?.aceitas??0],["Épocas",m.epoca],["Erro treino",m.perdas.length?fmt(m.perdas.at(-1)):"—"],["Acerto treino ±5% escala",acertos===null?"—":Math.round(100*acertos/amostras.length)+"%"],["Saída",fmt(f.valor)],["Impulsos",f.raster?f.raster.flat().reduce((s,v)=>s+v,0):"—"]]){const d=document.createElement("div"),s=document.createElement("strong"),l=document.createElement("small");s.textContent=v;l.textContent=k;d.append(s,l);metricas.append(d)}
-    $("status").textContent=m.tipo==="snn"?"LIF · pesos de entrada fixos; leitura treinável":"MLP · "+($("plasticidade").checked?"plasticidade estrutural ativa · avaliação a cada 12 épocas":"estrutura estável · pesos treináveis");
+    const v=avaliarValidacao(m,amostras,validacao()),[aa,bb]=entrada(),fora=["a","b"].some((k,i)=>[aa,bb][i]<Math.min(...amostras.map(e=>e[k]))||[aa,bb][i]>Math.max(...amostras.map(e=>e[k])));
+    for(const [k,v] of [["Unidades",total],["Conexões ativas",conexoes],["Possíveis",possiveis],["Mutações aceitas",m.plasticidade?.aceitas??0],["Épocas",m.epoca],["Erro treino",m.perdas.length?fmt(m.perdas.at(-1)):"—"],["Acerto treino ±5% escala",acertos===null?"—":Math.round(100*acertos/amostras.length)+"%"],["Validação (MSE)",v?fmt(v.erro):"Sem amostras"],["Saída experimental",fora||f.foraDaEscala?"Fora do domínio":fmt(f.valor)],["Impulsos",f.raster?f.raster.flat().reduce((s,v)=>s+v,0):"—"]]){const d=document.createElement("div"),s=document.createElement("strong"),l=document.createElement("small");s.textContent=v;l.textContent=k;d.append(s,l);metricas.append(d)}
+    $("status").textContent=m.tipo==="snn"?"LIF · pesos de entrada fixos; leitura treinável":"MLP · "+($("plasticidade").checked?(validacaoSeparada(amostras,validacao())?"plasticidade ativa · avaliação a cada 12 épocas":"plasticidade aguarda 2 amostras de validação"):"estrutura estável · pesos treináveis");
+    if(m.revisaoPendente)$("status").textContent+=" · novos exemplos: retreine a rede.";if(fora||f.foraDaEscala)$("status").textContent+=" · entrada fora do domínio: ativação ilustrada, resultado não confiável.";
     $("legenda").textContent=modo==="organico"?"Morfologia 3D projetada · geometria ilustrativa":modo==="fluxo"?"Fluxo das contribuições reais":"Arquitetura computacional";
     const S=svg("svg",{viewBox:"0 0 760 440",width:(Number($("zoom").value)*100)+"%",role:"group","aria-label":"Rede experimental com "+total+" unidades"},wrap);
     const organico=modo==="organico";
@@ -174,7 +197,7 @@ export function laboratorio(obter,salvar){
         hit.addEventListener("click",()=>abrirInspecao(l+1,j,{l,i,j}));
       }
       if(mostrarSinais&&(modo==="fluxo"||animar)&&forca>1e-5){
-        const qtd=modo==="fluxo"?Math.min(5,1+Math.floor(forca*4)):1;
+        const qtd=modo==="fluxo"?Math.min(conexoes>300?1:3,1+Math.floor(forca*4)):1;
         for(let k=0;k<qtd;k++){const p=svg("circle",{r:Math.min(3.5,1.7+forca),fill:modo==="fluxo"?(l%2?"#ecf956":"#16e3ee"):cor,opacity:.9,"pointer-events":"none",style:"filter:"+filtro},S);
           const fase=((k+1)/(qtd+1)+m.epoca*.13)%1;
           if((animar||modo==="fluxo")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)svg("animateMotion",{path:d,dur:((.65+l*.15)/Number($("signal-speed").value))+"s",begin:(-fase*.65/Number($("signal-speed").value))+"s",repeatCount:modo==="fluxo"?"indefinite":"1",fill:"freeze"},p);
@@ -200,7 +223,7 @@ export function laboratorio(obter,salvar){
     for(const e of (p?.eventos||[]).slice(0,20)){
       const d=document.createElement("div"),t=document.createElement("strong"),r=document.createElement("small");
       t.textContent=(e.aceita?"ACEITA · ":"REJEITADA · ")+e.tipo+" · "+e.detalhe;
-      r.textContent="Época "+e.epoca+" · erro controle "+fmt(e.erroAntes)+" → candidato "+fmt(e.erroDepois)+" · rede mantida: "+e.unidades+" unidades, "+e.conexoes+" conexões";
+      r.textContent="Época "+e.epoca+" · erro controle "+fmt(e.erroAntes)+" → candidato "+fmt(e.erroDepois)+" · rede mantida: "+e.unidades+" unidades, "+e.conexoes+" conexões"+(Number.isFinite(e.erroValidacaoControle)?" · validação "+fmt(e.erroValidacaoControle)+" → "+fmt(e.erroValidacaoCandidato):"");
       d.dataset.aceita=String(e.aceita);d.append(t,r);lista.append(d);
     }
   }
