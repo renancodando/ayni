@@ -119,7 +119,15 @@ export function dialogar(c,t,svc){
   // Operações, comandos e fatos exatos têm precedência sobre o classificador.
   if(/^aprenda:/.test(q)||t.includes("(")||/ultimo resultado/.test(q)){d.pendente=null;return null;}
   const exemplo=q.match(/^(.+?)\s+(?:de\s+)?(-?\d+(?:[.,]\d+)?)\s+(?:e|com)\s+(-?\d+(?:[.,]\d+)?)\s+(?:e|da|resulta em|igual a)\s+(-?\d+(?:[.,]\d+)?)$/);if(exemplo){const nome=limpa(exemplo[1]),[a,b,r]=exemplo.slice(2).map(v=>Number(v.replace(",",".")));if(/^[a-z][a-z0-9 -]{0,39}$/.test(nome)&&[a,b,r].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))return propor(d,{tipo:"exemplo",nome,a,b,r});}
-  if(/\d/.test(q)){d.pendente=null;return null;}
+  const matematica=q.match(/^(?:(?:quanto (?:e|da)|calcule|calcular|qual (?:e )?o resultado de)\s+)?(-?\d+(?:[.,]\d+)?)\s*([+*/×÷−-])\s*(-?\d+(?:[.,]\d+)?)(?:\s*=\s*(-?\d+(?:[.,]\d+)?))?$/);
+  if(matematica){
+    const [,x,sinal,y,z]=matematica,opcoes={"+":["somar","soma","adicao"],"-":["subtrair","subtracao","diminuir"],"−":["subtrair","subtracao","diminuir"],"*":["multiplicar","multiplicacao","produto"],"×":["multiplicar","multiplicacao","produto"],"/":["dividir","divisao","quociente"],"÷":["dividir","divisao","quociente"]}[sinal],nome=opcoes.find(k=>Object.hasOwn(c.operacoes,k))||opcoes[0],a=Number(x.replace(",",".")),b=Number(y.replace(",","."));
+    d.pendente=null;if(![a,b].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))return resposta("desconhecido","Os valores ultrapassam o limite de 1 milhão.","Limite numérico");
+    if(z!==undefined&&!t.trim().endsWith("?")){const r=Number(z.replace(",","."));if(Number.isFinite(r)&&Math.abs(r)<=1e6)return propor(d,{tipo:"exemplo",nome,a,b,r});return resposta("desconhecido","O resultado ultrapassa o limite de 1 milhão.","Limite numérico")}
+    if(z!==undefined)return resposta("desconhecido","Faça a pergunta sem indicar o resultado, para eu tentar responder.","Consulta ambígua");
+    return svc.resolver(c,nome+" de "+a+" e "+b);
+  }
+  if(/\d/.test(q)){d.pendente=null;const solicitacao=q.match(/^(?:voce pode|pode|por favor|quero que voce|me ajuda a)\s+(.+)$/);if(solicitacao)return svc.resolver(c,solicitacao[1]);return null;}
   const exato=c.fatos.find(f=>f.chave===q);
   if(exato){const tema=canonica(exato.pergunta);if(tema){d.topico=tema;const f=fatoDoTema(c,tema);if(f?.conflito)return descrever(c,d,tema,svc)}d.pendente=null;return null}
   let tema=canonica(q);
