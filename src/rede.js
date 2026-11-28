@@ -77,9 +77,10 @@ function contagem(m){
   return {unidades,conexoes,possiveis};
 }
 function validarPlasticidade(m){
+  if(m.revisaoPendente!==undefined&&typeof m.revisaoPendente!=="boolean")return false;
   if(m.plasticidade!==undefined){
     const p=m.plasticidade;
-    if(!p||typeof p!=="object"||!Number.isSafeInteger(p.tentativas)||p.tentativas<0||!Number.isSafeInteger(p.aceitas)||p.aceitas<0||p.aceitas>p.tentativas||!Array.isArray(p.eventos)||p.eventos.length>60||p.eventos.some(e=>!e||typeof e.tipo!=="string"||e.tipo.length>80||typeof e.detalhe!=="string"||e.detalhe.length>200||typeof e.aceita!=="boolean"||!Number.isSafeInteger(e.epoca)||e.epoca<0||![e.erroAntes,e.erroDepois].every(v=>Number.isFinite(v)&&v>=0)||![e.unidades,e.conexoes].every(v=>Number.isSafeInteger(v)&&v>=0)))return false;
+    if(!p||typeof p!=="object"||!Number.isSafeInteger(p.tentativas)||p.tentativas<0||!Number.isSafeInteger(p.aceitas)||p.aceitas<0||p.aceitas>p.tentativas||!Array.isArray(p.eventos)||p.eventos.length>60||p.eventos.some(e=>!e||typeof e.tipo!=="string"||e.tipo.length>80||typeof e.detalhe!=="string"||e.detalhe.length>200||typeof e.aceita!=="boolean"||!Number.isSafeInteger(e.epoca)||e.epoca<0||![e.erroAntes,e.erroDepois].every(v=>Number.isFinite(v)&&v>=0)||[e.erroValidacaoControle,e.erroValidacaoCandidato].some(v=>v!==undefined&&(!Number.isFinite(v)||v<0))||![e.unidades,e.conexoes].every(v=>Number.isSafeInteger(v)&&v>=0)))return false;
   }
   return m.camadas.every(c=>c&&Array.isArray(c.w)&&(c.ativa===undefined||(m.tipo==="mlp"&&Array.isArray(c.ativa)&&c.ativa.length===c.w.length&&c.ativa.every((r,j)=>Array.isArray(r)&&Array.isArray(c.w[j])&&r.length===c.w[j].length&&r.every((v,i)=>typeof v==="boolean"&&(v||c.w[j][i]===0))))));
 }
