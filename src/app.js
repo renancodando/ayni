@@ -1,9 +1,13 @@
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.3.0 | @copyright 2026 RNCWEB */
 // Identidade de origem: 82.78.67.87.69.66
 import {cerebroNovo,ensinar,ensinarFato,perguntar,registrar} from "./cerebro.js";
 import {abrir,carregar,salvar} from "./memoria.js";
 
+import { laboratorio, restaurarRedes } from "./laboratorio.js";
+
 const $=id=>document.getElementById(id);
 let c=cerebroNovo(),disponivel=false,fila=Promise.resolve();
+const lab=laboratorio(()=>c,persistir);
 function estado(t){$("estado").textContent=t}
 function elemento(tag,texto,classe){const e=document.createElement(tag);if(texto!==undefined)e.textContent=texto;if(classe)e.className=classe;return e}
 function persistir(){
@@ -21,10 +25,14 @@ function mensagem(autor,texto){
   return box
 }
 function painel(id){
+  if(id!=="laboratorio")lab.interromper();
+  document.body.classList.toggle("lab-aberto",id==="laboratorio");
   for(const p of document.querySelectorAll(".painel"))p.hidden=p.id!==id;
   for(const b of document.querySelectorAll("[data-painel]"))b.setAttribute("aria-pressed",String(b.dataset.painel===id));
+  lab.atualizar();
 }
 function atualizar(){
+  lab.atualizar();
   $("nops").textContent=Object.values(c.operacoes).filter(o=>o.pesos).length;
   $("nfatos").textContent=c.fatos.length;
   $("ntestes").textContent=c.testes.total?c.testes.acertos+"/"+c.testes.total:"0";
@@ -91,16 +99,17 @@ function validar(d){
   for(const f of d.fatos)ensinarFato(novo,f.pergunta,f.resposta);
   if(Number.isSafeInteger(d.testes?.total)&&Number.isSafeInteger(d.testes?.acertos)&&d.testes.total>=d.testes.acertos&&d.testes.acertos>=0)novo.testes=d.testes;
   if(Array.isArray(d.historico))novo.historico=d.historico.filter(h=>typeof h?.tipo==="string"&&typeof h.texto==="string"&&typeof h.data==="string"&&Number.isFinite(Date.parse(h.data))).slice(0,200).map(h=>({tipo:h.tipo.slice(0,80),texto:h.texto.slice(0,2000),data:h.data}));
+  restaurarRedes(d,novo);
   return novo;
 }
 $("importar").addEventListener("click",()=>$("arquivo").click());
 $("arquivo").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{if(f.size>5e6)throw Error("Arquivo muito grande.");const novo=validar(JSON.parse(await f.text()));if(confirm("Substituir a memória atual pelo arquivo importado?")){c=novo;$("mensagens").replaceChildren();mensagem("Ayni","Cérebro restaurado.");persistir()}}catch(err){alert(err.message)}finally{e.target.value=""}
+  try{if(f.size>5e6)throw Error("Arquivo muito grande.");const novo=validar(JSON.parse(await f.text()));if(confirm("Substituir a memória atual pelo arquivo importado?")){lab.interromper();c=novo;$("mensagens").replaceChildren();mensagem("Ayni","Cérebro restaurado.");persistir()}}catch(err){alert(err.message)}finally{e.target.value=""}
 });
 $("limpar").addEventListener("click",()=>{
   if(!confirm("Apagar todos os ensinamentos? Exporte uma cópia antes."))return;
-  c=cerebroNovo();$("mensagens").replaceChildren();mensagem("Ayni","Começando novamente.");persistir();
+  lab.interromper();c=cerebroNovo();$("mensagens").replaceChildren();mensagem("Ayni","Começando novamente.");persistir();
 });
 async function iniciar(){
   const controles=[...document.querySelectorAll("button,input,textarea")];controles.forEach(e=>e.disabled=true);
