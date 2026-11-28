@@ -1,4 +1,4 @@
-# Ayni · 0.2.0
+# Ayni · 0.3.0
 
 Laboratório de aprendizado local da RNCWEB. HTML, CSS e JavaScript nativos; sem API, login ou servidor. IndexedDB guarda o cérebro por origem e navegador. Exporte o JSON para transferir ou preservar o estado. Não abra duas abas para editar simultaneamente.
 
@@ -10,7 +10,7 @@ Na Vercel importe este repositório como projeto Other, sem build. Localmente us
 
 Abra Ensinar. Cadastre `somar` com exemplos (1,1,2), (2,1,3) e (1,3,4). Na conversa pergunte `calcule somar de 35 e 28`. Confirme ou corrija a hipótese. Para multiplicação, use (1,1,1), (2,1,2), (1,3,3), (2,3,6). A operação pode ter qualquer nome válido.
 
-O motor ajusta uma unidade linear sobre atributos [1,a,b] ou [1,a,b,a*b], usando mínimos quadrados e exigindo posto completo e compatibilidade com os exemplos. Os pesos são reais; a generalização é limitada a essas famílias, e exemplos insuficientes podem levar a hipóteses erradas. O programa não aprende algoritmos arbitrários nem interpreta linguagem livre. Memórias textuais usam correspondência normalizada, não inferência semântica. Não há SNN nem consciência. Testes são avaliados pelo usuário. Não há aprendizado com a aba fechada.
+O motor ajusta uma unidade linear sobre atributos [1,a,b] ou [1,a,b,a*b], usando mínimos quadrados e exigindo posto completo e compatibilidade com os exemplos. Os pesos são reais; a generalização é limitada a essas famílias, e exemplos insuficientes podem levar a hipóteses erradas. O programa não aprende algoritmos arbitrários nem interpreta linguagem livre. Memórias textuais usam correspondência normalizada, não inferência semântica. O motor principal não é uma SNN e não há consciência. Testes são avaliados pelo usuário. Não há aprendizado com a aba fechada.
 
 ## Arquitetura
 
@@ -20,3 +20,11 @@ O motor ajusta uma unidade linear sobre atributos [1,a,b] ou [1,a,b,a*b], usando
 - `src/estilo.css`: identidade visual e robô CSS
 
 Assinatura discreta por códigos de caracteres, sem rastreamento ou execução oculta.
+
+## Laboratório neural (0.3.0)
+
+Selecione uma operação já ensinada, escolha MLP ou LIF e clique em Treinar. A MLP tem camadas 2–8–6–1 e retropropagação; a rede LIF tem quatro canais de entrada codificados por taxa, doze unidades de impulsos e uma saída linear treinável. Os pesos de entrada LIF permanecem fixos. Cada estímulo simula 32 passos discretos; não equivale a milissegundos biológicos. O modelo experimental é separado da resposta principal e pode errar fora da amostra; a entrada LIF satura fora da escala treinada. A perda normalizada é de treino, não de validação. A visualização morfológica é 2D ilustrativa, não reconstrução anatômica. Os pesos, ativações e raster são reais. Ao mudar exemplos, a rede experimental é recriada quando solicitada. O mesmo IndexedDB e o formato de memória v1 são preservados; exporte uma cópia antes de atualizar. O laboratório salva durante o treinamento a cada dez épocas e ao pausar.
+
+## Autoria
+
+RNCWEB — Renan Pereira Fabres · © 2026 · versão 0.3.0 · identificador rncweb.ayni. Consulte metadata.json. Sem telemetria.
