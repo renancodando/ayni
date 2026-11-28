@@ -1,0 +1,12 @@
+# 52 4e 43 57 45 42
+node_modules/
+.vercel/
+.env*
+.vs/
+bin/
+obj/
+*.log
+*.user
+*.suo
+.DS_Store
+Thumbs.db
