@@ -95,7 +95,7 @@ function prepararPlasticidade(m){
 function erroRede(m,ex){return ex.reduce((s,e)=>s+((frente(m,e.a,e.b).valor-e.r)/m.escala[2])**2,0)/Math.max(1,ex.length)}
 function adaptarExemplos(m,ex){
   const sig=JSON.stringify(ex);
-  if(m.assinatura===sig)return m;
+  if(m.assinatura===sig)return identificar(m);
   const novo=clonar(m),e=[Math.max(1,...ex.map(x=>Math.abs(x.a))),Math.max(1,...ex.map(x=>Math.abs(x.b))),Math.max(1,...ex.map(x=>Math.abs(x.r)))];
   if(m.tipo==="mlp"){for(const r of novo.camadas[0].w)for(let i=0;i<r.length;i++)r[i]*=e[i]/m.escala[i];}
   else{e[0]=m.escala[0];e[1]=m.escala[1];}
@@ -125,7 +125,7 @@ function candidatos(m,ex){
   }
   if(neuronios.length){
     const {l,j}=neuronios[0],n=clonar(m),c=n.camadas[l],p=n.camadas[l+1];
-    c.w.splice(j,1);c.b.splice(j,1);c.ativa.splice(j,1);n.identidade.ids[l+1].splice(j,1);p.w.forEach(r=>r.splice(j,1));p.ativa.forEach(r=>r.splice(j,1));
+    c.w.splice(j,1);c.b.splice(j,1);c.ativa.splice(j,1);delete n.identidade.historico[n.identidade.ids[l+1][j]];n.identidade.ids[l+1].splice(j,1);p.w.forEach(r=>r.splice(j,1));p.ativa.forEach(r=>r.splice(j,1));
     if(p.ativa.every(r=>r.some(Boolean))&&c.ativa.every((_,i)=>p.ativa.some(r=>r[i]))&&c.ativa[0].every((_,i)=>c.ativa.some(r=>r[i])))opcoes.push({tipo:"Poda neuronal",detalhe:"Remove unidade C"+(l+1)+" N"+(j+1),n});
   }
   if(ausentes.length){
@@ -148,7 +148,7 @@ function candidatos(m,ex){
       n.camadas.splice(l,0,{w:Array.from({length:k},(_,i)=>Array.from({length:k},(_,j)=>i===j?1:0)),b:Array(k).fill(0),ativa:Array.from({length:k},(_,i)=>Array.from({length:k},(_,j)=>i===j))});
       n.identidade.ids.splice(l+1,0,Array.from({length:k},()=>novoId(n)));opcoes.push({tipo:"Nova camada",detalhe:"Insere camada oculta "+(l+1),n})}
     if(m.camadas.length>2){const n=clonar(m),l=n.camadas.length-2,c=n.camadas[l],p=n.camadas[l+1],w=p.w.map(r=>c.w[0].map((_,i)=>r.reduce((z,v,j)=>z+v*c.w[j][i],0))),b=p.b.map((v,j)=>v+p.w[j].reduce((z,x,i)=>z+x*c.b[i],0));
-      p.w=w;p.b=b;p.ativa=w.map(r=>r.map(()=>true));n.camadas.splice(l,1);n.identidade.ids.splice(l+1,1);opcoes.push({tipo:"Poda de camada",detalhe:"Combina camada "+(l+1)+" com a seguinte",n})}
+      p.w=w;p.b=b;p.ativa=w.map(r=>r.map(()=>true));n.camadas.splice(l,1);for(const id of n.identidade.ids[l+1])delete n.identidade.historico[id];n.identidade.ids.splice(l+1,1);opcoes.push({tipo:"Poda de camada",detalhe:"Combina camada "+(l+1)+" com a seguinte",n})}
   }
   return opcoes;
 }
@@ -221,7 +221,7 @@ function treinarSeguro(m,ex,taxa,val=[],mutar=false,somenteEvoluir=false){
   if(!validarRede(m)||!Array.isArray(ex)||!ex.length||!Number.isFinite(taxa)||taxa<=0||taxa>.1)throw Error("Rede ou taxa inválida.");
   const separado=validacaoSeparada(ex,val),base=erroRede(m,ex),baseVal=separado?erroRede(m,val):0;
   for(let tentativa=0;tentativa<4;tentativa++){
-    const t=taxa/2**tentativa;let n=clonar(m);
+    const t=taxa/2**tentativa;let n=identificar(clonar(m));
     try{
       if(!somenteEvoluir)epoca(n,ex,t);
       if(mutar&&(somenteEvoluir||n.epoca%12===0))n=evoluir(n,ex,t,val);
