@@ -7,7 +7,7 @@
   <meta name="author" content="RNCWEB — Renan Pereira Fabres">
   <meta name="copyright" content="2026 RNCWEB">
   <meta name="application-name" content="Ayni">
-  <meta name="version" content="0.6.1">
+  <meta name="version" content="0.7.0">
   <meta name="date" content="2026-11-28">
   <meta name="description" content="Laboratório cognitivo local, experimental e educacional.">
   <meta name="project-id" content="rncweb.ayni">
@@ -18,7 +18,7 @@
   <script type="module" src="src/app.js"></script>
 </head>
 <body>
-<header><a class="marca" href="./">ayni<span>.</span></a><small>SISTEMA COGNITIVO / 0.6.1</small><span id="estado" role="status">Abrindo memória…</span></header>
+<header><a class="marca" href="./">ayni<span>.</span></a><small>SISTEMA COGNITIVO / 0.7.0</small><span id="estado" role="status">Abrindo memória…</span></header>
 <main>
 <nav class="navegacao" aria-label="Áreas da Ayni">
 <button data-painel="conversa" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H4l1.8-4A8 8 0 1 1 20 11Z"/></svg><span>Conversar</span></button>
@@ -36,9 +36,9 @@
   </aside>
   <section class="trabalho">
     <section id="conversa" class="painel">
-      <div class="titulo"><div class="rotulo">01 / INTERAÇÃO</div><h2>Conversar com Ayni</h2><p>Ensine conceitos, combine operações ou investigue o que já aprendi.</p></div><div class="sugestoes" aria-label="Exemplos de mensagens"><button data-exemplo="aprenda: cachorro é um animal">Ensinar conceito</button><button data-exemplo="Thor é um ser vivo?">Deduzir</button><button data-exemplo="multiplicar(somar(2; 3); 4)">Combinar operações</button></div>
+      <div class="titulo"><div class="rotulo">01 / INTERAÇÃO</div><h2>Conversar com Ayni</h2><p>Converse naturalmente. Posso aprender com explicações e correções, lembrar do assunto e relacionar conhecimentos confirmados.</p></div><div class="sugestoes" aria-label="Exemplos de mensagens"><button data-exemplo="Oi Ayni! Tudo bem?">Conversar</button><button data-exemplo="Você sabe o que é uma estrela?">Ensinar pelo diálogo</button><button data-exemplo="O que mais?">Continuar assunto</button></div>
       <div id="cog-pergunta-ativa" class="curiosidade-ativa" hidden><div><small>AYNI QUER APRENDER</small><strong id="cog-pergunta-texto"></strong></div><button id="cog-pergunta-acao">Ensinar</button></div><div id="mensagens" role="log" aria-live="polite"><div class="mensagem ayni"><small>Ayni</small><p>Olá! Vamos construir meu conhecimento juntos. Você pode ensinar um conceito, uma memória ou uma operação matemática.</p></div></div>
-      <form id="pergunta"><label class="sr" for="texto">Sua pergunta</label><input id="texto" placeholder="Escreva para Ayni…" maxlength="300" required><button class="primario">Enviar</button></form>
+      <div id="ling-confirmacao" class="ling-confirmacao" hidden><strong>Confirme o ensinamento</strong><p id="ling-proposta"></p><div class="acoes"><button id="ling-sim" type="button" class="primario">Sim, guardar</button><button id="ling-nao" type="button">Não, descartar</button></div></div><form id="pergunta"><label class="sr" for="texto">Sua pergunta</label><input id="texto" placeholder="Escreva para Ayni…" maxlength="300" required><button class="primario">Enviar</button></form><details class="ling-inspector" id="ling-inspector"><summary>Contexto e aprendizado linguístico</summary><div id="ling-resumo" class="ling-resumo"></div><div id="ling-pontuacoes"></div><form id="ling-treinar"><label>Ensinar uma maneira de falar<input id="ling-frase" maxlength="120" placeholder="Ex.: salve" required></label><label>Intenção<select id="ling-intencao"><option value="saudacao">Saudação</option><option value="agradecimento">Agradecimento</option><option value="despedida">Despedida</option><option value="bem-estar">Bem-estar</option></select></label><button>Ensinar intenção</button></form><p class="dica">O classificador aprende com frases fornecidas. As pontuações não representam certeza. Palavras observadas não são automaticamente fatos.</p></details>
     </section>
     <section id="ensino" class="painel" hidden>
       <div class="titulo"><div class="rotulo">02 / APRENDIZAGEM</div><h2>Ensinar Ayni</h2><p>Novos ensinamentos são salvos no dispositivo, sem serviços externos.</p></div><div class="ensino-secoes"><article class="superficie"><div class="secao-cab"><span>01</span><h3>Procedimentos matemáticos</h3></div><p>Escolha uma operação e ensine exemplos variados.</p>
@@ -87,5 +87,5 @@
   <p class="dica">MLP: retropropagação em todas as camadas. LIF: impulsos discretos, pesos de entrada adaptáveis por mutações e leitura treinável. A geometria morfológica 3D é ilustrativa; nós, pesos e impulsos vêm do modelo. Métricas de treino não medem generalização. Validação é reutilizada na seleção de modelos e não equivale a teste final independente.</p>
 </section>
   </section>
-</main><footer><span>AYNI · SISTEMA EXPERIMENTAL</span><span>Dados locais · IndexedDB · RNCWEB / 0.6.1</span></footer>
+</main><footer><span>AYNI · SISTEMA EXPERIMENTAL</span><span>Dados locais · IndexedDB · RNCWEB / 0.7.0</span></footer>
 </body></html>
