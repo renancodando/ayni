@@ -1,6 +1,6 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.0 | @copyright 2026 RNCWEB */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.1 | @copyright 2026 RNCWEB */
 // Identidade de origem: 82.78.67.87.69.66
-import {cerebroNovo,ensinar,ensinarFato,registrar} from "./cerebro.js";
+import {cerebroNovo,ensinar,ensinarFato,registrar,hipoteses,ensinarValidacao} from "./cerebro.js";
 import {abrir,carregar,salvar} from "./memoria.js";
 
 import { laboratorio, restaurarRedes } from "./laboratorio.js";
@@ -34,7 +34,7 @@ function painel(id){
   for(const p of document.querySelectorAll(".painel"))p.hidden=p.id!==id;
   for(const b of document.querySelectorAll("[data-painel]"))b.setAttribute("aria-pressed",String(b.dataset.painel===id));
   lab.atualizar();
-  if(id==="cognicao")atualizarCognicao();if(id==="cerebro")renderMemorias(c);if(id==="conversa")atualizarCuriosidade();
+  if(id==="cognicao")atualizarCognicao();if(id==="cerebro")atualizar();if(id==="conversa")atualizarCuriosidade();
 }
 function responderCuriosidade(item){
   if(item.acao==="revisar"){painel("cognicao");return}
@@ -50,15 +50,17 @@ function atualizarCuriosidade(){
 function atualizarCognicao(){renderCognicao(c,{remover:r=>{if(!confirm("Remover esta relação?"))return;c.cognicao.relacoes=c.cognicao.relacoes.filter(x=>x!==r);registrar(c,"Revisão de conceito",r.s+" → "+r.o);persistir()},responder:responderCuriosidade})}
 function atualizar(){
   lab.atualizar();
-  $("nops").textContent=Object.values(c.operacoes).filter(o=>o.pesos).length;
+  $("nops").textContent=Object.values(c.operacoes).filter(o=>hipoteses(o.exemplos).length).length;
   $("nfatos").textContent=c.fatos.length+(c.cognicao?.relacoes.length||0);
   $("ntestes").textContent=c.testes.total?c.testes.acertos+"/"+c.testes.total:"0";
+  if(atual!=="cerebro"){if(atual==="cognicao")atualizarCognicao();if(atual==="conversa")atualizarCuriosidade();return}
   const modelos=$("modelos"),memorias=$("memorias"),historico=$("historico");
   modelos.replaceChildren();memorias.replaceChildren();historico.replaceChildren();
   for(const [nome,o] of Object.entries(c.operacoes)){
     const d=elemento("div",undefined,"registro");
-    d.append(elemento("strong",nome),elemento("p",o.exemplos.length+" exemplos · "+(o.pesos?"hipótese aprendida":"aguardando exemplos variados")));
+    d.append(elemento("strong",nome),elemento("p",o.exemplos.length+" exemplos · "+(hipoteses(o.exemplos).length?"hipótese aprendida":"aguardando exemplos variados")+" · "+(o.validacao?.length||0)+" reservados para validação"));
     if(o.pesos)d.append(elemento("div",o.pesos.map((v,i)=>["viés","a","b","a × b"][i]+": "+Number(v.toPrecision(6))).join("   |   "),"pesos"));
+    if(!o.pesos){const h=hipoteses(o.exemplos)[0];if(h)d.append(elemento("div","Hipótese: "+h.tipo,"pesos"))}
     const ult=o.exemplos.slice(-5).map(e=>e.a+", "+e.b+" → "+e.r).join(" · ");
     d.append(elemento("small",ult));modelos.append(d);
   }
@@ -90,7 +92,7 @@ function feedback(box,res){
 for(const b of document.querySelectorAll("[data-painel]"))b.addEventListener("click",()=>painel(b.dataset.painel));
 $("pergunta").addEventListener("submit",e=>{
   e.preventDefault();const t=$("texto").value.trim();if(!t)return;
-  mensagem("Você",t);const res=conversar(c,t);const box=mensagem("Ayni",res.texto);if(res.nivel)box.append(elemento("small",res.nivel,"cog-etiqueta"));if(res.detalhes?.length){const d=elemento("details",undefined,"resposta-prova");d.append(elemento("summary","Ver raciocínio"));for(const passo of res.detalhes)d.append(elemento("p",passo));box.append(d)}feedback(box,res);$("texto").value="";persistir();
+  mensagem("Você",t);let res;try{res=conversar(c,t)}catch(err){res={texto:"Não consegui processar: "+err.message,tipo:"desconhecido"}}const box=mensagem("Ayni",res.texto);if(res.nivel)box.append(elemento("small",res.nivel,"cog-etiqueta"));if(res.detalhes?.length){const d=elemento("details",undefined,"resposta-prova");d.append(elemento("summary","Ver raciocínio"));for(const passo of res.detalhes)d.append(elemento("p",passo));box.append(d)}feedback(box,res);$("texto").value="";persistir();
 });
 for(const b of document.querySelectorAll("[data-exemplo]"))b.onclick=()=>{$("texto").value=b.dataset.exemplo;$("texto").focus()};
 $("relacao").addEventListener("submit",e=>{e.preventDefault();try{const r=ensinarRelacao(c,$("rel-s").value,$("rel-tipo").value,$("rel-o").value);persistir();e.target.reset();mensagem("Ayni","Aprendi: "+r.s+(r.tipo==="isa"?" é ":" não é ")+r.o+".")}catch(err){alert(err.message)}});
@@ -102,6 +104,7 @@ $("treino").addEventListener("submit",e=>{
     $("a").value="";$("b").value="";$("r").value="";$("a").focus();
   }catch(err){alert(err.message)}
 });
+$("validacao").addEventListener("submit",e=>{e.preventDefault();try{const n=ensinarValidacao(c,$("val-nome").value,$("val-a").valueAsNumber,$("val-b").valueAsNumber,$("val-r").valueAsNumber);registrar(c,"Validação","Amostra reservada");persistir();$("val-a").value="";$("val-b").value="";$("val-r").value="";mensagem("Ayni","Exemplo reservado. Esta operação possui "+n+" exemplos de validação.");}catch(err){alert(err.message)}});
 $("fato").addEventListener("submit",e=>{
   e.preventDefault();try{ensinarFato(c,$("chave").value,$("valor").value);persistir();e.target.reset();mensagem("Ayni","Guardei essa informação na memória.")}catch(err){alert(err.message)}
 });
@@ -110,11 +113,12 @@ $("exportar").addEventListener("click",()=>{
   const a=elemento("a");a.href=url;a.download="ayni-cerebro.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 function validar(d){
-  if(d?.versao!==1||!d.operacoes||!Array.isArray(d.fatos)||d.fatos.length>1000||Object.keys(d.operacoes).length>100)throw Error("Arquivo incompatível.");
+  if(d?.versao!==1||!d.operacoes||!Array.isArray(d.fatos)||d.fatos.length>1000||Object.keys(d.operacoes).length>1000)throw Error("Arquivo incompatível.");
   const novo=cerebroNovo();
   for(const [nome,op] of Object.entries(d.operacoes)){
     if(!Array.isArray(op.exemplos)||op.exemplos.length>200)throw Error("Operação inválida.");
-    for(const e of op.exemplos)ensinar(novo,nome,e.a,e.b,e.r);
+    for(const e of op.exemplos)ensinar(novo,nome,e.a,e.b,e.r,{restaurando:true});
+    if(op.validacao!==undefined){if(!Array.isArray(op.validacao)||op.validacao.length>50)throw Error("Validação inválida.");for(const e of op.validacao)ensinarValidacao(novo,nome,e.a,e.b,e.r)}
   }
   for(const f of d.fatos)ensinarFato(novo,f.pergunta,f.resposta);
   if(Number.isSafeInteger(d.testes?.total)&&Number.isSafeInteger(d.testes?.acertos)&&d.testes.total>=d.testes.acertos&&d.testes.acertos>=0)novo.testes=d.testes;
@@ -126,7 +130,7 @@ function validar(d){
 $("importar").addEventListener("click",()=>$("arquivo").click());
 $("arquivo").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{if(f.size>5e6)throw Error("Arquivo muito grande.");const novo=validar(JSON.parse(await f.text()));if(confirm("Substituir a memória atual pelo arquivo importado?")){lab.interromper();c=novo;$("mensagens").replaceChildren();mensagem("Ayni","Cérebro restaurado.");persistir()}}catch(err){alert(err.message)}finally{e.target.value=""}
+  try{if(f.size>25e6)throw Error("Arquivo muito grande.");const novo=validar(JSON.parse(await f.text()));if(confirm("Substituir a memória atual pelo arquivo importado?")){lab.interromper();c=novo;$("mensagens").replaceChildren();mensagem("Ayni","Cérebro restaurado.");persistir()}}catch(err){alert(err.message)}finally{e.target.value=""}
 });
 $("limpar").addEventListener("click",()=>{
   if(!confirm("Apagar todos os ensinamentos? Exporte uma cópia antes."))return;
