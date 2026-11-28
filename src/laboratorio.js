@@ -1,9 +1,9 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.5.1
+ * @version 0.5.2
  * @copyright 2026 RNCWEB
  * @module laboratorio
  */
-import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, adaptarExemplos, evoluir, avaliarValidacao, validacaoSeparada } from "./rede.js";
+import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, adaptarExemplos, evoluir, avaliarValidacao, validacaoSeparada, treinarSeguro } from "./rede.js";
 const $=id=>document.getElementById("lab-"+id);
 const NS="http://www.w3.org/2000/svg";
 export function restaurarRedes(d,novo){
@@ -47,7 +47,7 @@ export function laboratorio(obter,salvar){
     return [a,b];
   }
   function calcular(m,ex,taxa,val,mutar,somenteEvoluir){
-    if(typeof Worker==="undefined")return new Promise((resolve,reject)=>setTimeout(()=>{try{let n=structuredClone(m);if(!somenteEvoluir)epoca(n,ex,taxa);if(mutar&&(somenteEvoluir||n.epoca%12===0))n=evoluir(n,ex,taxa,val);resolve(n)}catch(e){reject(e)}},0));
+    if(typeof Worker==="undefined")return new Promise((resolve,reject)=>setTimeout(()=>{try{resolve(treinarSeguro(m,ex,taxa,val,mutar,somenteEvoluir))}catch(e){reject(e)}},0));
     return new Promise((resolve,reject)=>{
       try{
         worker??=new Worker(new URL("./treino-worker.js",import.meta.url),{type:"module"});
@@ -67,7 +67,7 @@ export function laboratorio(obter,salvar){
     const id=geracao,k=chave(),origem=obter();ocupado=true;
     try{
       const copia=await calcular(m,ex,taxa,val,somenteEvoluir||$("plasticidade").checked,somenteEvoluir);
-      if(!copia||id!==geracao||k!==chave()||origem!==obter())return;
+      if(!copia||id!==geracao||k!==chave()||origem!==obter()||JSON.stringify(exemplos())!==copia.assinatura)return;
       if(!validarRede(copia))throw Error("Treinamento instável.");
       anteriores.set(copia,{tipo:m.tipo,assinatura:m.assinatura,epoca:m.epoca,camadas:m.camadas});origem.redes[k]=copia;ultimo=null;
       if(!rodando||performance.now()-ultimoRender>=200){ultimoRender=performance.now();desenhar()}
@@ -87,6 +87,13 @@ export function laboratorio(obter,salvar){
     obter().redes[chave()]=criar("mlp",exemplos(),ocultas);ultimo=null;selecionado=[1,0];salvar();desenhar();
   }
   $("evoluir").onclick=async()=>{interromper();try{await passo(true);salvar();desenhar()}catch(e){$("status").textContent=e.message}};
+  $("teste-final").onclick=()=>{
+    interromper();const m=modelo(),ex=exemplos(),val=validacao(),teste=obter().operacoes[$("op").value]?.testeFinal||[],r=$("resultado-final");r.hidden=false;
+    if(!m||!m.epoca){r.textContent="Treine a rede antes do teste final.";return}
+    const resultado=avaliarValidacao(m,[...ex,...val],teste);
+    if(!resultado){r.textContent="Reserve ao menos dois pares inéditos para o teste final em Ensinar.";return}
+    r.textContent=$("op").value+" · "+m.tipo.toUpperCase()+" · época "+m.epoca+" · "+resultado.total+" amostras · MSE normalizado "+fmt(resultado.erro)+" · maior erro relativo "+(resultado.maximo*100).toFixed(2)+"%. Resultado experimental, não usado para seleção nem treino.";
+  };
   $("plasticidade").addEventListener("change",()=>desenhar());
   $("deep").onclick=()=>{interromper();const m=modelo(true);if(!m||m.tipo!=="mlp")return;if(!confirm("Criar uma arquitetura profunda com seis camadas ocultas? A rede experimental será reiniciada."))return;obter().redes[chave()]=criar("mlp",exemplos(),[6,8,9,9,8,6]);ultimo=null;selecionado=[1,0];salvar();desenhar()};
   $("add").onclick=()=>arquitetura(1);$("remove").onclick=()=>arquitetura(-1);
@@ -94,7 +101,7 @@ export function laboratorio(obter,salvar){
   $("passo").onclick=async()=>{interromper();try{await passo();salvar()}catch(e){$("status").textContent=e.message}};
   $("reiniciar").onclick=()=>{interromper();if(!exemplos().length)return;if(confirm("Reiniciar apenas esta rede experimental?")){delete obter().redes?.[chave()];ultimo=null;modelo(true);salvar();desenhar()}};
   $("estimular").onclick=()=>{try{const m=modelo(true);if(!m)throw Error("Ensine uma operação antes.");ultimo=frente(m,...entrada());salvar();animar=true;desenhar();animar=false}catch(e){$("status").textContent=e.message}};
-  for(const id of ["op","tipo"]){$(id).addEventListener("change",()=>{interromper();ultimo=null;selecionado=[1,0];modelo(true);salvar();desenhar()})}
+  for(const id of ["op","tipo"]){$(id).addEventListener("change",()=>{$("resultado-final").hidden=true;interromper();ultimo=null;selecionado=[1,0];modelo(true);salvar();desenhar()})}
   for(const id of ["modo","zoom","a","b","sinais","linhas","brilho","signal-speed"]){$(id).addEventListener("change",()=>{ultimo=null;desenhar()})}
   for(const b of document.querySelectorAll("[data-modo-lab]"))b.onclick=()=>{ $("modo").value=b.dataset.modoLab;ultimo=null;desenhar() };
   $("rot-esq").onclick=()=>{angulo-=.25;desenhar()};
@@ -176,16 +183,16 @@ export function laboratorio(obter,salvar){
     const amostras=exemplos(),acertos=m.epoca?amostras.filter(e=>Math.abs(frente(m,e.a,e.b).valor-e.r)<=.05*m.escala[2]).length:null;
     const {unidades:total,conexoes,possiveis}=contagem(m);mostrarEvolucao(m);
     const v=avaliarValidacao(m,amostras,validacao()),[aa,bb]=entrada(),fora=["a","b"].some((k,i)=>[aa,bb][i]<Math.min(...amostras.map(e=>e[k]))||[aa,bb][i]>Math.max(...amostras.map(e=>e[k])));
-    for(const [k,v] of [["Unidades",total],["Conexões ativas",conexoes],["Possíveis",possiveis],["Mutações aceitas",m.plasticidade?.aceitas??0],["Épocas",m.epoca],["Erro treino",m.perdas.length?fmt(m.perdas.at(-1)):"—"],["Acerto treino ±5% escala",acertos===null?"—":Math.round(100*acertos/amostras.length)+"%"],["Validação (MSE)",v?fmt(v.erro):"Sem amostras"],["Saída experimental",fora||f.foraDaEscala?"Fora do domínio":fmt(f.valor)],["Impulsos",f.raster?f.raster.flat().reduce((s,v)=>s+v,0):"—"]]){const d=document.createElement("div"),s=document.createElement("strong"),l=document.createElement("small");s.textContent=v;l.textContent=k;d.append(s,l);metricas.append(d)}
+    for(const [k,v] of [["Unidades",total],["Conexões ativas",conexoes],["Possíveis",possiveis],["Mutações aceitas",m.plasticidade?.aceitas??0],["Épocas",m.epoca],["Erro treino",m.perdas.length?fmt(m.perdas.at(-1)):"—"],["Acerto treino ±5% escala",acertos===null?"—":Math.round(100*acertos/amostras.length)+"%"],["Validação (MSE)",v?fmt(v.erro):"Sem amostras"],["Saída experimental",fora?"Fora do domínio":fmt(f.valor)],["Impulsos",f.raster?f.raster.flat().reduce((s,v)=>s+v,0):"—"]]){const d=document.createElement("div"),s=document.createElement("strong"),l=document.createElement("small");s.textContent=v;l.textContent=k;d.append(s,l);metricas.append(d)}
     $("status").textContent=m.tipo==="snn"?"LIF · pesos de entrada fixos; leitura treinável":"MLP · "+($("plasticidade").checked?(validacaoSeparada(amostras,validacao())?"plasticidade ativa · avaliação a cada 12 épocas":"plasticidade aguarda 2 amostras de validação"):"estrutura estável · pesos treináveis");
-    if(m.revisaoPendente)$("status").textContent+=" · novos exemplos: retreine a rede.";if(fora||f.foraDaEscala)$("status").textContent+=" · entrada fora do domínio: ativação ilustrada, resultado não confiável.";
+    if(m.revisaoPendente)$("status").textContent+=" · novos exemplos: retreine a rede.";if(m.ativacao==="linear")$("status").textContent+=" · ativação linear selecionada por validação.";if(f.ganho>1)$("status").textContent+=" · ganho de faixa "+fmt(f.ganho)+".";if(fora)$("status").textContent+=" · entrada fora do domínio: previsão experimental, não confiável."
     $("legenda").textContent=modo==="organico"?"Morfologia 3D projetada · geometria ilustrativa":modo==="fluxo"?"Fluxo das contribuições reais":"Arquitetura computacional";
     const S=svg("svg",{viewBox:"0 0 760 440",width:(Number($("zoom").value)*100)+"%",role:"group","aria-label":"Rede experimental com "+total+" unidades"},wrap);
     const organico=modo==="organico";
     const pos=f.ativacoes.map((col,l)=>col.map((v,j)=>organico?{...projetar(...pontoOrganico(l,j)),v}:{x:60+l*640/(f.ativacoes.length-1),y:50+(j+1)*340/(col.length+1),v}));
     if(organico)pos.forEach((col,l)=>col.forEach((p,j)=>{if(l>0)ramo(S,pontoOrganico(l,j),l*13+j,["#b92f27","#a45bc9","#91bd48","#d1c847"][j%4])}));
-    const filtro=$("brilho").checked?"drop-shadow(0 0 4px #56dccc)":"none";
-    const mostrarLinhas=$("linhas").checked,mostrarSinais=$("sinais").checked;
+    const filtro=$("brilho").checked&&conexoes<400?"drop-shadow(0 0 4px #56dccc)":"none";
+    const mostrarLinhas=$("linhas").checked,mostrarSinais=$("sinais").checked&&!rodando;
     m.camadas.forEach((c,l)=>c.w.forEach((linha,j)=>linha.forEach((w,i)=>{
       if(c.ativa?.[j]?.[i]===false)return;
       const a=pos[l][i],b=pos[l+1][j],cor=w<0?"#d9a55f":"#65d9c4",forca=Math.abs(w*a.v);
@@ -253,13 +260,13 @@ export function laboratorio(obter,salvar){
       const topo=el("div",null,"neuro-identidade",corpo);
       el("small", $("op").value+" / "+m.tipo.toUpperCase()+" / ÉPOCA "+m.epoca,null,topo);
       el("h3",info.entrada?"Canal de entrada "+info.canal:info.saida?"Unidade de saída":"Neurônio da camada "+l,null,topo);
-      el("p",info.entrada?"Recebe o valor do estímulo e o codifica para a rede.":info.saida?"Combina os sinais recebidos e produz a resposta experimental.":info.impulso?"Integra impulsos de entrada e dispara quando seu potencial atinge o limiar.":"Combina as entradas ponderadas e transforma a soma com tanh.",null,topo);
+      el("p",info.entrada?"Recebe o valor do estímulo e o codifica para a rede.":info.saida?"Combina os sinais recebidos e produz a resposta experimental.":info.impulso?"Integra impulsos de entrada e dispara quando seu potencial atinge o limiar.":info.funcao==="Linear"?"Combina as entradas ponderadas sem saturação tanh.":"Combina as entradas ponderadas e transforma a soma com tanh.",null,topo);
       const nav=el("div",null,"neuro-nav",corpo);
       const tam=frente(m,a,b).ativacoes[l].length;
       if(j>0)botao(nav,"← Neurônio anterior",()=>abrirInspecao(l,j-1));
       if(j<tam-1)botao(nav,"Próximo neurônio →",()=>abrirInspecao(l,j+1));
       const val=bloco("O que existe nesta unidade"),grade=el("div",null,"neuro-grade",val);
-      metrica(grade,"Ativação atual",nfmt(info.ativacao));metrica(grade,"Função",info.funcao);
+      metrica(grade,"Ativação atual",nfmt(info.ativacao));metrica(grade,"Função",info.funcao);if(info.ganho>1)metrica(grade,"Ganho de faixa SNN",nfmt(info.ganho));
       metrica(grade,"Viés",nfmt(info.vies));metrica(grade,"Soma antes da ativação",nfmt(info.z));
       metrica(grade,"Conexões recebidas",info.recebidas.length);metrica(grade,"Conexões de saída",info.enviadas.length);
       if(info.entrada)metrica(grade,"Valor original",nfmt(info.bruto));
