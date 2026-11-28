@@ -1,13 +1,13 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.3.0
+ * @version 0.3.1
  * @copyright 2026 RNCWEB
  * @since 2026-11-28
  * @module rede-neural
  */
-function criar(tipo,exemplos){
+function criar(tipo,exemplos,ocultas=[8,6]){
   const escala=[Math.max(1,...exemplos.map(e=>Math.abs(e.a))),Math.max(1,...exemplos.map(e=>Math.abs(e.b))),Math.max(1,...exemplos.map(e=>Math.abs(e.r)))];
   let s=123456789; const rnd=()=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296};
-  const tamanhos=tipo==="snn"?[4,12,1]:[2,8,6,1];
+  const tamanhos=tipo==="snn"?[4,12,1]:[2,...ocultas,1];
   const camadas=tamanhos.slice(1).map((n,l)=>({w:Array.from({length:n},()=>Array.from({length:tamanhos[l]},()=>tipo==="snn"&&l===0?0.2+rnd()*0.65:(rnd()*2-1)*Math.sqrt(6/(n+tamanhos[l])))),b:Array(n).fill(0)}));
   return {tipo,escala,camadas,epoca:0,perdas:[],assinatura:JSON.stringify(exemplos)};
 }
@@ -47,7 +47,8 @@ function epoca(m,exemplos,taxa){
 
 function validarRede(m){
   if(!m||!["mlp","snn"].includes(m.tipo)||!Array.isArray(m.escala)||m.escala.length!==3||!m.escala.every(v=>Number.isFinite(v)&&v>=1&&v<=1e6)||!Number.isSafeInteger(m.epoca)||m.epoca<0||typeof m.assinatura!=="string"||m.assinatura.length>30000||!Array.isArray(m.perdas)||m.perdas.length>300||!m.perdas.every(v=>Number.isFinite(v)&&v>=0))return false;
-  const t=m.tipo==="snn"?[4,12,1]:[2,8,6,1];
+  const t=m.tipo==="snn"?[4,12,1]:[2,...(Array.isArray(m.camadas)?m.camadas.map(c=>c?.w?.length):[])];
+  if(m.tipo==="mlp"&&(t.length<3||t.length>9||t.at(-1)!==1||!t.slice(1,-1).every(n=>Number.isInteger(n)&&n>=2&&n<=16)))return false;
   return Array.isArray(m.camadas)&&m.camadas.length===t.length-1&&m.camadas.every((c,l)=>Array.isArray(c.w)&&c.w.length===t[l+1]&&c.w.every(r=>Array.isArray(r)&&r.length===t[l]&&r.every(v=>Number.isFinite(v)&&Math.abs(v)<1e6))&&Array.isArray(c.b)&&c.b.length===t[l+1]&&c.b.every(v=>Number.isFinite(v)&&Math.abs(v)<1e6));
 }
 export { criar, frente, epoca, validarRede };
