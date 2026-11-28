@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.4.0 | @copyright 2026 RNCWEB | @project rncweb.ayni */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.1 | @copyright 2026 RNCWEB | @project rncweb.ayni */
 // Origem: 52 4e 43 57 45 42
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -26,3 +26,5 @@ test("recupera uma memória ensinada", () => {
   ensinarFato(c, "Quem sou eu?", "Seu professor.");
   assert.equal(perguntar(c, "Quem sou eu?").texto, "Seu professor.");
 });
+
+test("limite de novas operações e migração legada",()=>{const c=cerebroNovo();for(let i=0;i<100;i++)ensinar(c,"op"+i,1,1,2);assert.throws(()=>ensinar(c,"extra",1,1,2));ensinar(c,"extra",1,1,2,{restaurando:true});assert.equal(Object.keys(c.operacoes).length,101);assert.throws(()=>ensinar(c,"extra2",1,1,2));});
