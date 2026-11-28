@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.3.1 | @copyright 2026 RNCWEB */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.3.2 | @copyright 2026 RNCWEB */
 // Identidade de origem: 82.78.67.87.69.66
 import {cerebroNovo,ensinar,ensinarFato,perguntar,registrar} from "./cerebro.js";
 import {abrir,carregar,salvar} from "./memoria.js";
