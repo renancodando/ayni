@@ -79,19 +79,17 @@ function aceitar(c,d,svc){
   }catch(e){return resposta("desconhecido","Não consegui salvar: "+e.message,"Registro preservado")}
   return resposta("desconhecido","Não há ensinamento para confirmar.","Conhecimento insuficiente");
 }
-function descrever(c,d,s){
+function descrever(c,d,s,svc){
   d.topico=s;const f=fatoDoTema(c,s);
   if(f?.conflito)return resposta("contradicao","Tenho explicações diferentes sobre "+s+". Qual delas devo manter?","Conflito detectado",f.detalhes);
   if(f)return resposta("memoria",f.resposta,"Memória confirmada",["Recuperei: "+f.pergunta]);
   const rel=relacoesTema(c,s).filter(r=>r.s===s);
   const positivas=rel.filter(r=>r.tipo==="isa");
-  if(positivas.length){const provas=positivas.map(r=>({r,d:svcDeduzir(c,r.s,r.o)}));if(provas.some(x=>x.d==="contradicao"))return resposta("contradicao","Há relações conflitantes sobre "+s+".","Conflito detectado");return resposta("memoria","Pelo que você me ensinou, "+positivas.map(r=>r.s+" é "+r.o).join("; ")+".","Memória semântica")}
+  if(positivas.length){const provas=positivas.map(r=>({r,d:svc.deduzir(c,r.s,r.o).estado}));if(provas.some(x=>x.d==="contradicao"))return resposta("contradicao","Há relações conflitantes sobre "+s+".","Conflito detectado");return resposta("memoria","Pelo que você me ensinou, "+positivas.map(r=>r.s+" é "+r.o).join("; ")+".","Memória semântica")}
   const sugestoes=associar(c,s).filter(x=>canonica(x.pergunta)!==s);
   d.pendente={tipo:"pergunta",tema:s};
   return resposta("desconhecido","Ainda não sei o que é "+s+". Você pode me explicar?"+(sugestoes.length&&d.estilo!=="breve"?" Encontrei conhecimentos parecidos, mas não vou tratá-los como a mesma coisa.":""),"Curiosidade contextual",sugestoes.map(f=>"Memória relacionada: "+f.pergunta));
 }
-// O grafo existente é consultado pelo coordenador, sem criar inferências implícitas.
-function svcDeduzir(c,s,o){return (c.cognicao?.relacoes||[]).some(r=>r.s===s&&r.o===o&&r.tipo==="nao")?"contradicao":"sim"}
 export function dialogar(c,t,svc){
   const d=dados(c),q=limpa(t);observar(d,t);
   let r;
@@ -108,35 +106,38 @@ export function dialogar(c,t,svc){
   if(/^(?:prefiro|quero|use|responda com)\s+(?:respostas\s+)?(?:curtas|breves|respostas curtas)$/.test(q))return propor(d,{tipo:"estilo",estilo:"breve"});
   if(/^(?:prefiro|quero|use)\s+(?:respostas\s+)?(?:naturais|detalhadas|explicativas)$/.test(q))return propor(d,{tipo:"estilo",estilo:"natural"});
   // Operações, comandos e fatos exatos têm precedência sobre o classificador.
-  if(/^aprenda:/.test(q)||t.includes("(")||/\d/.test(q)||/ultimo resultado/.test(q))return null;
+  if(/^aprenda:/.test(q)||t.includes("(")||/ultimo resultado/.test(q)){d.pendente=null;return null;}
+  const exemplo=q.match(/^(.+?)\s+(?:de\s+)?(-?\d+(?:[.,]\d+)?)\s+(?:e|com)\s+(-?\d+(?:[.,]\d+)?)\s+(?:e|da|resulta em|igual a)\s+(-?\d+(?:[.,]\d+)?)$/);if(exemplo){const nome=limpa(exemplo[1]),[a,b,r]=exemplo.slice(2).map(v=>Number(v.replace(",",".")));if(/^[a-z][a-z0-9 -]{0,39}$/.test(nome)&&[a,b,r].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))return propor(d,{tipo:"exemplo",nome,a,b,r});}
+  if(/\d/.test(q)){d.pendente=null;return null;}
   const exato=c.fatos.find(f=>f.chave===q);
-  if(exato){const tema=canonica(exato.pergunta);if(tema)d.topico=tema;d.pendente=null;return null}
+  if(exato){const tema=canonica(exato.pergunta);if(tema){d.topico=tema;const f=fatoDoTema(c,tema);if(f?.conflito)return descrever(c,d,tema,svc)}d.pendente=null;return null}
   let tema=canonica(q);
   if(tema&&["isso","isto","ele","ela","esse","essa"].includes(tema))tema=d.topico;
-  if(tema){d.pendente=null;return descrever(c,d,tema)}
+  if(tema){d.pendente=null;return descrever(c,d,tema,svc)}
   const m=q.match(/^(?:me fale|fale|conte|me conte|o que (?:voce )?sabe)\s+(?:mais\s+)?sobre\s+(.+)$/);
-  if(m){tema=/^(isso|isto|ele|ela)$/.test(m[1])?d.topico:assunto(m[1]);if(tema){d.pendente=null;return descrever(c,d,tema)}}
+  if(m){tema=/^(isso|isto|ele|ela)$/.test(m[1])?d.topico:assunto(m[1]);if(tema){d.pendente=null;return descrever(c,d,tema,svc)}}
   if(/^(?:e\s+)?(?:o que mais|me fale mais|fale mais|conte mais|me explique melhor|explique melhor|por que|porque|e sobre isso)$/.test(q)&&d.topico){
     const s=d.topico,rs=relacoesTema(c,s),f=fatoDoTema(c,s);
-    if(f?.conflito)return descrever(c,d,s);
+    if(f?.conflito)return descrever(c,d,s,svc);
     if(rs.length)return resposta("memoria","Também encontrei estas relações: "+rs.slice(0,6).map(r=>r.s+(r.tipo==="nao"?" não é ":" é ")+r.o).join("; ")+".","Associação de conhecimentos");
     return resposta("conversa",f?"Por enquanto, só tenho a explicação que você me ensinou sobre "+s+". Quer acrescentar algo?":"Ainda preciso aprender mais sobre "+s+".","Limite do conhecimento");
   }
   if(/^(?:qual (?:e )?o assunto|sobre o que (?:estamos|estavamos) falando)$/.test(q))return resposta("contexto",d.topico?"Estamos falando sobre "+d.topico+".":"Ainda não definimos um assunto.","Contexto conversacional");
   if(/^(?:quem e voce|qual (?:e )?seu nome|quem e ayni)$/.test(q))return resposta("conversa","Sou Ayni, um sistema experimental que aprende com os seus ensinamentos.","Identidade do sistema");
-  if(/^(?:voce lembra de|lembra de|voce se lembra de)\s+(.+)$/.test(q)){const s=assunto(q.replace(/^(?:voce lembra de|lembra de|voce se lembra de)\s+/,""));if(s)return descrever(c,d,s)}
+  if(/^(?:voce lembra de|lembra de|voce se lembra de)\s+(.+)$/.test(q)){const s=assunto(q.replace(/^(?:voce lembra de|lembra de|voce se lembra de)\s+/,""));if(s)return descrever(c,d,s,svc)}
   // Pronomes só são substituídos quando o assunto está explícito na memória.
   if(d.topico&&t.trim().endsWith("?")&&/^(?:e )?(?:ele|ela|isso|isto)\s+(?:nao\s+)?e\s+/.test(q)){
     const entrada=q.replace(/^(?:e )?(?:ele|ela|isso|isto)\s+/,d.topico+" ")+"?",rr=svc.resolver(c,entrada);
     if(rr.tipo!=="desconhecido")return {...rr,detalhes:["Contexto: "+d.topico,...rr.detalhes||[]]};
     return resposta("desconhecido","Ainda não sei se "+entrada.replace("?","")+".","Conhecimento insuficiente");
   }
-  if(t.trim().endsWith("?"))return null;
   const intencao=classificar(c,t);d.ultima={frase:t.slice(0,300),scores:intencao.scores};
   if(intencao.intencao){
+    d.pendente=null;
     const falas={saudacao:"Oi! O que vamos conversar ou aprender hoje?",agradecimento:"De nada! Gosto de poder ajudar no que aprendo.",despedida:"Até mais! Meus ensinamentos confirmados ficam guardados.", "bem-estar":"Estou funcionando e pronta para aprender. Como você está?"};
     return resposta("conversa",falas[intencao.intencao],"Intenção linguística",["Classificador local: "+intencao.intencao+"; pontuação "+(intencao.scores.find(x=>x.intencao===intencao.intencao).score*100).toFixed(1)+"%. Não é uma medida calibrada de confiança."]);
   }
+  if(t.trim().endsWith("?")){d.pendente=null;return null;}
   if(p?.tipo==="pergunta"&&t.trim().length>=5){
     const texto=t.trim().replace(/[.!]+$/,"");
     if(!/^(?:nao|sim|ok|beleza|legal|certo|entendi|talvez|hoje|amanha|ontem|eu\s|voce\s)/.test(q)){
@@ -145,7 +146,7 @@ export function dialogar(c,t,svc){
     d.pendente=null;
   }
   const def=q.match(/^(?:corrigindo,?\s+)?(.+?)\s+(?:significa|quer dizer)\s+(.+)$/);
-  if(def){const s=assunto(def[1]);if(s)return propor(d,{tipo:"definicao",tema:s,texto:t.slice(t.toLowerCase().indexOf(def[0].includes("significa")?"significa":"quer dizer")+(def[0].includes("significa")?9:10)).trim()})}
+  if(def){const s=assunto(def[1]),original=t.match(/(?:significa|quer dizer)\s+(.+)/iu);if(s&&original?.[1])return propor(d,{tipo:"definicao",tema:s,texto:original[1].trim()})}
   const rel=q.match(/^(.+?)\s+(nao\s+)?(?:e|sao)\s+(.+)$/);
   if(rel&& !/^(?:eu|voce|hoje|amanha|ontem|isso|isto|ele|ela)\b/.test(q)){
     const s=assunto(rel[1]),o=assunto(rel[3]);if(s&&o&&s!==o)return propor(d,{tipo:"relacao",s,relacao:rel[2]?"nao":"isa",o});
