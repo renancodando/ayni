@@ -56,3 +56,11 @@ test("plasticidade altera a topologia, mantém máscaras e preserva a memória",
   assert.ok(Math.abs(frente(m,1,2).valor-frente(n,1,2).valor)<1e-9);
   assert.equal(contagem(m).conexoes,contagem(n).conexoes);
 });
+
+test("crescimento autônomo pode ser aceito em uma tarefa não linear",()=>{
+  const ex=[];for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)ex.push({a,b,r:a*b+2*Math.sin(a*2+b)});
+  let m=criar("mlp",ex,[2]);
+  for(let i=0;i<160;i++){epoca(m,ex,.03);if(i%8===7)m=evoluir(m,ex,.03)}
+  assert.ok(m.plasticidade.eventos.some(e=>e.aceita&&e.tipo==="Neurogênese"));
+  assert.ok(validarRede(m));
+});
