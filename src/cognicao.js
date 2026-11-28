@@ -6,7 +6,7 @@
 import {normalizar,consultar,perguntar,hipoteses,avaliarHipotese,registrar} from "./cerebro.js";
 import {frente,avaliarValidacao,validarRede} from "./rede.js";
 import {consultarPonte,registrarFluxo} from "./modular.js";
-import {dialogar} from "./linguagem.js";
+import {dialogar,definicaoConfirmada} from "./linguagem.js";
 
 export function cognicaoNova(){return {relacoes:[],duvidas:[],episodios:[],ultima:null}}
 const dados=c=>c.cognicao??=cognicaoNova();
@@ -192,7 +192,7 @@ export function conversar(c,t){
 }
 export function curiosidade(c){
   const d=dados(c),itens=[];
-  for(const q of d.duvidas){const r=resolver(c,q);if(r.tipo==="desconhecido"||r.tipo==="contradicao")itens.push({tipo:"Pergunta pendente",texto:q,acao:r.tipo==="contradicao"?"revisar":"pergunta"})}
+  for(const q of d.duvidas){if(definicaoConfirmada(c,q))continue;const r=resolver(c,q);if(r.tipo==="desconhecido"||r.tipo==="contradicao")itens.push({tipo:"Pergunta pendente",texto:q,acao:r.tipo==="contradicao"?"revisar":"pergunta"})}
   for(const [nome,o] of Object.entries(c.operacoes))if(!hipoteses(o.exemplos).length)itens.push({tipo:"Prática",texto:"Pode me ensinar mais exemplos de "+nome+"?",acao:"operacao",nome});
   const sujeitos=new Set(d.relacoes.map(r=>r.s));
   for(const o of new Set(d.relacoes.filter(r=>r.tipo==="isa").map(r=>r.o)))if(!sujeitos.has(o))itens.push({tipo:"Conceito",texto:"A qual categoria pertence "+o+"?",acao:"conceito",nome:o});
