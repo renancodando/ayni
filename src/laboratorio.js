@@ -9,7 +9,7 @@ const NS="http://www.w3.org/2000/svg";
 export function restaurarRedes(d,novo){
   novo.redes={};
   if(!d?.redes||typeof d.redes!=="object")return;
-  for(const [k,m] of Object.entries(d.redes).slice(0,200)){
+  for(const [k,m] of Object.entries(d.redes).slice(0,2000)){
     const i=k.lastIndexOf(":");const nome=k.slice(0,i);
     if(Object.hasOwn(novo.operacoes,nome)&&validarRede(m)&&k===nome+":"+m.tipo){const ex=novo.operacoes[nome].exemplos,n=adaptarExemplos(m,ex);novo.redes[k]=n;}
   }
@@ -171,7 +171,7 @@ export function laboratorio(obter,salvar){
     for(const b of document.querySelectorAll("[data-modo-lab]"))b.setAttribute("aria-pressed",String(b.dataset.modoLab===modo));
     $("deep").disabled=$("add").disabled=$("remove").disabled=$("plasticidade").disabled=$("evoluir").disabled=!m||m.tipo!=="mlp";
     $("rede").closest("#laboratorio").dataset.modo=modo;wrap.replaceChildren();metricas.replaceChildren();
-    if(!m){$("status").textContent=exemplos().length?"Clique em Treinar ou Propagar para criar a rede.":"Ensine uma operação para começar.";$("inspecao").textContent="Nenhuma rede experimental ativa.";graficos(null,null);mostrarEvolucao(null);return}
+    if(!m){$("status").textContent=obter().redes?.[chave()]?"Rede anterior preservada, mas a reescala excede os limites. Exporte antes de reiniciar.":exemplos().length?"Clique em Treinar ou Propagar para criar a rede.":"Ensine uma operação para começar.";$("inspecao").textContent="Nenhuma rede experimental ativa.";graficos(null,null);mostrarEvolucao(null);return}
     let f;try{f=ultimo||frente(m,...entrada())}catch(e){$("status").textContent=e.message;return}
     const amostras=exemplos(),acertos=m.epoca?amostras.filter(e=>Math.abs(frente(m,e.a,e.b).valor-e.r)<=.05*m.escala[2]).length:null;
     const {unidades:total,conexoes,possiveis}=contagem(m);mostrarEvolucao(m);
