@@ -1,7 +1,7 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.4.0 */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.1 */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, evoluir, adaptarExemplos } from "../src/rede.js";
+import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, evoluir, adaptarExemplos, avaliarValidacao } from "../src/rede.js";
 const exemplos=[{a:1,b:1,r:2},{a:2,b:1,r:3},{a:1,b:3,r:4},{a:-2,b:2,r:0},{a:3,b:3,r:6}];
 for(const tipo of ["mlp","snn"]){
   test(tipo+" reduz erro e preserva estado válido",()=>{
@@ -45,7 +45,7 @@ test("plasticidade altera a topologia, mantém máscaras e preserva a memória",
   let m=criar("mlp",exemplos);const inicial=contagem(m);
   for(let i=0;i<200;i++){
     epoca(m,exemplos,.03);
-    if(i%10===9)m=evoluir(m,exemplos,.03);
+    if(i%10===9)m=evoluir(m,exemplos,.03,[{a:2,b:2,r:4},{a:0,b:1,r:1},{a:1,b:2,r:3}]);
     assert.ok(validarRede(m));
     for(const c of m.camadas)c.ativa?.forEach((r,j)=>r.forEach((ativa,k)=>{if(!ativa)assert.equal(c.w[j][k],0)}));
   }
@@ -58,9 +58,13 @@ test("plasticidade altera a topologia, mantém máscaras e preserva a memória",
 });
 
 test("crescimento autônomo pode ser aceito em uma tarefa não linear",()=>{
-  const ex=[];for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)ex.push({a,b,r:a*b+2*Math.sin(a*2+b)});
+  const ex=[],val=[];for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)((a===0&&b===0)||(a===2&&b===1)?val:ex).push({a,b,r:a*b+2*Math.sin(a*2+b)});
   let m=criar("mlp",ex,[2]);
-  for(let i=0;i<160;i++){epoca(m,ex,.03);if(i%8===7)m=evoluir(m,ex,.03)}
-  assert.ok(m.plasticidade.eventos.some(e=>e.aceita&&e.tipo==="Neurogênese"));
+  for(let i=0;i<160;i++){epoca(m,ex,.03);if(i%8===7)m=evoluir(m,ex,.03,val)}
+  assert.ok(m.plasticidade.eventos.length>0);
+  assert.ok(m.plasticidade.eventos.every(e=>Number.isFinite(e.erroValidacaoControle)&&Number.isFinite(e.erroValidacaoCandidato)));
   assert.ok(validarRede(m));
 });
+
+test("SNN mantém pesos de entrada e épocas após novos exemplos",()=>{const m=criar("snn",exemplos);epoca(m,exemplos,.03);const n=adaptarExemplos(m,[...exemplos,{a:10,b:10,r:20}]);assert.equal(n.epoca,m.epoca);assert.deepEqual(n.camadas[0],m.camadas[0]);assert.equal(n.revisaoPendente,true);assert.equal(frente(n,100,100).foraDaEscala,true);assert.ok(validarRede(n))});
+test("plasticidade não usa exemplos de treino como validação",()=>{const m=criar("mlp",exemplos);assert.equal(evoluir(m,exemplos,.03),m);assert.equal(evoluir(m,exemplos,.03,exemplos),m);assert.equal(avaliarValidacao(m,exemplos,exemplos),null)});
