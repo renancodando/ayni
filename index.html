@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171d1b">
+  <meta name="author" content="&#82;&#78;&#67;&#87;&#69;&#66;">
+  <title>Ayni — aprender é existir</title>
+  <link rel="stylesheet" href="src/estilo.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+<header><a class="marca" href="./">ayni<span>.</span></a><small>Laboratório de aprendizagem / 0.2.0</small><span id="estado" role="status">Abrindo memória…</span></header>
+<main>
+  <aside class="identidade">
+    <div class="habitat" aria-hidden="true"><div class="halo"></div><div class="robo"><div class="antena"></div><div class="cabeca"><div class="rosto"><i></i><i></i><b></b></div></div><div class="corpo"><em></em></div><div class="braco esquerdo"></div><div class="braco direito"></div><div class="pes"></div></div><div class="chao"></div></div>
+    <div class="rotulo">01 / ORGANISMO DIGITAL</div><h1>Oi, eu sou Ayni.</h1><p>Meu conhecimento começa com você. Ensine, pergunte e descubra o que consigo aprender.</p>
+    <div class="numeros"><div><strong id="nops">0</strong><small>Operações</small></div><div><strong id="nfatos">0</strong><small>Memórias</small></div><div><strong id="ntestes">0</strong><small>Testes avaliados</small></div></div>
+    <div class="acoes"><button id="exportar">Exportar cérebro</button><button id="importar">Importar</button><input type="file" id="arquivo" accept=".json,application/json" hidden></div>
+  </aside>
+  <section class="trabalho">
+    <nav aria-label="Áreas do laboratório"><button data-painel="conversa" aria-pressed="true">Conversar</button><button data-painel="ensino" aria-pressed="false">Ensinar</button><button data-painel="cerebro" aria-pressed="false">Cérebro</button></nav>
+    <section id="conversa" class="painel">
+      <div class="titulo"><div class="rotulo">02 / INTERAÇÃO</div><h2>Conversas</h2><p>Use uma operação ensinada, como “calcule somar de 35 e 28”, ou pergunte um fato memorizado.</p></div>
+      <div id="mensagens" role="log" aria-live="polite"><div class="mensagem ayni"><small>Ayni</small><p>Ainda não aprendi nenhuma operação. Vá até Ensinar para começar.</p></div></div>
+      <form id="pergunta"><label class="sr" for="texto">Sua pergunta</label><input id="texto" placeholder="Escreva para Ayni…" maxlength="300" required><button class="primario">Enviar</button></form>
+    </section>
+    <section id="ensino" class="painel" hidden>
+      <div class="titulo"><div class="rotulo">03 / TREINAMENTO</div><h2>Ensine por exemplos</h2><p>Escolha um nome e informe exemplos variados. Eu ajusto meus pesos para encontrar um padrão.</p></div>
+      <form id="treino"><label>Nome da operação<input id="nome" placeholder="somar" maxlength="40" required></label><div class="grade"><label>Primeiro número<input id="a" type="number" step="any" required></label><label>Segundo número<input id="b" type="number" step="any" required></label><label>Resultado correto<input id="r" type="number" step="any" required></label></div><button class="primario">Ensinar exemplo</button></form>
+      <p class="dica">Para soma, ensine (1,1) → 2, (2,1) → 3 e (1,3) → 4. Depois teste números inéditos.</p>
+      <hr><h3>Ensine uma memória</h3><form id="fato"><label>Pergunta<input id="chave" maxlength="300" placeholder="O que é uma árvore?" required></label><label>Resposta<textarea id="valor" maxlength="2000" required></textarea></label><button class="primario">Guardar memória</button></form>
+    </section>
+    <section id="cerebro" class="painel" hidden><div class="titulo"><div class="rotulo">04 / INSPEÇÃO</div><h2>Cérebro</h2><p>Pesos reais dos modelos lineares e bilineares. Uma unidade treinável por operação; não é uma rede biológica.</p></div><div id="modelos"></div><hr><h3>Memórias</h3><div id="memorias"></div><hr><h3>Histórico de aprendizagem</h3><div id="historico"></div><button id="limpar" class="perigo">Reiniciar cérebro</button></section>
+  </section>
+</main><footer>Experimento local · IndexedDB · Sem IA externa <span>RNC / 0.2.0</span></footer>
+</body></html>
