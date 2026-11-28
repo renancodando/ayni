@@ -83,7 +83,10 @@ export function consultarIntegrado(c,nome,a,b){
   }
   if(Number.isFinite(base.valor)){
     const audit=auditar(c,nome,a,b,base.valor,base.tipo);
-    return {...base,...audit,detalhes:[...audit.detalhes,...notas,"Resposta selecionada: modelo simbólico "+base.modelo+"."]};
+    const hs=hipoteses(ex),reservados=val.filter(e=>!ex.some(x=>x.a===e.a&&x.b===e.b));
+    const conflito=reservados.some(e=>hs.some(h=>{const v=avaliarHipotese(h,e.a,e.b);return !Number.isFinite(v)||Math.abs(v-e.r)>1e-6*Math.max(1,Math.abs(e.r))}));
+    if(conflito)return {tipo:"desconhecido",nome,a,b,texto:"A hipótese matemática contradiz exemplos de validação. Preciso revisar os ensinamentos.",nivel:"Validação inconsistente",detalhes:[...audit.detalhes,...notas,"Ao menos um exemplo reservado não corresponde à hipótese. Nenhuma resposta numérica foi confirmada."]};
+    return {...base,...audit,detalhes:[...audit.detalhes,...notas,...(reservados.length?[reservados.length+" exemplos reservados compatíveis com a hipótese."]:[]),"Resposta selecionada: modelo simbólico "+base.modelo+"."]};
   }
   if(hipoteses(ex).length)return {...base,nivel:"Hipótese indefinida ou divergente",detalhes:notas};
   candidatos.sort((a,b)=>a.v.maximo-b.v.maximo);
