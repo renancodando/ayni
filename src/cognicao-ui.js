@@ -30,7 +30,7 @@ export function renderCognicao(c,acoes){
   relacoes($("cog-relacoes"),rs,acoes.remover);
   const q=$("cog-duvidas");q.replaceChildren();
   if(!lacunas.length)vazio(q,"Nenhuma lacuna detectada nas consultas e exemplos atuais.");
-  for(const item of lacunas){const b=el("div",null,q,"cog-item"),d=el("div",null,b);el("small",item.tipo,d);el("strong",item.texto,d);const btn=el("button","Responder",b);btn.onclick=()=>acoes.responder(item)}
+  for(const item of lacunas){const b=el("div",null,q,"cog-item"),d=el("div",null,b);el("small",item.tipo,d);el("strong",item.texto,d);const btn=el("button",item.acao==="revisar"?"Revisar":"Responder",b);btn.onclick=()=>acoes.responder(item)}
   rastro($("cog-rastro"),d.ultima);
 }
 export function renderMemorias(c){
