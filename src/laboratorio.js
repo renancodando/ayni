@@ -1,5 +1,5 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.4.0
+ * @version 0.5.0
  * @copyright 2026 RNCWEB
  * @module laboratorio
  */
@@ -134,8 +134,19 @@ export function laboratorio(obter,salvar){
     linha("potencial",selecionado[0]===1?f?.tracos?.map(t=>t[selecionado[1]]):null);
     const bins=Array(12).fill(0);const max=Math.max(1e-9,...pesos.map(Math.abs));for(const p of pesos)bins[Math.min(11,Math.max(0,Math.floor((p/max+1)*6)))]++;barras("dist",pesos.length?bins:[]);barras("taxas",f?.ativacoes.flat());
   }
+  function seletorUnidades(m){
+    const layer=$("layer"),unit=$("unit"),wrap=layer.closest(".lab-seletor");
+    wrap.hidden=!m;if(!m)return;
+    const sizes=[m.tipo==="snn"?4:2,...m.camadas.map(c=>c.w.length)];
+    const antes=Number(layer.value)||0;
+    if(layer.options.length!==sizes.length){layer.replaceChildren();sizes.forEach((_,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=i===0?"Entrada":i===sizes.length-1?"Saída":"Camada "+i;layer.append(o)});layer.value=String(Math.min(antes,sizes.length-1))}
+    const l=Number(layer.value)||0,n=sizes[l],j=Number(unit.value)||0;
+    if(unit.options.length!==n){unit.replaceChildren();for(let i=0;i<n;i++){const o=document.createElement("option");o.value=String(i);o.textContent="N"+String(i+1).padStart(2,"0");unit.append(o)}unit.value=String(Math.min(j,n-1))}
+  }
+  $("layer").addEventListener("change",()=>seletorUnidades(modelo()));
+  $("open-unit").onclick=()=>{if(modelo())abrirInspecao(Number($("layer").value),Number($("unit").value))};
   function desenhar(){
-    const m=modelo(),wrap=$("rede"),metricas=$("metricas"),modo=$("modo").value;
+    const m=modelo(),wrap=$("rede"),metricas=$("metricas"),modo=$("modo").value;seletorUnidades(m);
     for(const b of document.querySelectorAll("[data-modo-lab]"))b.setAttribute("aria-pressed",String(b.dataset.modoLab===modo));
     $("deep").disabled=$("add").disabled=$("remove").disabled=$("plasticidade").disabled=$("evoluir").disabled=!m||m.tipo!=="mlp";
     $("rede").closest("#laboratorio").dataset.modo=modo;wrap.replaceChildren();metricas.replaceChildren();
@@ -213,7 +224,7 @@ export function laboratorio(obter,salvar){
   function abrirInspecao(l,j,sinapse=null){
     interromper();const m=modelo();if(!m)return;
     try{
-      selecionado=[l,j];ultimo=null;desenhar();const [a,b]=entrada();
+      selecionado=[l,j];ultimo=null;desenhar();$("layer").value=String(l);seletorUnidades(m);$("unit").value=String(j);const [a,b]=entrada();
       const info=inspecionarUnidade(m,a,b,l,j,exemplos(),anteriores.get(m));corpo.replaceChildren();
       titulo.textContent="Inspetor · "+nomeUnidade(l,j);
       const topo=el("div",null,"neuro-identidade",corpo);
