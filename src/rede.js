@@ -122,7 +122,7 @@ function candidatos(m,ex){
   if(neuronios.length){
     const {l,j}=neuronios[0],n=clonar(m),c=n.camadas[l],p=n.camadas[l+1];
     c.w.splice(j,1);c.b.splice(j,1);c.ativa.splice(j,1);p.w.forEach(r=>r.splice(j,1));p.ativa.forEach(r=>r.splice(j,1));
-    if(p.ativa.every(r=>r.some(Boolean))&&c.ativa.every((_,i)=>p.ativa.some(r=>r[i])))opcoes.push({tipo:"Poda neuronal",detalhe:"Remove unidade C"+(l+1)+" N"+(j+1),n});
+    if(p.ativa.every(r=>r.some(Boolean))&&c.ativa.every((_,i)=>p.ativa.some(r=>r[i]))&&c.ativa[0].every((_,i)=>c.ativa.some(r=>r[i])))opcoes.push({tipo:"Poda neuronal",detalhe:"Remove unidade C"+(l+1)+" N"+(j+1),n});
   }
   if(ausentes.length){
     const {l,j,i}=ausentes[m.plasticidade.tentativas%ausentes.length],n=clonar(m);n.camadas[l].ativa[j][i]=true;
@@ -149,11 +149,11 @@ function evoluir(m,ex,taxa){
   const grupo=p.tentativas%3===2?crescer:simples;
   const escolha=(grupo.length?grupo:opcoes)[Math.floor(p.tentativas/3)%Math.max(1,(grupo.length?grupo:opcoes).length)];
   if(!escolha)return m;
-  const n=escolha.n;for(let i=0;i<2;i++)epoca(n,ex,taxa);
-  const depois=erroRede(n,ex),q=contagem(n);
+  const n=escolha.n;let falhou=false;try{for(let i=0;i<2;i++)epoca(n,ex,taxa)}catch{falhou=true}
+  const medida=erroRede(n,ex),depois=Number.isFinite(medida)?medida:Number.MAX_VALUE,q=contagem(n);
   const reduz=q.conexoes<base.conexoes;
   // A poda admite tolerância absoluta pequena, com limite frente ao modelo original.
-  const aceita=validarRede(n)&&Number.isFinite(depois)&&(reduz?depois<=referencia*1.03+0.00002&&depois<=antes*1.01+0.00002:depois<referencia*0.995&&depois<antes);
+  const aceita=!falhou&&validarRede(n)&&Number.isFinite(medida)&&(reduz?depois<=referencia*1.03+0.00002&&depois<=antes*1.01+0.00002:depois<referencia*0.995&&depois<antes);
   const vencedor=aceita?n:controle;
   const resultado=contagem(vencedor);
   vencedor.plasticidade=clonar(p);vencedor.plasticidade.tentativas++;if(aceita)vencedor.plasticidade.aceitas++;
