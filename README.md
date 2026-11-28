@@ -1,4 +1,4 @@
-# Ayni · 0.4.0
+# Ayni · 0.5.0
 
 Laboratório de aprendizado local da RNCWEB. HTML, CSS e JavaScript nativos; sem API, login ou servidor. IndexedDB guarda o cérebro por origem e navegador. Exporte o JSON para transferir ou preservar o estado. Não abra duas abas para editar simultaneamente.
 
@@ -40,3 +40,13 @@ Toque em uma unidade ou sinapse para abrir uma janela com entradas, saídas, pes
 ## Plasticidade estrutural 0.4.0
 
 Na MLP, a cada 12 épocas com plasticidade automática ativa (ou pelo botão Avaliar evolução), o motor avalia uma mutação: poda sináptica, poda neuronal, reativação de sinapse ou crescimento de unidade oculta. Compara o candidato com uma cópia-controle treinada pelo mesmo número de épocas (duas). Poda aceita pequena tolerância de erro; crescimento exige melhora. A avaliação usa exemplos conhecidos, não validação independente. As máscaras mantêm sinapses inativas zeradas e impedem sua atualização; a arquitetura visual e o inspetor mostram apenas conexões ativas. A rede tem até 7 camadas ocultas, 16 unidades por camada, e mínimo de 2 por camada. A estrutura, máscaras, pesos e últimas 60 avaliações persistem no IndexedDB. Ao incluir exemplos novos, a MLP tenta preservar a função anterior reescalando entradas e saída; se os parâmetros ultrapassarem os limites de segurança, a preservação não é possível e uma nova rede pode ser necessária. O modelo LIF e o motor matemático principal permanecem separados. Não há execução em segundo plano com a página fechada.
+
+## Núcleo cognitivo 0.5.0
+
+Ensine por chat: `aprenda: cachorros são animais`, `aprenda: animais são seres vivos`, `aprenda: Thor é um cachorro`. Pergunte `Thor é um ser vivo?`. Relações positivas são transitivas; negativas são herdadas apenas para a categoria negada. Ausência de prova não implica falsidade. Conflitos explícitos são mostrados para revisão. Use nomes singulares quando a normalização de plurais não reconhecer o termo.
+
+Composição: `multiplicar(somar(2; 3); 4)` utiliza somente operações ensinadas. Separe argumentos com ponto e vírgula. A autocrítica mostra provas, etapas, divergência de modelos e extrapolação, sem inventar probabilidades de acerto. Não interpreta qualquer frase ou problema de linguagem livre.
+
+Curiosidade: perguntas sem resposta, operações insuficientes, categorias não classificadas e conflitos. Memória semântica (fatos e relações), procedimental (operações), episódica (até 100 consultas e histórico) e operacional (último raciocínio). Persistência IndexedDB, exportação JSON e migração de backups anteriores. Grafo visual limitado a 24 conceitos e 60 relações; lista completa. A MLP e a SNN permanecem experimentais e independentes do núcleo simbólico.
+
+Interface responsiva: navegação compacta, áreas de ensino, cognição, memória e laboratório; seletor de unidade neural independente do toque na bolinha. Sem dependências ou APIs externas.
