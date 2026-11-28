@@ -4,6 +4,8 @@
  * @module laboratorio
  */
 import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, adaptarExemplos, evoluir, avaliarValidacao, validacaoSeparada, treinarSeguro, identificar } from "./rede.js";
+import { mapaExperimento } from "./mapa-neural.js";
+import { criarVisorNeural } from "./visual-neural.js";
 const $=id=>document.getElementById("lab-"+id);
 const NS="http://www.w3.org/2000/svg";
 export function restaurarRedes(d,novo){
@@ -19,13 +21,22 @@ export function criarDemonstracao(){
   const exemplos=[[-3,-2,-5],[-2,2,0],[-1,-1,-2],[0,0,0],[0,3,3],[1,1,2],[2,-1,1],[2,3,5],[3,0,3],[3,3,6]].map(([a,b,r])=>({a,b,r}));
   return {operacoes:{[DEMO_LAB]:{exemplos,validacao:[{a:-2,b:-1,r:-3},{a:1,b:2,r:3},{a:2,b:2,r:4}],testeFinal:[{a:-3,b:1,r:-2},{a:0,b:2,r:2},{a:3,b:1,r:4}]}},redes:{}};
 }
+export function prepararModeloDemonstracao(tipo,exemplos){
+  const modelo=criar(tipo,exemplos);
+  for(let i=0;i<12;i++)epoca(modelo,exemplos,.025);
+  return modelo;
+}
 export function laboratorio(obterReal,salvarReal){
   const demo=criarDemonstracao();
   const emDemo=()=>$("op").value===DEMO_LAB;
   const obter=()=>emDemo()?demo:obterReal();
   const salvar=()=>{if(!emDemo())salvarReal();};
   let ultimaOperacao=null;
-  let timer=null,selecionado=[1,0],animar=false,ultimo=null,ref=null,angulo=0.25,inclinacao=0.12;
+  let timer=null,selecionado=[1,0],animar=false,ultimo=null,ref=null;
+  const visor=criarVisorNeural($("cena"),{
+    selecionar:u=>abrirInspecao(u.camada,u.indice),
+    selecionarSinapse:(a,b)=>abrirInspecao(b.camada,b.indice,{l:a.camada,i:a.indice,j:b.indice}),
+  });
   const anteriores=new WeakMap();
   let rodando=false,worker=null,pendente=null,geracao=0,ocupado=false,ultimoRender=0;
   const validacao=()=>obter().operacoes[$("op").value]?.validacao||[];
@@ -36,7 +47,7 @@ export function laboratorio(obterReal,salvarReal){
     c.redes??={};const k=chave(),m=c.redes[k];
     if(m?.assinatura===JSON.stringify(ex))return m;
     if(m){const n=adaptarExemplos(m,ex);if(n.assinatura===JSON.stringify(ex)){c.redes[k]=n;return n}return null}
-    if(criarNovo){const n=criar($("tipo").value,ex);if(emDemo()){for(let i=0;i<12;i++)epoca(n,ex,.025)}c.redes[k]=n;return n}
+    if(criarNovo){const tipo=$("tipo").value,n=emDemo()?prepararModeloDemonstracao(tipo,ex):criar(tipo,ex);c.redes[k]=n;return n}
     return null;
   }
   function parar(){rodando=false;geracao++;clearTimeout(timer);timer=null;if(worker){worker.terminate();worker=null}if(pendente){pendente(null);pendente=null}ocupado=false;$("treinar").textContent="Treinar"}
@@ -48,7 +59,7 @@ export function laboratorio(obterReal,salvarReal){
       op.value=nomes.includes(anterior)?anterior:nomes[0];
     }
     for(const [k,m] of Object.entries(obterReal().redes||{})){const nome=k.slice(0,k.lastIndexOf(":")),ex=obterReal().operacoes[nome]?.exemplos;if(ex?.length)obterReal().redes[k]=adaptarExemplos(m,ex)}
-    if($("rede").closest("[hidden]"))return;
+    if($("rede").closest("#laboratorio").hidden)return;
     ultimaOperacao=op.value;modelo(true);desenhar();
   }
   function entrada(){
@@ -114,44 +125,17 @@ export function laboratorio(obterReal,salvarReal){
   for(const id of ["op","tipo"]){$(id).addEventListener("change",()=>{$("resultado-final").hidden=true;const estavaTreinando=rodando||ocupado,eraReal=ultimaOperacao!==DEMO_LAB;parar();ultimo=null;selecionado=[1,0];ultimaOperacao=$("op").value;modelo(true);if(estavaTreinando&&eraReal&&emDemo())salvarReal();else salvar();desenhar()})}
   for(const id of ["modo","zoom","a","b","sinais","linhas","brilho","signal-speed"]){$(id).addEventListener("change",()=>{ultimo=null;desenhar()})}
   for(const b of document.querySelectorAll("[data-modo-lab]"))b.onclick=()=>{ $("modo").value=b.dataset.modoLab;ultimo=null;desenhar() };
-  $("rot-esq").onclick=()=>{angulo-=.25;desenhar()};
-  $("rot-dir").onclick=()=>{angulo+=.25;desenhar()};
-  $("rot-up").onclick=()=>{inclinacao-=.2;desenhar()};
-  $("rot-down").onclick=()=>{inclinacao+=.2;desenhar()};
-  $("fit").onclick=()=>{angulo=.25;inclinacao=.12;$("zoom").value=1;desenhar()};
+  $("rot-esq").onclick=()=>visor?.girar(-.28,0);
+  $("rot-dir").onclick=()=>visor?.girar(.28,0);
+  $("rot-up").onclick=()=>visor?.girar(0,-.18);
+  $("rot-down").onclick=()=>visor?.girar(0,.18);
+  $("fit").onclick=()=>{visor?.ajustar();$("zoom").value=1;desenhar()};
   $("full").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.getElementById("laboratorio").requestFullscreen)await document.getElementById("laboratorio").requestFullscreen();else $("status").textContent="Tela cheia indisponível neste navegador."}catch(e){$("status").textContent="Tela cheia indisponível neste navegador."}};
-  let arrasto=null;
-  $("rede").addEventListener("pointerdown",e=>{if($("modo").value==="organico"&&e.pointerType==="mouse"&&!e.target.closest("[role=button]"))arrasto={x:e.clientX,y:e.clientY}});
-  window.addEventListener("pointermove",e=>{if(!arrasto)return;angulo+=(e.clientX-arrasto.x)*.008;inclinacao+=(e.clientY-arrasto.y)*.008;arrasto={x:e.clientX,y:e.clientY};desenhar()});
-  window.addEventListener("pointerup",()=>arrasto=null);
-  function projetar(x,y,z){
-    const xx=x*Math.cos(angulo)+z*Math.sin(angulo),zz=z*Math.cos(angulo)-x*Math.sin(angulo);
-    const yy=y*Math.cos(inclinacao)-zz*Math.sin(inclinacao);
-    const profundidade=zz*Math.cos(inclinacao)+y*Math.sin(inclinacao),f=650/(650+profundidade);
-    return {x:380+xx*f,y:220+yy*f,z:profundidade};
-  }
-  function pontoOrganico(l,j){
-    const k=l*13+j,theta=k*2.399963,raio=38+((k*37)%100);
-    return [Math.cos(theta)*raio,Math.sin(theta)*raio*.8,Math.sin(k*1.7)*110];
-  }
-  function ramo(S,origem,seed,cor){
-    const random=n=>{const v=Math.sin(seed*117.1+n*53.7)*43758.5453;return v-Math.floor(v)};
-    for(let k=0;k<5;k++){
-      const t=k*1.256+random(k)*.6,u=random(k+15)*2-1,raio=50+random(k+20)*95;
-      let p=origem.slice(),d="";
-      for(let i=0;i<=5;i++){
-        if(i){p=[p[0]+Math.cos(t+i*.19)*raio/5,p[1]+Math.sin(t+i*.19)*raio/5,p[2]+u*raio/5];}
-        const q=projetar(...p);d+=(i?" L ":"M ")+q.x+" "+q.y;
-        if(i===3){const tip=projetar(p[0]+Math.cos(t+1)*36,p[1]+Math.sin(t+1)*36,p[2]-22);svg("path",{d:"M "+q.x+" "+q.y+" L "+tip.x+" "+tip.y,stroke:cor,"stroke-opacity":.42,"stroke-width":.65,fill:"none"},S)}
-      }
-      svg("path",{d,stroke:cor,"stroke-opacity":.65,"stroke-width":.85,fill:"none"},S);
-    }
-  }
   document.addEventListener("visibilitychange",()=>{if(document.hidden)interromper()});
   function svg(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(parent)parent.append(e);return e}
   function texto(parent,x,y,t){const e=svg("text",{x,y,fill:"#b4c5c1","font-size":11,"text-anchor":"middle"},parent);e.textContent=t;return e}
   function fmt(v){return Number(v.toPrecision(4)).toString()}
-  function grafico(id){const c=$(id),g=c.getContext("2d");if(!g)throw Error("Canvas 2D indisponível neste navegador.");g.clearRect(0,0,c.width,c.height);g.fillStyle=$("modo").value==="organico"?"#414141":"#0d1320";g.fillRect(0,0,c.width,c.height);return [g,c.width,c.height]}
+  function grafico(id){const c=$(id),g=c.getContext("2d");if(!g)throw Error("Canvas 2D indisponível neste navegador.");g.clearRect(0,0,c.width,c.height);g.fillStyle="#0b1b22";g.fillRect(0,0,c.width,c.height);return [g,c.width,c.height]}
   function vazio(g,w,h,t){g.fillStyle="#a6b5a9";g.font="13px system-ui";g.textAlign="center";g.fillText(t,w/2,h/2);g.textAlign="start"}
   function linha(id,valores){
     const [g,w,h]=grafico(id);if(!valores?.length){vazio(g,w,h,"Sem dados");return}
@@ -187,6 +171,8 @@ export function laboratorio(obterReal,salvarReal){
   $("open-unit").onclick=()=>{if(modelo())abrirInspecao(Number($("layer").value),Number($("unit").value))};
   function desenhar(){
     const m=modelo(),wrap=$("rede"),metricas=$("metricas"),modo=$("modo").value;seletorUnidades(m);$("demo-aviso").hidden=!emDemo();
+    const organico=modo==="organico"&&visor;
+    $("morfologia").hidden=true;wrap.hidden=false;
     for(const b of document.querySelectorAll("[data-modo-lab]"))b.setAttribute("aria-pressed",String(b.dataset.modoLab===modo));
     $("deep").disabled=$("add").disabled=$("remove").disabled=!m||m.tipo!=="mlp";$("plasticidade").disabled=$("evoluir").disabled=!m;
     $("rede").closest("#laboratorio").dataset.modo=modo;wrap.replaceChildren();metricas.replaceChildren();
@@ -198,17 +184,24 @@ export function laboratorio(obterReal,salvarReal){
     for(const [k,v] of [["Unidades",total],["Conexões ativas",conexoes],["Possíveis",possiveis],["Mutações aceitas",m.plasticidade?.aceitas??0],["Épocas",m.epoca],["Erro treino",m.perdas.length?fmt(m.perdas.at(-1)):fmt(amostras.reduce((s,e)=>s+((frente(m,e.a,e.b).valor-e.r)/m.escala[2])**2,0)/Math.max(1,amostras.length))],["Acerto treino ±5% escala",acertos===null?"—":Math.round(100*acertos/amostras.length)+"%"],["Validação (MSE)",medidaValidacao?fmt(medidaValidacao.erro):"Sem amostras"],["Saída experimental",fora?"Fora do domínio":fmt(f.valor)],["Impulsos",f.raster?f.raster.flat().reduce((s,v)=>s+v,0):"—"]]){const d=document.createElement("div"),s=document.createElement("strong"),l=document.createElement("small");s.textContent=v;l.textContent=k;d.append(s,l);metricas.append(d)}
     $("status").textContent=m.tipo==="snn"?"LIF · leitura treinável e entrada adaptável por mutações · "+($("plasticidade").checked?"plasticidade ativada":"plasticidade pausada"):"MLP · "+($("plasticidade").checked?(validacaoSeparada(amostras,validacao())?"plasticidade ativa · avaliação a cada 12 épocas":"plasticidade aguarda 2 amostras de validação"):"estrutura estável · pesos treináveis");
     if(emDemo())$("status").textContent+=" · sessão de demonstração, sem alterar a memória real.";if(m.revisaoPendente)$("status").textContent+=" · novos exemplos: retreine a rede.";if(m.ativacao==="linear")$("status").textContent+=" · ativação linear selecionada por validação.";if(f.ganho>1)$("status").textContent+=" · ganho de faixa "+fmt(f.ganho)+".";if(fora)$("status").textContent+=" · entrada fora do domínio: previsão experimental, não confiável."
-    $("legenda").textContent=modo==="organico"?"Morfologia 3D projetada · geometria ilustrativa":modo==="fluxo"?"Fluxo das contribuições reais":"Arquitetura computacional";
+    $("legenda").textContent=organico?"Morfologia 3D · pesos e ativações do modelo":modo==="fluxo"?"Fluxo das contribuições reais":"Arquitetura computacional";
+    if(organico){
+      $("morfologia").hidden=false;wrap.hidden=true;
+      const mapa=mapaExperimento(m,f);
+      visor.opcoes({zoom:Number($("zoom").value),sinais:$("sinais").checked,linhas:$("linhas").checked,brilho:$("brilho").checked,velocidade:Number($("signal-speed").value),continuo:rodando});
+      visor.dados(mapa,{pulso:animar,manterPulsos:true});
+      const [l,j]=selecionado;
+      visor.selecionar(mapa.camadas[l]?.[j]&&dialog.open?mapa.camadas.slice(0,l).reduce((n,c)=>n+c.length,0)+j:-1);
+      inspecionar(m,f);graficos(m,f);return;
+    }
     const S=svg("svg",{viewBox:"0 0 760 440",width:(Number($("zoom").value)*100)+"%",role:"group","aria-label":"Rede experimental com "+total+" unidades"},wrap);
-    const organico=modo==="organico";
-    const pos=f.ativacoes.map((col,l)=>col.map((v,j)=>organico?{...projetar(...pontoOrganico(l,j)),v}:{x:60+l*640/(f.ativacoes.length-1),y:50+(j+1)*340/(col.length+1),v}));
-    if(organico)pos.forEach((col,l)=>col.forEach((p,j)=>{if(l>0)ramo(S,pontoOrganico(l,j),l*13+j,["#b92f27","#a45bc9","#91bd48","#d1c847"][j%4])}));
+    const pos=f.ativacoes.map((col,l)=>col.map((v,j)=>({x:60+l*640/(f.ativacoes.length-1),y:50+(j+1)*340/(col.length+1),v})));
     const filtro=$("brilho").checked&&conexoes<400?"drop-shadow(0 0 4px #56dccc)":"none";
     const mostrarLinhas=$("linhas").checked,mostrarSinais=$("sinais").checked;
     m.camadas.forEach((c,l)=>c.w.forEach((linha,j)=>linha.forEach((w,i)=>{
       if(c.ativa?.[j]?.[i]===false)return;
       const a=pos[l][i],b=pos[l+1][j],cor=w<0?"#d9a55f":"#65d9c4",forca=Math.abs(w*a.v);
-      const d=organico?"M "+a.x+" "+a.y+" Q "+((a.x+b.x)/2)+" "+(a.y+(j%3-1)*50)+" "+b.x+" "+b.y:"M "+a.x+" "+a.y+" L "+b.x+" "+b.y;
+      const d="M "+a.x+" "+a.y+" L "+b.x+" "+b.y;
       const edge=svg("path",{d,fill:"none",stroke:cor,visibility:mostrarLinhas?"visible":"hidden","stroke-opacity":Math.min(.85,.13+Math.abs(w)*.42),"stroke-width":Math.min(4,.5+Math.abs(w)*1.3)},S);
       const title=svg("title",{},edge);title.textContent="Peso "+fmt(w);
       if(mostrarLinhas){
@@ -224,11 +217,11 @@ export function laboratorio(obterReal,salvarReal){
         }
       }
     })));
-    pos.forEach((col,l)=>{if(!organico)texto(S,col[0].x,24,l===0?"ENTRADA":l===pos.length-1?"SAÍDA":"CAMADA "+l);col.forEach((p,j)=>{
+    pos.forEach((col,l)=>{texto(S,col[0].x,24,l===0?"ENTRADA":l===pos.length-1?"SAÍDA":"CAMADA "+l);col.forEach((p,j)=>{
       const n=svg("g",{role:"button",tabindex:0,"aria-label":"Inspecionar "+nomeUnidade(l,j)},S);
-      svg("circle",{cx:p.x,cy:p.y,r:organico?11:17,fill:"transparent","pointer-events":"all"},n);
-      svg("circle",{cx:p.x,cy:p.y,r:organico?5:7,style:"filter:"+filtro,fill:organico?["#d95440","#af67cf","#9ebd55","#dbc550"][j%4]:Math.abs(p.v)>.01?"#72d9bd":"#263b3c",stroke:selecionado[0]===l&&selecionado[1]===j?"#fff":"#6b9e94","stroke-width":1.5},n);
-      if(!organico&&col.length<=8)texto(n,p.x,p.y+20,fmt(p.v));
+      svg("circle",{cx:p.x,cy:p.y,r:17,fill:"transparent","pointer-events":"all"},n);
+      svg("circle",{cx:p.x,cy:p.y,r:7,style:"filter:"+filtro,fill:Math.abs(p.v)>.01?"#72d9bd":"#263b3c",stroke:selecionado[0]===l&&selecionado[1]===j?"#fff":"#6b9e94","stroke-width":1.5},n);
+      if(col.length<=8)texto(n,p.x,p.y+20,fmt(p.v));
       const t=svg("title",{},n);t.textContent="Ativação "+fmt(p.v);
       const select=()=>abrirInspecao(l,j);n.addEventListener("click",select);n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select()}});
     })});
@@ -315,5 +308,11 @@ export function laboratorio(obterReal,salvarReal){
   }
 
   function inspecionar(m,f){let [l,j]=selecionado;if(!f.ativacoes[l]?.length||j>=f.ativacoes[l].length){l=1;j=0;selecionado=[l,j]}const camada=m.camadas[l-1];$("inspecao").textContent="Camada "+l+" · unidade "+j+" · ativação "+fmt(f.ativacoes[l][j])+(camada?" · viés "+fmt(camada.b[j])+" · pesos ["+camada.w[j].filter((_,i)=>camada.ativa?.[j]?.[i]!==false).map(fmt).join(", ")+"]":" · entrada codificada")}
-  return {atualizar,interromper};
+  function abrirSelecao(nome,tipo){
+    parar();
+    $("op").value=nome;$("tipo").value=tipo;
+    $("resultado-final").hidden=true;ultimo=null;selecionado=[1,0];
+    ultimaOperacao=nome;modelo(true);desenhar();
+  }
+  return {atualizar,interromper,abrirSelecao};
 }

@@ -27,24 +27,29 @@ const dados=c=>c.linguagem??=linguagemNova();
 function modelo(d){
   const assinatura=JSON.stringify(d.exemplos),ant=cache.get(d);if(ant?.assinatura===assinatura)return ant;
   const amostras=[...sementes,...d.exemplos.map(e=>[e.frase,e.intencao])].map(([t,k])=>({x:vetor(t),k:classes.indexOf(k)}));
-  const w=classes.map(()=>Array(largura).fill(0)),b=classes.map(()=>0);let perda=0;
-  for(let ep=0;ep<65;ep++){perda=0;for(const e of amostras){const p=softmax(w.map((r,j)=>b[j]+r.reduce((s,v,i)=>s+v*e.x[i],0)));perda-=Math.log(Math.max(1e-12,p[e.k]));for(let j=0;j<w.length;j++){const delta=p[j]-(j===e.k?1:0);b[j]-=.12*delta;for(let i=0;i<largura;i++)w[j][i]-=.12*delta*e.x[i]}}}
-  const m={assinatura,w,b,perda:perda/amostras.length,amostras:amostras.length};cache.set(d,m);return m;
+  const w=classes.map(()=>Array(largura).fill(0)),b=classes.map(()=>0),perdas=[];
+  for(let ep=0;ep<65;ep++){
+    let perda=0;
+    for(const e of amostras){const p=softmax(w.map((r,j)=>b[j]+r.reduce((s,v,i)=>s+v*e.x[i],0)));perda-=Math.log(Math.max(1e-12,p[e.k]));for(let j=0;j<w.length;j++){const delta=p[j]-(j===e.k?1:0);b[j]-=.12*delta;for(let i=0;i<largura;i++)w[j][i]-=.12*delta*e.x[i]}}
+    perdas.push(perda/amostras.length);
+  }
+  const m={assinatura,w,b,perdas,perda:perdas.at(-1),amostras:amostras.length};cache.set(d,m);return m;
 }
 export function classificar(c,t){
-  const d=dados(c),m=modelo(d),x=vetor(t),p=softmax(m.w.map((r,j)=>m.b[j]+r.reduce((s,v,i)=>s+v*x[i],0)));
+  const d=dados(c),m=modelo(d),p=pontuar(m,vetor(t));
   const ordem=classes.map((intencao,i)=>({intencao,score:p[i]})).sort((a,b)=>b.score-a.score);
   const q=limpa(t),exato=[...d.exemplos.map(e=>[e.frase,e.intencao]),...sementes].find(e=>e[0]===q);
   const grupo=ordem[0].intencao,lexico=new Set([...sementes,...d.exemplos.map(e=>[e.frase,e.intencao])].filter(e=>e[1]===grupo).flatMap(e=>palavras(e[0])));
   const tokens=palavras(t).filter(w=>w!=="ayni"),cobertura=tokens.filter(w=>lexico.has(w)).length/Math.max(1,tokens.length);
   return {intencao:exato?.[1]||(ordem[0].score>=.8&&ordem[0].score-ordem[1].score>=.45&&cobertura>=.8&&tokens.length<=5?grupo:null),scores:ordem,perda:m.perda,amostras:m.amostras};
 }
+function pontuar(m,x){return softmax(m.w.map((r,j)=>m.b[j]+r.reduce((s,v,i)=>s+v*x[i],0)))}
 export function ensinarIntencao(c,t,intencao){
   const d=dados(c),frase=limpa(t);
   if(!frase||frase.length>120||!classes.includes(intencao))throw Error("Frase ou intenção inválida.");
   const antigo=d.exemplos.find(e=>e.frase===frase);
   if(antigo)antigo.intencao=intencao;else{if(d.exemplos.length>=100)throw Error("Limite de cem exemplos de intenção.");d.exemplos.push({frase,intencao})}
-  cache.delete(d);registrar(c,"Linguagem","Intenção confirmada: "+frase+" → "+intencao);return classificar(c,frase);
+  cache.delete(d);d.ultima=null;registrar(c,"Linguagem","Intenção confirmada: "+frase+" → "+intencao);return classificar(c,frase);
 }
 function observar(d,t){
   for(const p of new Set(termos(t).filter(w=>w.length>=2&&w.length<=40&&!["constructor","prototype","__proto__"].includes(w)))){
@@ -57,8 +62,9 @@ const perguntaDef=/^(?:(?:voce\s+)?sabe\s+)?(?:o que (?:e|sao)|qual (?:e )?o sig
 function assunto(t){const s=semArtigo(t);return s&&s.length<=100&&/^[a-z0-9][a-z0-9 -]*$/.test(s)?s:null}
 function canonica(t){const q=limpa(t),m=q.match(perguntaDef);return m?assunto(m[1]):null}
 export function definicaoConfirmada(c,t){const tema=canonica(t),f=tema?fatoDoTema(c,tema):null;return !!f&&!f.conflito;}
+const fatosDoTema=(c,s)=>c.fatos.filter(f=>canonica(f.pergunta)===s);
 function fatoDoTema(c,s){
-  const candidatos=c.fatos.filter(f=>canonica(f.pergunta)===s);
+  const candidatos=fatosDoTema(c,s);
   if(!candidatos.length)return null;
   if(new Set(candidatos.map(f=>limpa(f.resposta))).size>1)return {conflito:true,detalhes:candidatos.map(f=>f.pergunta+" → "+f.resposta)};
   return candidatos[0];
@@ -181,6 +187,16 @@ export function dialogar(c,t,svc){
 }
 export function resumoLinguagem(c){
   const d=dados(c),m=modelo(d);return {palavras:Object.keys(d.vocabulario).length,amostras:m.amostras,perda:m.perda,topico:d.topico,estilo:d.estilo,ultima:d.ultima,pendente:d.pendente,exemplos:d.exemplos.slice()};
+}
+export function instantaneoLinguagem(c,fraseDemonstracao){
+  const d=dados(c),m=modelo(d);
+  const entradas=fraseDemonstracao?vetor(fraseDemonstracao):d.ultima?vetor(d.ultima.frase):null;
+  return {
+    classes:[...classes], pesos:m.w.map(linha=>linha.slice()), vieses:m.b.slice(), perdas:m.perdas.slice(),
+    entradas, pontuacoes:entradas?pontuar(m,entradas):null,
+    definicoes:d.topico?fatosDoTema(c,d.topico).map(f=>f.resposta):[],
+    vocabulario:Object.entries(d.vocabulario).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR")),
+  };
 }
 export function restaurarLinguagem(origem,novo){
   const d=linguagemNova(),x=origem?.linguagem;

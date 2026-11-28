@@ -1,138 +1,544 @@
-/* @author RNCWEB — Renan Pereira Fabres | @version 0.6.0 | © 2026 */
-body.lab-aberto{background:#090d13}
-body.lab-aberto main{max-width:none;padding:10px;grid-template-columns:minmax(0,1fr)}
-body.lab-aberto .identidade{display:none}
-body.lab-aberto .trabalho{padding:10px;border-radius:8px;background:#10141c;border-color:#252d39}
-body.lab-aberto header{max-width:none;padding:10px 20px}
-body.lab-aberto nav{padding-bottom:6px}
-#laboratorio{--lab-bg:#060817;--lab-panel:#101624;--lab-border:#263244;color:#d6dfed;font-family:system-ui,sans-serif;position:relative}
-#laboratorio[data-modo=organico]{--lab-bg:#414141;--lab-panel:#333438;--lab-border:#55565a}
-#laboratorio[data-modo=fluxo]{--lab-bg:#030606;--lab-panel:#111522;--lab-border:#273443}
-#laboratorio[data-modo=cientifico]{--lab-bg:#0b101b;--lab-panel:#121927;--lab-border:#252e40}
-.lab-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}
-.lab-topo h2{font-size:21px;margin:3px 0}
-.lab-topo small{font:10px monospace;color:#8c9db0;letter-spacing:.12em}
-.lab-modos{display:flex;gap:4px;flex-wrap:wrap}
-#laboratorio button{font-size:12px;padding:8px 11px;border-radius:6px;background:var(--lab-panel);border-color:var(--lab-border);color:#d6dfed}
-#laboratorio button:hover,#laboratorio button[aria-pressed=true]{background:#25384a;color:#77efdc;border-color:#487582}
-#laboratorio .primario{background:#1e676e;color:white}
-.lab-controles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;padding:10px;background:var(--lab-panel);border:1px solid var(--lab-border);border-radius:8px}
-.lab-controles label{font:11px system-ui;color:#aab6cc;gap:4px}
-.lab-controles input,.lab-controles select{width:100%;min-width:0;background:#0c111b;color:#dfeafa;border:1px solid var(--lab-border);border-radius:4px;padding:7px;font:12px system-ui}
-.lab-controles input[type=range]{accent-color:#42c9db;padding:0}
-.lab-modo-select{display:none}
-.lab-acoes{margin-top:8px}
-#lab-status{font:12px monospace;margin:8px 0;color:#a0b4c9}
-.lab-metricas{display:flex;gap:1px;flex-wrap:wrap;background:var(--lab-border);border:1px solid var(--lab-border);margin:8px 0}
-.lab-metricas div{flex:1;min-width:92px;padding:8px 12px;background:var(--lab-panel)}
-.lab-metricas strong{display:block;font:600 17px monospace;color:#74e4d5}
-.lab-metricas small{font:10px system-ui;color:#a2b3cb}
-.lab-palco{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,27%);gap:6px;background:var(--lab-bg);border:1px solid var(--lab-border);padding:6px;border-radius:5px}
-.lab-visor{min-width:0;position:relative;background:var(--lab-bg);border:1px solid var(--lab-border);padding:8px;display:flex;flex-direction:column}
-.lab-barra{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#a2b8cf;font:11px monospace}
-.lab-barra label{display:flex;align-items:center;gap:6px}
-.lab-barra input{width:90px;padding:0;accent-color:#51c9e1}
-#lab-rede{overflow:auto;min-height:380px;height:min(64vh,670px);display:flex;align-items:center;touch-action:pan-x pan-y;scrollbar-width:thin}
-#lab-rede svg{display:block;min-width:480px;max-width:none;flex:none;height:auto}
-#lab-rede [role=button]{cursor:pointer;outline:none}
-#lab-rede [role=button]:focus circle{stroke:#fff;stroke-width:3}
-.lab-ferramentas{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.lab-check{display:flex;align-items:center;gap:4px;font-size:11px}
-.lab-check input{width:auto;accent-color:#32cad7}
-#lab-inspecao{font:11px/1.5 monospace;overflow-wrap:anywhere;margin:8px 0 0;color:#b9c6d6}
-.lab-graficos{display:grid;gap:6px;min-width:0;align-content:start;grid-template-columns:1fr}
-.lab-graficos figure{min-width:0;margin:0;background:var(--lab-panel);border:1px solid var(--lab-border);padding:8px;border-radius:3px}
-.lab-graficos figcaption{font:600 11px system-ui;color:#b9c4db;margin-bottom:5px}
-.lab-graficos canvas{width:100%;height:auto;display:block}
-#laboratorio[data-modo=rede] .lab-palco{grid-template-columns:1fr;position:relative}
-#laboratorio[data-modo=rede] .lab-graficos{grid-template-columns:repeat(4,minmax(0,1fr))}
-#laboratorio[data-modo=rede] #lab-rede{height:min(66vh,700px)}
-#laboratorio[data-modo=organico] .lab-graficos figure:nth-child(n+5){display:none}
-#laboratorio[data-modo=fluxo] .lab-palco{grid-template-columns:1fr}
-#laboratorio[data-modo=fluxo] .lab-graficos{grid-template-columns:repeat(4,minmax(0,1fr))}
-#laboratorio[data-modo=cientifico] .lab-palco{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
-#laboratorio[data-modo=cientifico] .lab-graficos{grid-template-columns:repeat(2,minmax(0,1fr))}
-#laboratorio[data-modo=cientifico] #lab-rede{min-height:220px;height:330px}
-#laboratorio[data-modo=cientifico] #lab-rede svg{min-width:300px}
-#laboratorio[data-modo=organico] #lab-rede svg{min-width:600px}
-#laboratorio:fullscreen{overflow:auto;padding:12px;background:#10141c}
-@media(max-width:850px){
- .lab-palco,#laboratorio[data-modo=cientifico] .lab-palco{grid-template-columns:1fr}
- #laboratorio .lab-graficos{grid-template-columns:repeat(2,minmax(0,1fr))}
- #lab-rede,#laboratorio[data-modo=rede] #lab-rede{height:400px;min-height:280px}
+/** @author RNCWEB — Renan Pereira Fabres */
+#laboratorio {
+  min-width: 0;
+  --lab-bg: #09181f;
+  --lab-panel: #101f29;
+  --lab-border: #2a4651;
+  --lab-texto: #c6dbe2;
 }
-@media(max-width:480px){.lab-topo h2{font-size:18px}.lab-modos button{flex:1}.lab-modos{width:100%}.lab-controles{grid-template-columns:repeat(2,minmax(0,1fr))}#laboratorio .lab-graficos{grid-template-columns:1fr}#lab-rede,#laboratorio[data-modo=rede] #lab-rede{height:320px;min-height:240px}}
-
-/* Estações independentes, sem imagens estáticas */
-@media(min-width:1050px){
- #laboratorio[data-modo=organico] .lab-palco{grid-template-columns:minmax(0,1fr) minmax(245px,22%)}
- #laboratorio[data-modo=organico] .lab-visor{padding-left:54px;min-height:610px}
- #laboratorio[data-modo=organico] .lab-ferramentas{position:absolute;left:9px;top:52px;width:38px;display:grid;justify-items:stretch}
- #laboratorio[data-modo=organico] .lab-ferramentas button{padding:7px 3px}
- #laboratorio[data-modo=organico] .lab-check{font-size:0;justify-content:center}
- #laboratorio[data-modo=organico] .lab-graficos{grid-template-columns:1fr;align-content:stretch}
- #laboratorio[data-modo=organico] .lab-graficos figure{display:none}
- #laboratorio[data-modo=organico] .lab-graficos .grafico-matriz,#laboratorio[data-modo=organico] .lab-graficos .grafico-potencial,#laboratorio[data-modo=organico] .lab-graficos .grafico-saida{display:block}
- #laboratorio[data-modo=fluxo]{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:8px}
- #laboratorio[data-modo=fluxo] .lab-topo,#laboratorio[data-modo=fluxo] #lab-status,#laboratorio[data-modo=fluxo] .dica{grid-column:1/-1}
- #laboratorio[data-modo=fluxo] .lab-controles{grid-column:2;grid-row:2/5;grid-template-columns:1fr;align-content:start}
- #laboratorio[data-modo=fluxo] .lab-acoes{grid-column:2;grid-row:5;align-content:start;margin:0}
- #laboratorio[data-modo=fluxo] .lab-palco{grid-column:1;grid-row:2/5}
- #laboratorio[data-modo=fluxo] .lab-metricas{grid-column:1;grid-row:5}
- #laboratorio[data-modo=fluxo] #lab-status{grid-row:6}
- #laboratorio[data-modo=fluxo] #lab-rede{height:min(70vh,710px)}
- #laboratorio[data-modo=fluxo] .lab-graficos{display:none}
- #laboratorio[data-modo=fluxo] .lab-ferramentas{justify-content:flex-end}
- #laboratorio[data-modo=rede] .lab-palco{min-height:550px}
- #laboratorio[data-modo=rede] .lab-visor{padding:12px 20px}
- #laboratorio[data-modo=rede] .lab-graficos{position:absolute;left:15px;top:36px;width:170px;display:block;z-index:2;pointer-events:none}
- #laboratorio[data-modo=rede] .lab-graficos figure{display:none}
- #laboratorio[data-modo=rede] .lab-graficos .grafico-perda{display:block;background:#121827e8}
- #laboratorio[data-modo=rede] .lab-ferramentas{justify-content:center}
- #laboratorio[data-modo=cientifico] .lab-palco{grid-template-columns:minmax(0,1fr) minmax(0,2.3fr)}
- #laboratorio[data-modo=cientifico] .lab-graficos{grid-template-columns:repeat(3,minmax(0,1fr))}
- #laboratorio[data-modo=cientifico] .grafico-raster{grid-column:span 2;grid-row:1}
- #laboratorio[data-modo=cientifico] .grafico-perda{grid-column:3;grid-row:1}
+.lab-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  margin-bottom: 14px;
 }
-#laboratorio[hidden]{display:none!important}
-
-/* Inspetor individual: camada sobre o laboratório, sem alterar o palco. */
-#laboratorio .neuro-dialog{color:#dce7f5;background:#101724;border:1px solid #3b5065;border-radius:12px;padding:0;width:min(760px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 32px);overflow:hidden;box-shadow:0 24px 100px #0009}
-#laboratorio .neuro-dialog[open]{display:flex;flex-direction:column}
-.neuro-dialog::backdrop{background:#050910b8;backdrop-filter:blur(4px)}
-.neuro-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid #29394a}
-.neuro-cab h2{font-size:18px;margin:0}
-.neuro-corpo{min-height:0;overflow:auto;padding:16px 18px;overscroll-behavior:contain;scrollbar-width:thin}
-.neuro-identidade small{color:#69d6d0;font:11px monospace;text-transform:uppercase;overflow-wrap:anywhere}
-.neuro-identidade h3{font-size:21px;margin:7px 0}
-.neuro-dialog p{font-size:12px;line-height:1.6;color:#aebed2;margin:8px 0}
-.neuro-bloco{margin:14px 0 0;padding:14px;background:#151e2c;border:1px solid #2b394b;border-radius:8px}
-.neuro-bloco h3{font-size:14px;margin:0 0 12px;color:#dce7f5}
-.neuro-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.neuro-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px}
-.neuro-grade>div{padding:9px;background:#0b1220;border:1px solid #263449;border-radius:5px;min-width:0}
-.neuro-grade small{display:block;font:11px system-ui;color:#a9b8ce}
-.neuro-grade strong{display:block;font:600 15px monospace;color:#83e3d5;overflow-wrap:anywhere;margin-top:5px}
-.neuro-tabela{overflow-x:auto}
-.neuro-tabela table{width:100%;border-collapse:collapse;font:12px monospace;white-space:nowrap}
-.neuro-tabela th,.neuro-tabela td{text-align:left;padding:7px 8px;border-bottom:1px solid #2b394b}
-.neuro-tabela th{color:#aebed2;font:11px system-ui}
-#laboratorio .neuro-tabela button{color:#83e3d5;background:#172c39;border-color:#34515e}
-.neuro-raster{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
-.neuro-raster span{display:grid;place-items:center;aspect-ratio:1;border:1px solid #344354;border-radius:3px;font:10px monospace;color:#9caac0;background:#0b1220}
-.neuro-raster span[data-spike=true]{background:#246b68;color:#e8fffa;border-color:#70e3cc}
-.neuro-mono{font-family:monospace!important;overflow-wrap:anywhere}
-@media(max-width:540px){#laboratorio .neuro-dialog{width:calc(100% - 16px);max-height:calc(100dvh - 20px)}.neuro-corpo{padding:12px}.neuro-cab{padding:12px}.neuro-bloco{padding:10px}.neuro-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.neuro-raster{grid-template-columns:repeat(8,minmax(0,1fr))}}
-
-/* Diário de mudanças reais da topologia */
-.lab-evolucao{grid-column:1/-1;min-width:0;margin:12px 0;padding:14px;background:#111a29;border:1px solid #2c3b50;border-radius:8px}
-.lab-evolucao[hidden]{display:none!important}
-.lab-evolucao-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.lab-evolucao-top small{font:10px monospace;letter-spacing:.1em;color:#74e4d5}
-.lab-evolucao h3{font-size:17px;margin:4px 0}
-.lab-evolucao p,#lab-evolucao-resumo{font-size:12px;color:#acbad0}
-#lab-eventos{display:grid;gap:5px;max-height:300px;overflow:auto}
-#lab-eventos>div{display:grid;gap:4px;border-left:2px solid #a58a69;padding:9px 10px;background:#0d1420}
-#lab-eventos>div[data-aceita=true]{border-left-color:#70ddc5}
-#lab-eventos strong{font:600 12px system-ui;overflow-wrap:anywhere}
-#lab-eventos small{font:11px monospace;overflow-wrap:anywhere}
+.lab-topo > div:first-child {
+  margin-right: auto;
+}
+.lab-topo h2 {
+  font-size: clamp(1.77rem, 3.5vw, 3.25rem);
+  letter-spacing: -0.065em;
+  margin-top: 5px;
+}
+.lab-topo small,
+.lab-evolucao-top small {
+  color: var(--menta);
+  font: 600 0.66rem/1.35 var(--mono);
+  letter-spacing: 0.13em;
+}
+.lab-modos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  border-radius: 10px;
+  padding: 3px;
+  background: #0d1d24;
+  border: 1px solid var(--lab-border);
+}
+.lab-modos button {
+  padding-inline: 9px;
+  border-color: transparent;
+  background: transparent;
+  color: #bad2db;
+  min-height: 39px;
+}
+.lab-modos button[aria-pressed="true"] {
+  background: #1a4540;
+  color: #b8fbd9;
+  border-color: #438476;
+}
+.lab-controles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1.25fr)) repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  padding: 9px;
+  background: #0e1d26;
+  border: 1px solid var(--lab-border);
+  border-radius: 11px;
+}
+.lab-controles label {
+  gap: 5px;
+}
+.lab-controles input,
+.lab-controles select {
+  width: 100%;
+  min-width: 0;
+}
+.lab-controles input[type="range"] {
+  min-height: 44px;
+}
+.lab-acoes {
+  margin-top: 8px;
+  align-items: center;
+}
+.lab-acoes button {
+  padding-inline: 11px;
+}
+.lab-ajustes {
+  margin: 7px 0 9px;
+  padding: 0 10px 8px;
+  border: 1px solid var(--lab-border);
+  border-radius: 9px;
+  background: #0e1a23;
+}
+.lab-ajustes summary {
+  min-height: 38px;
+  padding: 9px 0 2px;
+  font-size: 0.75rem;
+  color: #b9dcd9;
+}
+.lab-ajustes:not([open]) {
+  padding-bottom: 0;
+}
+.lab-parametros {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #0a171f;
+}
+.lab-demo-aviso {
+  display: flex;
+  align-items: baseline;
+  gap: 8px 11px;
+  flex-wrap: wrap;
+  padding: 10px;
+  margin-bottom: 9px;
+  background: #163127;
+  border: 1px solid #346457;
+  color: #c1ded5;
+  border-radius: 9px;
+  font-size: 0.78rem;
+}
+.lab-demo-aviso strong {
+  color: var(--menta);
+}
+.lab-demo-aviso span {
+  max-width: 100ch;
+}
+#lab-status {
+  font: 0.74rem/1.5 var(--mono);
+  margin: 8px 0;
+  color: #abc5cb;
+}
+#lab-resultado-final {
+  border: 1px solid #52604e;
+  background: #192922;
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 7px;
+  color: #d5ead5;
+}
+.lab-metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+  gap: 1px;
+  background: var(--lab-border);
+  border: 1px solid var(--lab-border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 9px 0;
+}
+.lab-metricas > div {
+  min-width: 0;
+  padding: 8px;
+  background: var(--lab-panel);
+}
+.lab-metricas strong {
+  display: block;
+  font: 650 0.96rem/1.2 var(--mono);
+  color: var(--menta);
+}
+.lab-metricas small {
+  display: block;
+  color: #bacfd6;
+  font-size: 0.65rem;
+  margin-top: 3px;
+}
+.lab-palco {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+}
+.lab-visor,
+.lab-graficos figure,
+.lab-evolucao {
+  min-width: 0;
+  border: 1px solid var(--lab-border);
+  border-radius: var(--raio);
+  background: var(--lab-panel);
+}
+.lab-visor {
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lab-barra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 6px 3px 10px;
+  color: #b4d2d8;
+  font: 500 0.7rem/1.5 var(--mono);
+}
+.lab-barra label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+}
+.lab-barra input {
+  width: 85px;
+  min-height: 27px;
+}
+#lab-rede {
+  min-width: 0;
+  max-height: min(65dvh, 730px);
+  overflow: auto;
+  display: block;
+  background: var(--lab-bg);
+  border-radius: 10px;
+  scrollbar-width: thin;
+  touch-action: pan-x pan-y;
+}
+#lab-rede > p {
+  padding: 20px;
+}
+#lab-rede svg {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+#lab-rede [role="button"] {
+  cursor: pointer;
+}
+#lab-rede [role="button"]:focus-visible circle {
+  stroke: #fff;
+  stroke-width: 3;
+}
+.lab-morfologia {
+  aspect-ratio: 1.56;
+  background: radial-gradient(
+    ellipse at 48% 48%,
+    #14443e 4%,
+    #0b2630 45%,
+    #091822 81%
+  );
+  border-radius: 10px;
+  overflow: hidden;
+}
+.lab-seletor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px;
+  padding: 9px 0;
+  border-block: 1px solid var(--lab-border);
+  margin: 8px 0;
+}
+.lab-seletor label {
+  gap: 5px;
+}
+.lab-ferramentas {
+  display: flex;
+  gap: 6px 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.lab-ferramentas button {
+  min-height: 40px;
+  padding: 6px 9px;
+}
+.lab-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  min-height: 38px;
+}
+.lab-check input {
+  width: 18px;
+  height: 18px;
+}
+#laboratorio:not([data-modo="organico"])
+  :is(#lab-rot-esq, #lab-rot-dir, #lab-rot-up, #lab-rot-down) {
+  display: none;
+}
+#lab-inspecao {
+  margin-top: 7px;
+  color: #bfd8da;
+  font: 0.72rem/1.5 var(--mono);
+}
+.lab-graficos {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  align-items: start;
+}
+.lab-graficos figure {
+  padding: 8px;
+}
+.lab-graficos figcaption {
+  font-weight: 740;
+  font-size: 0.7rem;
+  line-height: 1.35;
+  margin: 0 0 6px;
+  color: var(--lab-texto);
+}
+.lab-graficos canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+}
+#laboratorio[data-modo="cientifico"] .lab-palco {
+  grid-template-columns: minmax(0, 1fr);
+}
+#laboratorio[data-modo="cientifico"] .lab-graficos {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#laboratorio[data-modo="cientifico"] #lab-rede {
+  max-height: 320px;
+}
+.lab-evolucao {
+  margin-top: 11px;
+  padding: 14px;
+}
+.lab-evolucao-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lab-evolucao-top h3 {
+  font-size: 1.1rem;
+  margin-top: 3px;
+}
+#lab-evolucao-resumo,
+.lab-evolucao p {
+  font-size: 0.77rem;
+  color: var(--suave);
+  margin-top: 5px;
+}
+#lab-eventos {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+  max-height: 300px;
+  overflow: auto;
+}
+#lab-eventos > div {
+  padding: 7px 8px;
+  background: #0c1922;
+  border-left: 2px solid #647a84;
+  border-radius: 3px;
+  font-size: 0.73rem;
+}
+#lab-eventos > div[data-aceita="true"] {
+  border-color: #6cebb8;
+}
+#lab-eventos small {
+  display: block;
+  color: var(--suave);
+}
+#laboratorio > .dica:last-of-type {
+  margin-top: 12px;
+}
+#laboratorio:fullscreen {
+  overflow: auto;
+  padding: 14px;
+  background: var(--fundo);
+}
+.neuro-dialog {
+  width: min(770px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  margin: auto;
+  border: 1px solid #416574;
+  border-radius: 15px;
+  background: #0b1720;
+  color: var(--texto);
+  overflow: auto;
+  box-shadow: 0 24px 100px #010508bf;
+}
+.neuro-dialog::backdrop {
+  background: #02080cd9;
+  backdrop-filter: blur(4px);
+}
+.neuro-cab {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px;
+  background: #10252e;
+  border-bottom: 1px solid #345663;
+}
+.neuro-cab h2 {
+  font-size: clamp(1.05rem, 3vw, 1.5rem);
+}
+.neuro-corpo {
+  padding: 12px;
+  min-width: 0;
+}
+.neuro-identidade h3 {
+  margin: 4px 0;
+}
+.neuro-identidade small,
+.neuro-mono {
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  color: var(--azul);
+}
+.neuro-identidade p,
+.neuro-bloco p {
+  font-size: 0.78rem;
+  line-height: 1.52;
+  margin-top: 5px;
+}
+.neuro-nav {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-block: 8px;
+}
+.neuro-bloco {
+  padding: 11px;
+  margin-top: 8px;
+  background: #10202a;
+  border: 1px solid #294754;
+  border-radius: 10px;
+  min-width: 0;
+}
+.neuro-bloco h3 {
+  font-size: 0.98rem;
+  margin-bottom: 6px;
+}
+.neuro-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr));
+  gap: 6px;
+}
+.neuro-grade > div {
+  padding: 7px;
+  border-radius: 6px;
+  border: 1px solid #35515f;
+  background: #0d1b24;
+  min-width: 0;
+}
+.neuro-grade small,
+.neuro-grade strong {
+  display: block;
+  font-size: 0.73rem;
+}
+.neuro-grade small {
+  color: #b7cdd5;
+}
+.neuro-grade strong {
+  color: var(--menta);
+  font-family: var(--mono);
+  margin-top: 4px;
+}
+.neuro-tabela {
+  overflow: auto;
+  max-width: 100%;
+}
+.neuro-tabela table {
+  width: 100%;
+  min-width: 400px;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+  text-align: left;
+}
+.neuro-tabela td,
+.neuro-tabela th {
+  padding: 6px 7px;
+  border-bottom: 1px solid #34505b;
+}
+.neuro-tabela button {
+  min-height: 40px;
+  padding: 5px 7px;
+  white-space: nowrap;
+}
+.neuro-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(26px, 1fr));
+  gap: 3px;
+}
+.neuro-raster span {
+  border: 1px solid #2f4c58;
+  border-radius: 4px;
+  background: #0d1e27;
+  color: #b4c9d0;
+  padding: 4px;
+  text-align: center;
+  font: 0.66rem var(--mono);
+}
+.neuro-raster span[data-spike="true"] {
+  background: #285a4f;
+  color: #c9ffe4;
+  border-color: #549683;
+}
+@media (max-width: 960px) {
+  .lab-palco {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-graficos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .lab-controles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .lab-topo {
+    gap: 6px;
+  }
+  .lab-topo > div:first-child {
+    width: 100%;
+  }
+  .lab-modos {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .lab-modos button {
+    flex: 1;
+    padding-inline: 5px;
+    font-size: 0.73rem;
+  }
+  .lab-graficos,
+  #laboratorio[data-modo="cientifico"] .lab-graficos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab-morfologia {
+    aspect-ratio: 1.26;
+  }
+}
+@media (max-width: 375px) {
+  .lab-seletor {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab-seletor button {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .lab-modos button {
+    font-size: 0.65rem;
+  }
+  .lab-graficos,
+  #laboratorio[data-modo="cientifico"] .lab-graficos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

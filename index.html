@@ -1,91 +1,1596 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171d1b">
-  <meta name="author" content="RNCWEB — Renan Pereira Fabres">
-  <meta name="copyright" content="2026 RNCWEB">
-  <meta name="application-name" content="Ayni">
-  <meta name="version" content="0.7.0">
-  <meta name="date" content="2026-11-28">
-  <meta name="description" content="Laboratório cognitivo local, experimental e educacional.">
-  <meta name="project-id" content="rncweb.ayni">
-  <title>Ayni — aprender é existir</title>
-  <link rel="stylesheet" href="src/estilo.css">
-  <link rel="stylesheet" href="src/laboratorio.css">
-  <link rel="stylesheet" href="src/interface.css">
-  <script type="module" src="src/app.js"></script>
-</head>
-<body>
-<header><a class="marca" href="./">ayni<span>.</span></a><small>SISTEMA COGNITIVO / 0.7.0</small><span id="estado" role="status">Abrindo memória…</span></header>
-<main>
-<nav class="navegacao" aria-label="Áreas da Ayni">
-<button data-painel="conversa" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H4l1.8-4A8 8 0 1 1 20 11Z"/></svg><span>Conversar</span></button>
-<button data-painel="ensino" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Ensinar</span></button>
-<button data-painel="cognicao" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m10 8-4 7m8-7 4 7M8 18h8"/></svg><span>Cognição</span></button>
-<button data-painel="cerebro" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Memória</span></button>
-<button data-painel="laboratorio" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="m7 7 4 4m-4 6 4-4m2-2 4-4m-4 6 4 4"/></svg><span>Rede neural</span></button>
-<button data-painel="modular" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="m6 7 4 3m8-3-4 3M6 17l4-3m8 3-4-3"/></svg><span>Cérebro global</span></button>
-</nav>
-  <aside class="identidade">
-    <div class="habitat" aria-hidden="true"><div class="halo"></div><div class="robo"><div class="antena"></div><div class="cabeca"><div class="rosto"><i></i><i></i><b></b></div></div><div class="corpo"><em></em></div><div class="braco esquerdo"></div><div class="braco direito"></div><div class="pes"></div></div><div class="chao"></div></div>
-    <div class="identidade-texto"><div class="rotulo">ORGANISMO DIGITAL · LOCAL</div><h1>Oi, eu sou Ayni.</h1><p>Aprendo com suas experiências, uma conexão de cada vez.</p></div>
-    <div class="numeros"><div><strong id="nops">0</strong><small>Operações</small></div><div><strong id="nfatos">0</strong><small>Conhecimentos</small></div><div><strong id="ntestes">0</strong><small>Testes</small></div></div>
-    <div class="acoes"><button id="exportar">Exportar cérebro</button><button id="importar">Importar</button><input type="file" id="arquivo" accept=".json,application/json" hidden></div>
-  </aside>
-  <section class="trabalho">
-    <section id="conversa" class="painel">
-      <div class="titulo"><div class="rotulo">01 / INTERAÇÃO</div><h2>Conversar com Ayni</h2><p>Converse naturalmente. Posso aprender com explicações e correções, lembrar do assunto e relacionar conhecimentos confirmados.</p></div><div class="sugestoes" aria-label="Exemplos de mensagens"><button data-exemplo="Oi Ayni! Tudo bem?">Conversar</button><button data-exemplo="Você sabe o que é uma estrela?">Ensinar pelo diálogo</button><button data-exemplo="O que mais?">Continuar assunto</button></div>
-      <div id="cog-pergunta-ativa" class="curiosidade-ativa" hidden><div><small>AYNI QUER APRENDER</small><strong id="cog-pergunta-texto"></strong></div><button id="cog-pergunta-acao">Ensinar</button></div><div id="mensagens" role="log" aria-live="polite"><div class="mensagem ayni"><small>Ayni</small><p>Olá! Vamos construir meu conhecimento juntos. Você pode ensinar um conceito, uma memória ou uma operação matemática.</p></div></div>
-      <div id="ling-confirmacao" class="ling-confirmacao" hidden><strong>Confirme o ensinamento</strong><p id="ling-proposta"></p><div class="acoes"><button id="ling-sim" type="button" class="primario">Sim, guardar</button><button id="ling-nao" type="button">Não, descartar</button></div></div><form id="pergunta"><label class="sr" for="texto">Sua pergunta</label><input id="texto" placeholder="Escreva para Ayni…" maxlength="300" required><button class="primario">Enviar</button></form><details class="ling-inspector" id="ling-inspector"><summary>Contexto e aprendizado linguístico</summary><div id="ling-resumo" class="ling-resumo"></div><div id="ling-pontuacoes"></div><form id="ling-treinar"><label>Ensinar uma maneira de falar<input id="ling-frase" maxlength="120" placeholder="Ex.: salve" required></label><label>Intenção<select id="ling-intencao"><option value="saudacao">Saudação</option><option value="agradecimento">Agradecimento</option><option value="despedida">Despedida</option><option value="bem-estar">Bem-estar</option></select></label><button>Ensinar intenção</button></form><p class="dica">O classificador aprende com frases fornecidas. As pontuações não representam certeza. Palavras observadas não são automaticamente fatos.</p></details>
-    </section>
-    <section id="ensino" class="painel" hidden>
-      <div class="titulo"><div class="rotulo">02 / APRENDIZAGEM</div><h2>Ensinar Ayni</h2><p>Novos ensinamentos são salvos no dispositivo, sem serviços externos.</p></div><div class="ensino-secoes"><article class="superficie"><div class="secao-cab"><span>01</span><h3>Procedimentos matemáticos</h3></div><p>Escolha uma operação e ensine exemplos variados.</p>
-      <form id="treino"><label>Nome da operação<input id="nome" placeholder="somar" maxlength="40" required></label><div class="grade"><label>Primeiro número<input id="a" type="number" step="any" required></label><label>Segundo número<input id="b" type="number" step="any" required></label><label>Resultado correto<input id="r" type="number" step="any" required></label></div><button class="primario">Ensinar exemplo</button></form>
-      <p class="dica">Para soma, ensine (1,1) → 2, (2,1) → 3 e (1,3) → 4. Depois teste números inéditos.</p>
-      </article><article class="superficie validacao-form"><div class="secao-cab"><span>V</span><h3>Amostras de avaliação</h3></div><p>Separe exemplos de validação para seleção de modelos e exemplos de teste final para avaliação independente. Nenhum entra no treinamento.</p><form id="validacao"><label>Conjunto<select id="val-destino"><option value="validacao">Validação (seleção e evolução)</option><option value="teste">Teste final (somente avaliação)</option></select></label><label>Nome da operação<input id="val-nome" maxlength="40" required></label><div class="grade"><label>Entrada A<input id="val-a" type="number" step="any" required></label><label>Entrada B<input id="val-b" type="number" step="any" required></label><label>Resultado esperado<input id="val-r" type="number" step="any" required></label></div><button class="primario">Reservar exemplo</button></form></article><article class="superficie"><div class="secao-cab"><span>02</span><h3>Memória de fatos</h3></div><p>Guarde respostas textuais específicas.</p><form id="fato"><label>Pergunta<input id="chave" maxlength="300" placeholder="O que é uma árvore?" required></label><label>Resposta<textarea id="valor" maxlength="2000" required></textarea></label><button class="primario">Guardar memória</button></form></article><article class="superficie relacao-form"><div class="secao-cab"><span>03</span><h3>Conceitos e relações</h3></div><p>Ensine uma classificação. Por exemplo: Thor é um cachorro; cachorro é um animal.</p><form id="relacao"><label>Conceito / indivíduo<input id="rel-s" maxlength="100" placeholder="Thor" required></label><label>Relação<select id="rel-tipo"><option value="isa">é um / pertence a</option><option value="nao">não é / não pertence a</option></select></label><label>Categoria<input id="rel-o" maxlength="100" placeholder="cachorro" required></label><button class="primario">Aprender relação</button></form></article></div>
-    </section>
-<section id="cognicao" class="painel" hidden>
-<div class="titulo"><div class="rotulo">03 / NÚCLEO COGNITIVO</div><h2>Conhecimento em rede</h2><p>Relações ensinadas, deduções verificáveis e lacunas de conhecimento.</p></div>
-<div class="cog-metricas" id="cog-metricas"></div>
-<div class="cog-grid"><article class="superficie cog-mapa"><div class="secao-cab"><span>01</span><h3>Grafo semântico</h3></div><p>Conexões de classificação reais. Linha tracejada: relação negativa.</p><div id="cog-grafo" class="cog-grafo"></div><p id="cog-grafo-nota" class="dica"></p><div id="cog-relacoes" class="cog-lista"></div></article>
-<article class="superficie"><div class="secao-cab"><span>02</span><h3>Curiosidade</h3></div><p>Questões geradas a partir das lacunas encontradas.</p><div id="cog-duvidas" class="cog-lista"></div></article>
-<article class="superficie cog-rastro"><div class="secao-cab"><span>03</span><h3>Último raciocínio</h3></div><p>Memória operacional: evidências e etapas da última consulta.</p><div id="cog-rastro"></div></article></div>
-</section>
-    <section id="modular" class="painel" hidden><div class="titulo"><div class="rotulo">04 / ARQUITETURA MODULAR</div><h2>Cérebro global</h2><p>Redes reais, pontes aprendidas e fluxo da última interação. A arquitetura simbólica coordena os módulos; os sinais das pontes são numéricos.</p></div><div id="mod-metricas" class="cog-metricas"></div><div class="mod-grid"><article class="superficie mod-mapa"><div class="secao-cab"><span>01</span><h3>Conexões entre redes</h3></div><p>Selecione uma região para ver seus parâmetros. Linhas representam pontes aprendidas; redes sem ligação continuam independentes.</p><div id="mod-grafo"></div><div id="mod-info" aria-live="polite"></div></article><article class="superficie"><div class="secao-cab"><span>02</span><h3>Transferência de conhecimento</h3></div><p>Selecione uma operação de destino. Ayni testa sinais de outras redes validadas, mantendo apenas combinações aprovadas.</p><form id="mod-aprender"><label>Destino<select id="mod-alvo"></select></label><button class="primario">Aprender / reajustar pontes</button></form><p id="mod-status" role="status"></p><div id="mod-pontes"></div></article><article class="superficie"><div class="secao-cab"><span>03</span><h3>Memória temporal</h3></div><div id="mod-contexto"></div><p>Experimente: <code>somar(último resultado; 5)</code>, após ensinar a operação.</p></article><article class="superficie"><div class="secao-cab"><span>04</span><h3>Fluxo cognitivo real</h3></div><div id="mod-fluxo" class="mod-lista"></div></article><article class="superficie"><div class="secao-cab"><span>05</span><h3>Diário de pontes</h3></div><div id="mod-eventos" class="mod-lista"></div></article></div></section>
-    <section id="cerebro" class="painel" hidden><div class="titulo"><div class="rotulo">04 / INSPEÇÃO</div><h2>Memórias da Ayni</h2><p>Conhecimento dividido por função, com histórico e rastreabilidade.</p></div><div class="mem-grid"><article class="superficie"><div class="secao-cab"><span>01</span><h3>Procedimental</h3></div><p>Operações aprendidas e seus parâmetros.</p><div id="modelos"></div></article><article class="superficie"><div class="secao-cab"><span>02</span><h3>Semântica</h3></div><p>Fatos, conceitos e relações.</p><div id="memorias"></div><div id="mem-relacoes"></div></article><article class="superficie"><div class="secao-cab"><span>03</span><h3>Episódica</h3></div><p>Conversas recentes e experiências de aprendizagem.</p><div id="mem-episodios"></div><div id="historico"></div></article><article class="superficie"><div class="secao-cab"><span>04</span><h3>Operacional</h3></div><p>Última consulta processada.</p><div id="mem-operacional"></div></article></div><section class="superficie"><h3>Recuperação local</h3><p>Até cinco estados anteriores, mantidos no navegador. Não substituem a exportação para um arquivo externo.</p><button id="copias">Ver cópias anteriores</button><div id="lista-copias" hidden></div></section><button id="limpar" class="perigo">Reiniciar cérebro</button></section>
-<section id="laboratorio" class="painel" hidden>
-  <div class="lab-topo"><div><small>AYNI / LABORATÓRIO NEURAL</small><h2>Arquitetura neural</h2></div><div class="lab-modos" aria-label="Modos de visualização"><button data-modo-lab="organico">01 · Morfologia</button><button data-modo-lab="fluxo">02 · Fluxo</button><button data-modo-lab="rede">03 · Arquitetura</button><button data-modo-lab="cientifico">04 · Ciência</button></div><button id="lab-full">Tela cheia</button></div>
-  <div id="lab-demo-aviso" class="lab-demo-aviso" hidden><strong>Demonstração isolada</strong><span>Treinamento real em exemplos de soma, com pesos, ativações e erros calculados. Esta sessão não ensina nem altera os conhecimentos da Ayni. Para trabalhar com sua memória, selecione uma operação que você ensinou.</span></div>
-  <div class="lab-controles">
-    <label>Operação<select id="lab-op"></select></label>
-    <label>Modelo<select id="lab-tipo"><option value="mlp">MLP · rede adaptativa</option><option value="snn">Impulsos · LIF</option></select></label>
-    <label class="lab-modo-select">Visualização<select id="lab-modo"><option value="rede">Computacional</option><option value="fluxo">Fluxo sináptico</option><option value="organico">Morfológico 3D ilustrativo</option><option value="cientifico">Científico</option></select></label>
-    <label>Taxa de aprendizado<input id="lab-taxa" type="number" min=".001" max=".1" step=".001" value=".03"></label>
-    <label>Velocidade do sinal<input id="lab-signal-speed" type="range" min=".5" max="3" step=".1" value="1"></label><label>Épocas por segundo<input id="lab-vel" type="range" min="1" max="30" value="10"></label>
-    <label>Entrada A<input id="lab-a" type="number" value="1" step="any"></label>
-    <label>Entrada B<input id="lab-b" type="number" value="1" step="any"></label>
-  </div>
-  <div class="acoes lab-acoes"><button id="lab-treinar" class="primario">Treinar</button><button id="lab-passo">Uma época</button><button id="lab-estimular">Propagar</button><button id="lab-evoluir">Avaliar evolução</button><button id="lab-teste-final">Executar teste final</button><label class="lab-check"><input type="checkbox" id="lab-plasticidade" checked> Plasticidade automática</label><button id="lab-deep">Rede profunda</button><button id="lab-add">+ Camada</button><button id="lab-remove">− Camada</button><button id="lab-reiniciar">Reiniciar rede experimental</button></div>
-  <p id="lab-resultado-final" class="dica" role="status" hidden></p><p id="lab-status" role="status">Ensine uma operação para começar.</p>
-  <div class="lab-metricas" id="lab-metricas"></div>
-  <div class="lab-palco"><div class="lab-visor"><div class="lab-barra"><span id="lab-legenda">Rede neural</span><label>Zoom<input id="lab-zoom" type="range" min="1" max="3" step=".1" value="1"></label></div><div id="lab-rede" tabindex="0" aria-label="Rede neural interativa"></div><div class="lab-seletor"><label>Camada<select id="lab-layer"></select></label><label>Unidade<select id="lab-unit"></select></label><button id="lab-open-unit">Inspecionar</button></div><div class="lab-ferramentas"><button id="lab-rot-esq" title="Girar à esquerda">↶</button><button id="lab-rot-dir" title="Girar à direita">↷</button><button id="lab-rot-up" title="Inclinar para cima">↑</button><button id="lab-rot-down" title="Inclinar para baixo">↓</button><button id="lab-fit" title="Ajustar visualização">Ajustar</button><label class="lab-check"><input id="lab-sinais" type="checkbox" checked> Sinais</label><label class="lab-check"><input id="lab-linhas" type="checkbox" checked> Conexões</label><label class="lab-check"><input id="lab-brilho" type="checkbox" checked> Brilho</label></div><p id="lab-inspecao">Toque em qualquer neurônio ou conexão para abrir o inspetor individual.</p></div>
-  <div id="lab-graficos" class="lab-graficos">
-    <figure class="grafico-perda"><figcaption>Erro quadrático médio normalizado · treino</figcaption><canvas id="lab-loss" width="440" height="160"></canvas></figure>
-    <figure class="grafico-matriz"><figcaption>Matriz sináptica · entrada → primeira camada</figcaption><canvas id="lab-pesos" width="440" height="160"></canvas></figure>
-    <figure class="grafico-saida"><figcaption>Matriz sináptica · última camada → saída</figcaption><canvas id="lab-pesos2" width="440" height="160"></canvas></figure>
-    <figure class="grafico-raster"><figcaption id="lab-raster-titulo">Raster de impulsos · 32 passos</figcaption><canvas id="lab-raster" width="440" height="160"></canvas></figure>
-    <figure class="grafico-potencial"><figcaption id="lab-potencial-titulo">Potencial de membrana · neurônio selecionado</figcaption><canvas id="lab-potencial" width="440" height="160"></canvas></figure>
-    <figure class="grafico-dist"><figcaption>Distribuição dos pesos</figcaption><canvas id="lab-dist" width="440" height="160"></canvas></figure>
-    <figure class="grafico-previsoes"><figcaption>Previsão × esperado · verde / dourado</figcaption><canvas id="lab-previsoes" width="440" height="160"></canvas></figure>
-    <figure class="grafico-erros"><figcaption>Erro por amostra · previsão − esperado</figcaption><canvas id="lab-erro-amostras" width="440" height="160"></canvas></figure>
-    <figure class="grafico-taxas"><figcaption>Ativações / frequência de disparos</figcaption><canvas id="lab-taxas" width="440" height="160"></canvas></figure>
-  </div>
-  </div>
-  <section id="lab-evolucao" class="lab-evolucao" hidden><div class="lab-evolucao-top"><div><small>PLASTICIDADE ESTRUTURAL</small><h3>Diário de evolução</h3></div><span id="lab-evolucao-resumo"></span></div><p>Mutações exigem pelo menos dois exemplos de validação separados, cadastrados em Ensinar. O candidato é comparado à rede-controle no treino e na validação. MLP e SNN, com mutações avaliadas.</p><div id="lab-eventos"></div></section>
-  <p class="dica">MLP: retropropagação em todas as camadas. LIF: impulsos discretos, pesos de entrada adaptáveis por mutações e leitura treinável. A geometria morfológica 3D é ilustrativa; nós, pesos e impulsos vêm do modelo. Métricas de treino não medem generalização. Validação é reutilizada na seleção de modelos e não equivale a teste final independente.</p>
-</section>
-  </section>
-</main><footer><span>AYNI · SISTEMA EXPERIMENTAL</span><span>Dados locais · IndexedDB · RNCWEB / 0.7.0</span></footer>
-</body></html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#081014" />
+    <meta name="author" content="RNCWEB — Renan Pereira Fabres" />
+    <meta name="copyright" content="2026 RNCWEB" />
+    <meta name="application-name" content="Ayni" />
+    <meta name="version" content="0.7.0" />
+    <meta name="date" content="2026-11-28" />
+    <meta
+      name="description"
+      content="Laboratório cognitivo local, experimental e educacional."
+    />
+    <meta name="project-id" content="rncweb.ayni" />
+    <title>Ayni | Inteligência que aprende conversando</title>
+    <link rel="icon" href="src/ayni.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="src/estilo.css" />
+    <link rel="stylesheet" href="src/laboratorio.css" />
+    <link rel="stylesheet" href="src/interface.css" />
+    <script type="module" src="src/app.js"></script>
+  </head>
+
+  <body data-vista="inicio">
+    <svg
+      class="biblioteca-icones"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <symbol id="i-marca" viewBox="0 0 24 24">
+        <path
+          d="M8 7.2 15.7 4l4.4 6.3-4.6 7.9-8.1 1.1-3.7-6.4L8 7.2Zm0 0 7.5 11M3.7 12.9l16.4-2.6M15.7 4l-.2 14.2"
+        />
+        <circle cx="8" cy="7.2" r="2.15" />
+        <circle cx="15.7" cy="4" r="1.75" />
+        <circle cx="20.1" cy="10.3" r="2.2" />
+        <circle cx="15.5" cy="18.2" r="2.25" />
+        <circle cx="7.4" cy="19.3" r="1.85" />
+        <circle cx="3.7" cy="12.9" r="1.8" />
+      </symbol>
+      <symbol id="i-github" viewBox="0 0 24 24">
+        <path
+          d="M9 19c-4.3 1.3-4.3-2.2-6-2.7m12 5v-3.4c.1-1-.3-2-1-2.6 3.3-.4 6.8-1.6 6.8-7.4A5.8 5.8 0 0 0 19.2 4 5.3 5.3 0 0 0 19 1.2S17.7.8 15 2.8a13.7 13.7 0 0 0-6.1 0C6.2.8 4.9 1.2 4.9 1.2A5.3 5.3 0 0 0 4.7 4 5.8 5.8 0 0 0 3 7.9c0 5.7 3.5 7 6.8 7.4-.7.6-1.1 1.6-1 2.6v3.4"
+          transform="translate(0 1)"
+        />
+      </symbol>
+      <symbol id="i-seta" viewBox="0 0 24 24">
+        <path d="M4 12h15m-6-6 6 6-6 6" />
+      </symbol>
+      <symbol id="i-externo" viewBox="0 0 24 24">
+        <path d="M12 5h7v7m0-7-9 9m7-1v6H5V7h6" />
+      </symbol>
+      <symbol id="i-conversa" viewBox="0 0 24 24">
+        <path d="M20 11a8 8 0 0 1-8 8H4l1.8-4A8 8 0 1 1 20 11Z" />
+        <path d="M8 11h.01m4 0h.01m4 0h.01" />
+      </symbol>
+      <symbol id="i-lab" viewBox="0 0 24 24">
+        <path
+          d="M9 3h6m-5 0v6l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M8 14h8"
+        />
+        <path d="M11 17h.01" />
+      </symbol>
+      <symbol id="i-memoria" viewBox="0 0 24 24">
+        <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" />
+      </symbol>
+      <symbol id="i-confirmar" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="m8 12 2.5 2.5L16 9" />
+      </symbol>
+      <symbol id="i-fluxo" viewBox="0 0 24 24">
+        <circle cx="12" cy="5" r="2.5" />
+        <circle cx="5" cy="18" r="2.5" />
+        <circle cx="19" cy="18" r="2.5" />
+        <path d="m10.8 7.2-4.6 8.6m7-8.6 4.6 8.6M7.5 18h9" />
+      </symbol>
+      <symbol id="i-rede" viewBox="0 0 24 24">
+        <circle cx="4" cy="6" r="1.7" />
+        <circle cx="4" cy="18" r="1.7" />
+        <circle cx="12" cy="12" r="1.7" />
+        <circle cx="20" cy="6" r="1.7" />
+        <circle cx="20" cy="18" r="1.7" />
+        <path d="m5.5 7 5 4m-5 6 5-4m3-2 5-4m-5 6 5 4" />
+      </symbol>
+      <symbol id="i-cerebro" viewBox="0 0 24 24">
+        <path
+          d="M10.5 5a3.3 3.3 0 0 0-5.8 2.1 3.5 3.5 0 0 0-2 5.2 3.5 3.5 0 0 0 2.7 4.6 3.1 3.1 0 0 0 5.1 2.3V5Zm3 0a3.3 3.3 0 0 1 5.8 2.1 3.5 3.5 0 0 1 2 5.2 3.5 3.5 0 0 1-2.7 4.6 3.1 3.1 0 0 1-5.1 2.3V5ZM5 10l2 2-1 3m13-5-2 2 1 3"
+        />
+      </symbol>
+      <symbol id="i-pulso" viewBox="0 0 24 24">
+        <path d="M2 12h5l2.5-6 4 12 2.5-6H22" />
+      </symbol>
+      <symbol id="i-ensino" viewBox="0 0 24 24">
+        <path d="m3 9 9-5 9 5-9 5-9-5Zm4 3v4c3 3 7 3 10 0v-4m4-3v6" />
+      </symbol>
+      <symbol id="i-vocabulario" viewBox="0 0 24 24">
+        <path
+          d="m3 19 5.5-14L14 19m-9-5h7m8 5v-6a2.5 2.5 0 0 0-5-.4m5 2.4h-2a2 2 0 1 0 2 2"
+        />
+      </symbol>
+      <symbol id="i-local" viewBox="0 0 24 24">
+        <rect x="4" y="10" width="16" height="10" rx="2" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2" />
+      </symbol>
+      <symbol id="i-ajustar" viewBox="0 0 24 24">
+        <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+        <circle cx="12" cy="12" r="2.5" />
+      </symbol>
+      <symbol id="i-pausa" viewBox="0 0 24 24">
+        <path d="M9 5v14m6-14v14" />
+      </symbol>
+      <symbol id="i-reproduzir" viewBox="0 0 24 24">
+        <path d="m8 5 11 7-11 7V5Z" />
+      </symbol>
+      <symbol id="i-enviar" viewBox="0 0 24 24">
+        <path d="m4 4 17 8-17 8 2-8-2-8Zm2 8h15" />
+      </symbol>
+      <symbol id="i-pessoa" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="3.2" />
+        <path d="M5.5 19v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </symbol>
+      <symbol id="i-baixar" viewBox="0 0 24 24">
+        <path d="M12 4v11m-4-4 4 4 4-4M4 16v4h16v-4" />
+      </symbol>
+      <symbol id="i-subir" viewBox="0 0 24 24">
+        <path d="M12 16V5m-4 4 4-4 4 4M4 16v4h16v-4" />
+      </symbol>
+      <symbol id="i-matematica" viewBox="0 0 24 24">
+        <path d="M18 5H6l6 7-6 7h12" />
+      </symbol>
+      <symbol id="i-voltar" viewBox="0 0 24 24">
+        <path d="M20 12H5m6-6-6 6 6 6" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 11v5m0-8h.01" />
+      </symbol>
+    </svg>
+    <a id="pular" class="pular" href="#pagina">Pular para o conteúdo</a>
+    <header class="topo">
+      <div class="topo-conteudo">
+        <a class="marca" href="#inicio" aria-label="Ayni, início"
+          ><span class="selo-marca"
+            ><svg class="icone" aria-hidden="true">
+              <use href="#i-marca" /></svg></span
+          >Ayni</a
+        >
+        <nav
+          id="menu-inicio"
+          class="menu-inicio"
+          aria-label="Navegação principal"
+        >
+          <a href="#inicio" data-secao="inicio">Início</a
+          ><a href="#inteligencia" data-secao="inteligencia">Inteligência</a
+          ><a href="#laboratorio-neural" data-secao="laboratorio-neural"
+            >Laboratório</a
+          ><a href="#aprendizado" data-secao="aprendizado">Aprendizado</a
+          ><a href="#aplicacoes" data-secao="aplicacoes">Aplicações</a
+          ><a href="#sobre" data-secao="sobre">Sobre</a>
+        </nav>
+        <div class="topo-acoes" id="topo-acoes">
+          <a
+            href="https://github.com/renancodando/ayni"
+            class="botao-icone topo-github"
+            aria-label="Código do Ayni no GitHub"
+            title="GitHub"
+            ><svg class="icone" aria-hidden="true"><use href="#i-github" /></svg
+          ></a>
+          <a class="botao primario topo-experimentar" href="#conversa"
+            ><span>Experimentar Ayni</span
+            ><svg class="icone" aria-hidden="true"><use href="#i-seta" /></svg
+          ></a>
+          <button
+            type="button"
+            class="botao-icone"
+            id="menu-acionador"
+            aria-label="Abrir menu"
+            title="Abrir menu"
+            aria-controls="menu-inicio"
+            aria-expanded="false"
+          >
+            <svg class="icone" aria-hidden="true"><use href="#i-menu" /></svg>
+          </button>
+        </div>
+        <div class="topo-estudio" id="topo-estudio" hidden>
+          <span class="edicao">Estúdio neural <small>v0.7.0</small></span
+          ><span id="estado" class="status-local" role="status"
+            >Abrindo memória…</span
+          ><a class="botao topo-voltar" href="#inicio"
+            ><svg class="icone" aria-hidden="true"><use href="#i-voltar" /></svg
+            ><span>Visão geral</span></a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main class="pagina" id="pagina" tabindex="-1">
+      <section class="hero moldura" id="inicio" aria-labelledby="titulo-inicio">
+        <div class="hero-texto">
+          <p class="selo">
+            <span class="indicador"></span> Companheira neural local
+          </p>
+          <h1 id="titulo-inicio">
+            Ayni aprende<br class="quebra-hero" />
+            com você através<br class="quebra-hero" />
+            <span>da conversa.</span>
+          </h1>
+          <p>
+            Converse, ensine um conceito e veja como o Ayni usa linguagem,
+            memória e raciocínio para construir a próxima resposta.
+          </p>
+          <div class="hero-acoes">
+            <a class="botao primario" href="#conversa"
+              ><span>Conversar com Ayni</span
+              ><svg class="icone" aria-hidden="true"><use href="#i-seta" /></svg
+            ></a>
+            <a class="botao" href="#laboratorio-neural"
+              ><svg class="icone" aria-hidden="true"><use href="#i-lab" /></svg
+              ><span>Explorar laboratório</span></a
+            >
+          </div>
+        </div>
+        <figure class="cena-hero">
+          <div class="vista-neural">
+            <svg
+              class="guia-orbital"
+              viewBox="0 0 640 440"
+              fill="none"
+              aria-hidden="true"
+            >
+              <ellipse
+                cx="320"
+                cy="218"
+                rx="262"
+                ry="170"
+                transform="rotate(-13 320 218)"
+              />
+              <ellipse
+                cx="320"
+                cy="217"
+                rx="285"
+                ry="191"
+                transform="rotate(-13 320 217)"
+                stroke-dasharray="1 9"
+              />
+              <path d="M14 218h612M320 15v405" stroke-dasharray="3 8" />
+              <path
+                class="arco-orbital"
+                d="M63 155A262 170 -13 0 1 331 48M586 262A262 170 -13 0 1 339 387"
+              />
+              <path d="M14 213v10m612-10v10M315 15h10m-10 405h10" />
+            </svg>
+            <canvas
+              id="hero-cena"
+              tabindex="0"
+              aria-label="Representação 3D do classificador de linguagem. Arraste ou use as setas para girar. Home restaura a posição."
+            ></canvas>
+          </div>
+          <div class="cena-identificacao" aria-live="polite">
+            <span class="indicador"></span>
+            <div>
+              <strong id="hero-redes-status">Classificador local</strong
+              ><small id="hero-redes-detalhe"
+                >Linguagem · córtex procedural</small
+              >
+            </div>
+          </div>
+          <div class="cena-contagem">
+            <strong id="hero-unidades">—</strong
+            ><span>unidades do<br />classificador</span>
+          </div>
+          <figcaption>
+            <button id="hero-estimular" type="button">
+              <svg class="icone" aria-hidden="true">
+                <use href="#i-pulso" />
+              </svg>
+              Testar sinal</button
+            ><button
+              type="button"
+              class="botao-icone"
+              id="hero-ajustar"
+              aria-label="Restaurar vista"
+              title="Restaurar vista"
+            >
+              <svg class="icone" aria-hidden="true">
+                <use href="#i-ajustar" />
+              </svg></button
+            ><span class="cena-instrucao">Arraste para girar</span>
+          </figcaption>
+        </figure>
+      </section>
+      <nav class="faixa-capacidades" aria-label="Capacidades do Ayni">
+        <div class="moldura">
+          <a href="#conversa"
+            ><svg class="icone" aria-hidden="true">
+              <use href="#i-conversa" /></svg
+            ><span>Diálogo natural</span
+            ><svg class="icone ir" aria-hidden="true">
+              <use href="#i-seta" /></svg></a
+          ><a href="#cerebro"
+            ><svg class="icone" aria-hidden="true">
+              <use href="#i-memoria" /></svg
+            ><span>Memória contextual</span
+            ><svg class="icone ir" aria-hidden="true">
+              <use href="#i-seta" /></svg></a
+          ><a href="#laboratorio"
+            ><svg class="icone" aria-hidden="true"><use href="#i-rede" /></svg
+            ><span>Redes treináveis</span
+            ><svg class="icone ir" aria-hidden="true">
+              <use href="#i-seta" /></svg></a
+          ><a href="#cognicao"
+            ><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg
+            ><span>Raciocínio rastreável</span
+            ><svg class="icone ir" aria-hidden="true">
+              <use href="#i-seta" /></svg
+          ></a>
+        </div>
+      </nav>
+
+      <section class="secao-inicio faixa-dividida moldura" id="inteligencia">
+        <div class="apresentacao-secao">
+          <p class="rotulo">Inteligência conversacional</p>
+          <h2>
+            Mais que respostas,<br />
+            uma conversa que evolui.
+          </h2>
+          <p>
+            O Ayni acompanha o assunto e recupera o que você ensinou. Você pode
+            conferir de onde veio cada resposta e revisar o conhecimento
+            guardado.
+          </p>
+        </div>
+        <div class="recursos">
+          <a class="recurso" href="#conversa"
+            ><div class="recurso-icone">
+              <svg class="icone" aria-hidden="true">
+                <use href="#i-conversa" />
+              </svg>
+            </div>
+            <h3>Diálogo natural</h3>
+            <p>
+              Faça perguntas, dê exemplos e continue a conversa no mesmo
+              assunto.
+            </p>
+            <svg class="icone ir" aria-hidden="true">
+              <use href="#i-seta" /></svg></a
+          ><a class="recurso" href="#cerebro"
+            ><div class="recurso-icone">
+              <svg class="icone" aria-hidden="true">
+                <use href="#i-memoria" />
+              </svg>
+            </div>
+            <h3>Memória contextual</h3>
+            <p>
+              Consulte fatos, relações e os episódios que deram origem ao
+              conhecimento.
+            </p>
+            <svg class="icone ir" aria-hidden="true">
+              <use href="#i-seta" /></svg></a
+          ><a class="recurso recurso-destaque" href="#ensino"
+            ><div class="recurso-icone">
+              <svg class="icone" aria-hidden="true">
+                <use href="#i-confirmar" />
+              </svg>
+            </div>
+            <h3>Aprendizado confirmado</h3>
+            <p>Apresente uma explicação e escolha o que o Ayni pode guardar.</p>
+            <svg class="icone ir" aria-hidden="true">
+              <use href="#i-seta" /></svg></a
+          ><a class="recurso" href="#cognicao"
+            ><div class="recurso-icone">
+              <svg class="icone" aria-hidden="true">
+                <use href="#i-fluxo" />
+              </svg>
+            </div>
+            <h3>Conhecimento em rede</h3>
+            <p>
+              Siga as relações entre conceitos e inspecione as evidências de uma
+              dedução.
+            </p>
+            <svg class="icone ir" aria-hidden="true"><use href="#i-seta" /></svg
+          ></a>
+        </div>
+      </section>
+
+      <section class="secao-laboratorio" id="laboratorio-neural">
+        <div class="moldura secao-inicio">
+          <div class="secao-cabecalho">
+            <div class="apresentacao-secao">
+              <p class="rotulo">Laboratório neural</p>
+              <h2>A arquitetura neural do Ayni.</h2>
+              <p>
+                Explore uma rede de soma com pesos treinados e acompanhe o
+                efeito de cada estímulo.
+              </p>
+            </div>
+            <a
+              class="botao laboratorio-abrir"
+              id="previa-abrir"
+              href="#laboratorio"
+              ><span>Abrir laboratório completo</span
+              ><svg class="icone" aria-hidden="true">
+                <use href="#i-externo" /></svg
+            ></a>
+          </div>
+          <div class="previa-lab">
+            <div class="previa-rede instrumento">
+              <div class="previa-topo">
+                <div>
+                  <h3>Rede experimental</h3>
+                  <small>Demonstração isolada · soma</small>
+                </div>
+                <div class="segmentado" aria-label="Modelo da demonstração">
+                  <button
+                    type="button"
+                    data-previa-tipo="mlp"
+                    aria-pressed="true"
+                  >
+                    MLP</button
+                  ><button
+                    type="button"
+                    data-previa-tipo="snn"
+                    aria-pressed="false"
+                  >
+                    LIF
+                  </button>
+                </div>
+              </div>
+              <div id="previa-grafo"></div>
+              <div class="previa-rodape">
+                <button type="button" id="previa-propagar" class="botao">
+                  <svg class="icone" aria-hidden="true">
+                    <use href="#i-pulso" />
+                  </svg>
+                  Propagar (1, 1)</button
+                ><output id="previa-saida"></output>
+              </div>
+            </div>
+            <div class="previa-dados">
+              <figure class="instrumento mini-grafico">
+                <figcaption>
+                  <span class="indicador"></span> Erro de treino
+                  <strong id="previa-erro-valor">—</strong>
+                </figcaption>
+                <div id="previa-erro"></div>
+              </figure>
+              <figure class="instrumento mini-grafico">
+                <figcaption>
+                  <span class="indicador violeta"></span>
+                  <span id="previa-sinal-titulo">Ativações por unidade</span>
+                </figcaption>
+                <div id="previa-sinais"></div>
+              </figure>
+              <figure class="instrumento mini-grafico">
+                <figcaption>
+                  <span class="indicador azul"></span> Pesos de entrada
+                </figcaption>
+                <div id="previa-pesos"></div>
+              </figure>
+              <figure class="instrumento mini-grafico previa-resumo">
+                <figcaption>
+                  <span class="indicador dourado"></span> Topologia do modelo
+                </figcaption>
+                <dl id="previa-topologia"></dl>
+              </figure>
+            </div>
+          </div>
+          <div class="faixa-dados" aria-label="Dados do Ayni neste navegador">
+            <div>
+              <svg class="icone" aria-hidden="true">
+                <use href="#i-cerebro" /></svg
+              ><span
+                ><strong id="total-atributos">—</strong
+                ><small>Atributos de linguagem</small></span
+              >
+            </div>
+            <div>
+              <svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg
+              ><span
+                ><strong id="total-pesos">—</strong
+                ><small>Pesos do classificador</small></span
+              >
+            </div>
+            <div>
+              <svg class="icone" aria-hidden="true">
+                <use href="#i-memoria" /></svg
+              ><span
+                ><strong id="total-fatos">0</strong
+                ><small>Fatos e relações</small></span
+              >
+            </div>
+            <div>
+              <svg class="icone" aria-hidden="true"><use href="#i-lab" /></svg
+              ><span
+                ><strong id="total-redes">0</strong
+                ><small>Redes salvas</small></span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao-inicio faixa-dividida moldura" id="aprendizado">
+        <div class="apresentacao-secao">
+          <p class="rotulo">Como o Ayni aprende</p>
+          <h2>Do diálogo ao raciocínio.</h2>
+          <p>
+            Um ciclo que você pode acompanhar do primeiro exemplo à consulta na
+            memória.
+          </p>
+        </div>
+        <div class="passos">
+          <a href="#conversa"
+            ><div class="passo-cab">
+              <span>01</span
+              ><svg class="icone" aria-hidden="true">
+                <use href="#i-conversa" />
+              </svg>
+            </div>
+            <h3>Ensinar</h3>
+            <p>Compartilhe uma ideia ou explicação em uma conversa.</p></a
+          ><a href="#conversa"
+            ><div class="passo-cab">
+              <span>02</span
+              ><svg class="icone" aria-hidden="true">
+                <use href="#i-confirmar" />
+              </svg>
+            </div>
+            <h3>Confirmar</h3>
+            <p>Revise a proposta do Ayni e autorize o registro.</p></a
+          ><a href="#cerebro"
+            ><div class="passo-cab">
+              <span>03</span
+              ><svg class="icone" aria-hidden="true">
+                <use href="#i-memoria" />
+              </svg>
+            </div>
+            <h3>Memorizar</h3>
+            <p>Encontre o que foi guardado e como foi aprendido.</p></a
+          ><a href="#cognicao"
+            ><div class="passo-cab">
+              <span>04</span
+              ><svg class="icone" aria-hidden="true">
+                <use href="#i-fluxo" />
+              </svg>
+            </div>
+            <h3>Raciocinar</h3>
+            <p>Verifique as relações usadas para chegar a uma resposta.</p></a
+          >
+        </div>
+      </section>
+
+      <section class="secao-aplicacoes" id="aplicacoes">
+        <div class="secao-inicio moldura">
+          <div class="apresentacao-secao">
+            <p class="rotulo">Aplicações</p>
+            <h2>O que você quer explorar?</h2>
+          </div>
+          <div class="aplicacoes">
+            <a href="#ensino"
+              ><svg class="icone" aria-hidden="true">
+                <use href="#i-matematica" />
+              </svg>
+              <div>
+                <h3>Ensinar operações</h3>
+                <p>
+                  Dê exemplos matemáticos e reserve entradas inéditas para
+                  avaliação.
+                </p>
+              </div>
+              <svg class="icone ir" aria-hidden="true">
+                <use href="#i-seta" /></svg></a
+            ><a href="#conversa"
+              ><svg class="icone" aria-hidden="true">
+                <use href="#i-conversa" />
+              </svg>
+              <div>
+                <h3>Conversar</h3>
+                <p>Explore o que o Ayni já sabe e ensine novas definições.</p>
+              </div>
+              <svg class="icone ir" aria-hidden="true">
+                <use href="#i-seta" /></svg></a
+            ><a href="#cognicao"
+              ><svg class="icone" aria-hidden="true">
+                <use href="#i-fluxo" />
+              </svg>
+              <div>
+                <h3>Relacionar conceitos</h3>
+                <p>Entenda como fatos e categorias se conectam no grafo.</p>
+              </div>
+              <svg class="icone ir" aria-hidden="true">
+                <use href="#i-seta" /></svg></a
+            ><a href="#laboratorio"
+              ><svg class="icone" aria-hidden="true"><use href="#i-lab" /></svg>
+              <div>
+                <h3>Testar redes</h3>
+                <p>
+                  Treine, compare ativações e inspecione neurônios individuais.
+                </p>
+              </div>
+              <svg class="icone ir" aria-hidden="true">
+                <use href="#i-seta" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+      <div class="moldura sobre" id="sobre">
+        <svg class="icone" aria-hidden="true"><use href="#i-local" /></svg>
+        <p>
+          Ayni é um projeto experimental da <strong>RNCWEB</strong>. A conversa,
+          o treinamento e a memória funcionam neste navegador.
+        </p>
+        <a href="https://github.com/renancodando/ayni"
+          >Ver o código
+          <svg class="icone" aria-hidden="true"><use href="#i-externo" /></svg
+        ></a>
+      </div>
+      <noscript
+        ><p class="moldura">
+          Ative o JavaScript para usar a conversa e o laboratório neural.
+        </p></noscript
+      >
+    </main>
+
+    <main class="estudio" id="estudio" hidden tabindex="-1">
+      <aside class="barra-estudio">
+        <nav class="navegacao" aria-label="Áreas do estúdio">
+          <p class="rotulo">Estúdio</p>
+          <a href="#conversa" data-painel="conversa"
+            ><svg class="icone" aria-hidden="true">
+              <use href="#i-conversa" /></svg
+            ><span>Conversar</span></a
+          >
+          <a href="#modular" data-painel="modular"
+            ><svg class="icone" aria-hidden="true">
+              <use href="#i-cerebro" /></svg
+            ><span>Cérebro global</span></a
+          >
+          <a href="#laboratorio" data-painel="laboratorio"
+            ><svg class="icone" aria-hidden="true"><use href="#i-lab" /></svg
+            ><span>Laboratório</span></a
+          >
+          <p class="rotulo">Conhecimento</p>
+          <a href="#cerebro" data-painel="cerebro"
+            ><svg class="icone" aria-hidden="true">
+              <use href="#i-memoria" /></svg
+            ><span>Memória</span></a
+          >
+          <a href="#cognicao" data-painel="cognicao"
+            ><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg
+            ><span>Cognição</span></a
+          >
+          <a href="#ensino" data-painel="ensino"
+            ><svg class="icone" aria-hidden="true"><use href="#i-ensino" /></svg
+            ><span>Ensinar</span></a
+          >
+        </nav>
+        <details class="arquivos">
+          <summary>
+            <svg class="icone" aria-hidden="true"><use href="#i-local" /></svg>
+            Dados locais
+          </summary>
+          <div class="numeros">
+            <div><strong id="nops">0</strong><small>Operações</small></div>
+            <div>
+              <strong id="nfatos">0</strong><small>Fatos e relações</small>
+            </div>
+            <div><strong id="ntestes">0</strong><small>Testes</small></div>
+          </div>
+          <div class="acoes">
+            <button id="exportar" type="button">
+              <svg class="icone" aria-hidden="true">
+                <use href="#i-baixar" />
+              </svg>
+              Exportar</button
+            ><button id="importar" type="button">
+              <svg class="icone" aria-hidden="true">
+                <use href="#i-subir" />
+              </svg>
+              Importar</button
+            ><input
+              type="file"
+              id="arquivo"
+              accept=".json,application/json"
+              hidden
+            />
+          </div>
+        </details>
+      </aside>
+
+      <div class="trabalho" id="trabalho">
+        <section
+          id="conversa"
+          class="painel conversa-grid"
+          hidden
+          aria-labelledby="titulo-conversa"
+        >
+          <nav class="atalhos-estudio" aria-label="Ir para área da conversa">
+            <button data-ir-para="chat" type="button">
+              <svg class="icone" aria-hidden="true">
+                <use href="#i-conversa" />
+              </svg>
+              Conversa</button
+            ><button data-ir-para="mapa-conversa" type="button">
+              <svg class="icone" aria-hidden="true">
+                <use href="#i-cerebro" />
+              </svg>
+              Rede</button
+            ><button data-ir-para="contexto-conversa" type="button">
+              <svg class="icone" aria-hidden="true">
+                <use href="#i-memoria" />
+              </svg>
+              Contexto
+            </button>
+          </nav>
+          <article class="chat instrumento" id="chat">
+            <div class="cab-instrumento">
+              <span class="selo-instrumento"
+                ><svg class="icone" aria-hidden="true">
+                  <use href="#i-pulso" /></svg
+              ></span>
+              <div>
+                <h1 id="titulo-conversa" tabindex="-1">Conversa com Ayni</h1>
+                <p>Aprendizado por diálogo</p>
+              </div>
+            </div>
+            <div
+              id="mensagens"
+              role="log"
+              aria-label="Mensagens"
+              aria-live="polite"
+            >
+              <div class="mensagem ayni">
+                <span class="avatar"
+                  ><svg class="icone" aria-hidden="true">
+                    <use href="#i-marca" /></svg
+                ></span>
+                <div class="mensagem-corpo">
+                  <small>Ayni</small>
+                  <p>
+                    Olá! Vamos construir meu conhecimento juntos. Você pode
+                    ensinar um conceito, uma memória ou uma operação matemática.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div id="cog-pergunta-ativa" class="curiosidade-ativa" hidden>
+              <div>
+                <small>Curiosidade do Ayni</small
+                ><strong id="cog-pergunta-texto"></strong>
+              </div>
+              <button type="button" id="cog-pergunta-acao">Ensinar</button>
+            </div>
+            <div id="ling-confirmacao" class="ling-confirmacao" hidden>
+              <strong>Confirme o ensinamento</strong>
+              <p id="ling-proposta"></p>
+              <div class="acoes">
+                <button id="ling-sim" type="button" class="primario">
+                  Sim, guardar</button
+                ><button id="ling-nao" type="button">Não, descartar</button>
+              </div>
+            </div>
+            <div class="chat-escrever">
+              <div class="sugestoes" aria-label="Exemplos de mensagens">
+                <button type="button" data-exemplo="Oi Ayni!">
+                  Cumprimentar</button
+                ><button
+                  type="button"
+                  data-exemplo="Você sabe o que é uma estrela?"
+                >
+                  Ensinar um conceito</button
+                ><button type="button" data-exemplo="O que mais?">
+                  Continuar assunto
+                </button>
+              </div>
+              <form id="pergunta">
+                <label class="sr" for="texto">Sua mensagem</label
+                ><input
+                  id="texto"
+                  placeholder="Escreva para Ayni…"
+                  maxlength="300"
+                  autocomplete="off"
+                  required
+                /><button
+                  class="primario"
+                  type="submit"
+                  aria-label="Enviar mensagem"
+                >
+                  <svg class="icone" aria-hidden="true">
+                    <use href="#i-enviar" />
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </article>
+          <div class="instrumentos">
+            <div class="coluna-rede">
+              <article class="quadro-neural instrumento" id="mapa-conversa">
+                <div class="cab-instrumento">
+                  <span class="selo-instrumento violeta"
+                    ><svg class="icone" aria-hidden="true">
+                      <use href="#i-cerebro" /></svg
+                  ></span>
+                  <div>
+                    <h2 tabindex="-1">Córtex linguístico</h2>
+                    <p>Atributos e intenções do classificador local</p>
+                  </div>
+                  <div class="comandos-neurais">
+                    <button
+                      type="button"
+                      class="botao-icone"
+                      id="mapa-pausa"
+                      aria-label="Pausar rotação"
+                      title="Pausar rotação"
+                    >
+                      <svg class="icone" aria-hidden="true">
+                        <use href="#i-pausa" />
+                      </svg></button
+                    ><button
+                      type="button"
+                      class="botao-icone"
+                      id="mapa-ajustar"
+                      aria-label="Restaurar vista"
+                      title="Restaurar vista"
+                    >
+                      <svg class="icone" aria-hidden="true">
+                        <use href="#i-ajustar" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="mapa-neural-quadro">
+                  <svg
+                    class="guia-orbital"
+                    viewBox="0 0 640 440"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <ellipse
+                      cx="320"
+                      cy="218"
+                      rx="262"
+                      ry="170"
+                      transform="rotate(-13 320 218)"
+                    />
+                    <ellipse
+                      cx="320"
+                      cy="217"
+                      rx="285"
+                      ry="191"
+                      transform="rotate(-13 320 217)"
+                      stroke-dasharray="1 9"
+                    />
+                    <path d="M14 218h612M320 15v405" stroke-dasharray="3 8" />
+                    <path
+                      class="arco-orbital"
+                      d="M63 155A262 170 -13 0 1 331 48M586 262A262 170 -13 0 1 339 387"
+                    />
+                    <path d="M14 213v10m612-10v10M315 15h10m-10 405h10" />
+                  </svg>
+                  <canvas
+                    id="mapa-cena"
+                    tabindex="0"
+                    aria-label="Classificador 3D. Use as setas para girar e Home para restaurar. Use o seletor abaixo para inspecionar uma unidade."
+                  ></canvas>
+                  <span class="mapa-origem"
+                    ><span class="indicador"></span
+                    ><span id="mapa-situacao">Arquitetura do modelo</span></span
+                  >
+                </div>
+                <div class="mapa-rodape">
+                  <div class="mapa-chave">
+                    <span class="risco"></span> Peso positivo
+                    <span class="risco violeta"></span> Peso negativo
+                  </div>
+                  <span>Forma esquemática 3D</span>
+                </div>
+                <div class="mapa-inspecao">
+                  <label for="mapa-unidade">Inspecionar unidade</label
+                  ><select id="mapa-unidade"></select>
+                  <p id="mapa-detalhe" aria-live="polite">
+                    Selecione um atributo ou uma intenção.
+                  </p>
+                </div>
+              </article>
+              <div class="metricas-conversa">
+                <figure class="instrumento mini-grafico">
+                  <figcaption>
+                    <span class="indicador"></span> Erro do classificador
+                    <strong id="classe-erro-valor">—</strong>
+                  </figcaption>
+                  <div id="classe-erro"></div>
+                </figure>
+                <figure class="instrumento mini-grafico mini-classificacao">
+                  <figcaption>
+                    <span class="indicador violeta"></span> Última classificação
+                  </figcaption>
+                  <div id="classe-pontuacoes"></div>
+                </figure>
+                <figure class="instrumento mini-grafico">
+                  <figcaption>
+                    <span class="indicador dourado"></span> Distribuição de
+                    pesos
+                  </figcaption>
+                  <div id="classe-pesos"></div>
+                </figure>
+                <figure class="instrumento mini-grafico">
+                  <figcaption>
+                    <span class="indicador azul"></span> Atributos ativos
+                    <strong id="classe-entradas-total"></strong>
+                  </figcaption>
+                  <div id="classe-entradas"></div>
+                </figure>
+              </div>
+              <details class="ling-inspector instrumento" id="ling-inspector">
+                <summary>Ensinar uma intenção</summary>
+                <div id="ling-resumo" class="ling-resumo"></div>
+                <form id="ling-treinar">
+                  <label
+                    >Expressão<input
+                      id="ling-frase"
+                      maxlength="120"
+                      placeholder="Ex.: salve"
+                      required /></label
+                  ><label
+                    >Intenção<select id="ling-intencao">
+                      <option value="saudacao">Saudação</option>
+                      <option value="agradecimento">Agradecimento</option>
+                      <option value="despedida">Despedida</option>
+                      <option value="bem-estar">Bem-estar</option>
+                    </select></label
+                  ><button class="primario">Ensinar intenção</button>
+                </form>
+                <p class="dica">
+                  Palavras observadas entram no vocabulário. Fatos ganham um
+                  registro próprio quando você os confirma.
+                </p>
+              </details>
+            </div>
+            <aside
+              class="coluna-contexto"
+              id="contexto-conversa"
+              aria-label="Contexto da conversa"
+            >
+              <article class="instrumento leitura">
+                <div class="cab-instrumento">
+                  <span class="selo-instrumento"
+                    ><svg class="icone" aria-hidden="true">
+                      <use href="#i-memoria" /></svg
+                  ></span>
+                  <div><h2 tabindex="-1">Memória atual</h2></div>
+                </div>
+                <div class="leitura-corpo" id="contexto-atual"></div>
+                <a class="link-interno" href="#cerebro"
+                  ><span>Ver memória</span
+                  ><svg class="icone" aria-hidden="true">
+                    <use href="#i-seta" /></svg
+                ></a>
+              </article>
+              <article class="instrumento leitura">
+                <div class="cab-instrumento">
+                  <span class="selo-instrumento dourado"
+                    ><svg class="icone" aria-hidden="true">
+                      <use href="#i-fluxo" /></svg
+                  ></span>
+                  <div><h2>Fluxo da resposta</h2></div>
+                </div>
+                <div class="leitura-corpo" id="fluxo-conversa"></div>
+                <a class="link-interno" href="#modular"
+                  ><span>Ver cérebro global</span
+                  ><svg class="icone" aria-hidden="true">
+                    <use href="#i-seta" /></svg
+                ></a>
+              </article>
+              <article class="instrumento leitura">
+                <div class="cab-instrumento">
+                  <span class="selo-instrumento violeta"
+                    ><svg class="icone" aria-hidden="true">
+                      <use href="#i-vocabulario" /></svg
+                  ></span>
+                  <div><h2>Vocabulário</h2></div>
+                </div>
+                <div class="leitura-corpo" id="vocabulario-atual"></div>
+              </article>
+            </aside>
+          </div>
+        </section>
+        <section id="ensino" class="painel" hidden>
+          <div class="titulo">
+            <div class="rotulo">02 / APRENDIZAGEM</div>
+            <h2>Ensinar Ayni</h2>
+            <p>
+              Novos ensinamentos são salvos no dispositivo, sem serviços
+              externos.
+            </p>
+          </div>
+          <div class="ensino-secoes">
+            <article class="superficie">
+              <div class="secao-cab">
+                <span>01</span>
+                <h3>Procedimentos matemáticos</h3>
+              </div>
+              <p>Escolha uma operação e ensine exemplos variados.</p>
+              <form id="treino">
+                <label
+                  >Nome da operação<input
+                    id="nome"
+                    placeholder="somar"
+                    maxlength="40"
+                    required
+                /></label>
+                <div class="grade">
+                  <label
+                    >Primeiro número<input
+                      id="a"
+                      type="number"
+                      step="any"
+                      required /></label
+                  ><label
+                    >Segundo número<input
+                      id="b"
+                      type="number"
+                      step="any"
+                      required /></label
+                  ><label
+                    >Resultado correto<input
+                      id="r"
+                      type="number"
+                      step="any"
+                      required
+                  /></label>
+                </div>
+                <button class="primario">Ensinar exemplo</button>
+              </form>
+              <p class="dica">
+                Para soma, ensine (1,1) → 2, (2,1) → 3 e (1,3) → 4. Depois teste
+                números inéditos.
+              </p>
+            </article>
+            <article class="superficie validacao-form">
+              <div class="secao-cab">
+                <span>V</span>
+                <h3>Amostras de avaliação</h3>
+              </div>
+              <p>
+                Separe exemplos de validação para seleção de modelos e exemplos
+                de teste final para avaliação independente. Nenhum entra no
+                treinamento.
+              </p>
+              <form id="validacao">
+                <label
+                  >Conjunto<select id="val-destino">
+                    <option value="validacao">
+                      Validação (seleção e evolução)
+                    </option>
+                    <option value="teste">
+                      Teste final (somente avaliação)
+                    </option>
+                  </select></label
+                ><label
+                  >Nome da operação<input id="val-nome" maxlength="40" required
+                /></label>
+                <div class="grade">
+                  <label
+                    >Entrada A<input
+                      id="val-a"
+                      type="number"
+                      step="any"
+                      required /></label
+                  ><label
+                    >Entrada B<input
+                      id="val-b"
+                      type="number"
+                      step="any"
+                      required /></label
+                  ><label
+                    >Resultado esperado<input
+                      id="val-r"
+                      type="number"
+                      step="any"
+                      required
+                  /></label>
+                </div>
+                <button class="primario">Reservar exemplo</button>
+              </form>
+            </article>
+            <article class="superficie">
+              <div class="secao-cab">
+                <span>02</span>
+                <h3>Memória de fatos</h3>
+              </div>
+              <p>Guarde respostas textuais específicas.</p>
+              <form id="fato">
+                <label
+                  >Pergunta<input
+                    id="chave"
+                    maxlength="300"
+                    placeholder="O que é uma árvore?"
+                    required /></label
+                ><label
+                  >Resposta<textarea
+                    id="valor"
+                    maxlength="2000"
+                    required
+                  ></textarea></label
+                ><button class="primario">Guardar memória</button>
+              </form>
+            </article>
+            <article class="superficie relacao-form">
+              <div class="secao-cab">
+                <span>03</span>
+                <h3>Conceitos e relações</h3>
+              </div>
+              <p>
+                Ensine uma classificação. Por exemplo: Thor é um cachorro;
+                cachorro é um animal.
+              </p>
+              <form id="relacao">
+                <label
+                  >Conceito / indivíduo<input
+                    id="rel-s"
+                    maxlength="100"
+                    placeholder="Thor"
+                    required /></label
+                ><label
+                  >Relação<select id="rel-tipo">
+                    <option value="isa">é um / pertence a</option>
+                    <option value="nao">não é / não pertence a</option>
+                  </select></label
+                ><label
+                  >Categoria<input
+                    id="rel-o"
+                    maxlength="100"
+                    placeholder="cachorro"
+                    required /></label
+                ><button class="primario">Aprender relação</button>
+              </form>
+            </article>
+          </div>
+        </section>
+        <section id="cognicao" class="painel" hidden>
+          <div class="titulo">
+            <div class="rotulo">03 / NÚCLEO COGNITIVO</div>
+            <h2>Conhecimento em rede</h2>
+            <p>
+              Relações ensinadas, deduções verificáveis e lacunas de
+              conhecimento.
+            </p>
+          </div>
+          <div class="cog-metricas" id="cog-metricas"></div>
+          <div class="cog-grid">
+            <article class="superficie cog-mapa">
+              <div class="secao-cab">
+                <span>01</span>
+                <h3>Grafo semântico</h3>
+              </div>
+              <p>
+                Conexões de classificação ensinadas. Linhas tracejadas indicam
+                relações negativas.
+              </p>
+              <div id="cog-grafo" class="cog-grafo"></div>
+              <p id="cog-grafo-nota" class="dica"></p>
+              <div
+                id="cog-selecionado"
+                class="cog-selecionado"
+                aria-live="polite"
+                hidden
+              ></div>
+              <div id="cog-relacoes" class="cog-lista"></div>
+            </article>
+            <article class="superficie">
+              <div class="secao-cab">
+                <span>02</span>
+                <h3>Curiosidade</h3>
+              </div>
+              <p>Questões geradas a partir das lacunas encontradas.</p>
+              <div id="cog-duvidas" class="cog-lista"></div>
+            </article>
+            <article class="superficie cog-rastro">
+              <div class="secao-cab">
+                <span>03</span>
+                <h3>Último raciocínio</h3>
+              </div>
+              <p>
+                Memória operacional: evidências e etapas da última consulta.
+              </p>
+              <div id="cog-rastro"></div>
+            </article>
+          </div>
+        </section>
+        <section id="modular" class="painel" hidden>
+          <div class="titulo">
+            <div class="rotulo">04 / ARQUITETURA MODULAR</div>
+            <h2>Cérebro global</h2>
+            <p>
+              Redes reais, pontes aprendidas e fluxo da última interação. A
+              arquitetura simbólica coordena os módulos; os sinais das pontes
+              são numéricos.
+            </p>
+          </div>
+          <div id="mod-metricas" class="cog-metricas"></div>
+          <div class="mod-grid">
+            <article class="superficie mod-mapa">
+              <div class="secao-cab">
+                <span>01</span>
+                <h3>Conexões entre redes</h3>
+              </div>
+              <p>
+                Selecione uma região para ver seus parâmetros. Linhas
+                representam pontes aprendidas; redes sem ligação continuam
+                independentes.
+              </p>
+              <div id="mod-grafo"></div>
+              <div id="mod-info" aria-live="polite"></div>
+            </article>
+            <article class="superficie">
+              <div class="secao-cab">
+                <span>02</span>
+                <h3>Transferência de conhecimento</h3>
+              </div>
+              <p>
+                Selecione uma operação de destino. Ayni testa sinais de outras
+                redes validadas, mantendo apenas combinações aprovadas.
+              </p>
+              <form id="mod-aprender">
+                <label>Destino<select id="mod-alvo"></select></label
+                ><button class="primario">Aprender / reajustar pontes</button>
+              </form>
+              <p id="mod-status" role="status"></p>
+              <div id="mod-pontes"></div>
+            </article>
+            <article class="superficie">
+              <div class="secao-cab">
+                <span>03</span>
+                <h3>Memória temporal</h3>
+              </div>
+              <div id="mod-contexto"></div>
+              <p>
+                Experimente: <code>somar(último resultado; 5)</code>, após
+                ensinar a operação.
+              </p>
+            </article>
+            <article class="superficie">
+              <div class="secao-cab">
+                <span>04</span>
+                <h3>Fluxo cognitivo real</h3>
+              </div>
+              <div id="mod-fluxo" class="mod-lista"></div>
+            </article>
+            <article class="superficie">
+              <div class="secao-cab">
+                <span>05</span>
+                <h3>Diário de pontes</h3>
+              </div>
+              <div id="mod-eventos" class="mod-lista"></div>
+            </article>
+          </div>
+        </section>
+        <section id="cerebro" class="painel" hidden>
+          <div class="titulo">
+            <div class="rotulo">05 / INSPEÇÃO</div>
+            <h2>Memórias da Ayni</h2>
+            <p>
+              Conhecimento dividido por função, com histórico e rastreabilidade.
+            </p>
+          </div>
+          <div class="mem-grid">
+            <article class="superficie">
+              <div class="secao-cab">
+                <span>01</span>
+                <h3>Procedimental</h3>
+              </div>
+              <p>Operações aprendidas e seus parâmetros.</p>
+              <div id="modelos"></div>
+            </article>
+            <article class="superficie">
+              <div class="secao-cab">
+                <span>02</span>
+                <h3>Semântica</h3>
+              </div>
+              <p>Fatos, conceitos e relações.</p>
+              <div id="memorias"></div>
+              <div id="mem-relacoes"></div>
+            </article>
+            <article class="superficie">
+              <div class="secao-cab">
+                <span>03</span>
+                <h3>Episódica</h3>
+              </div>
+              <p>Conversas recentes e experiências de aprendizagem.</p>
+              <div id="mem-episodios"></div>
+              <div id="historico"></div>
+            </article>
+            <article class="superficie">
+              <div class="secao-cab">
+                <span>04</span>
+                <h3>Operacional</h3>
+              </div>
+              <p>Última consulta processada.</p>
+              <div id="mem-operacional"></div>
+            </article>
+          </div>
+          <section class="superficie">
+            <h3>Recuperação local</h3>
+            <p>
+              Até cinco estados anteriores, mantidos no navegador. Não
+              substituem a exportação para um arquivo externo.
+            </p>
+            <button id="copias">Ver cópias anteriores</button>
+            <div id="lista-copias" hidden></div>
+          </section>
+          <button id="limpar" class="perigo">Reiniciar cérebro</button>
+        </section>
+        <section id="laboratorio" class="painel" hidden>
+          <div class="lab-topo">
+            <div>
+              <small>AYNI / LABORATÓRIO NEURAL</small>
+              <h2>Arquitetura neural</h2>
+            </div>
+            <div class="lab-modos" aria-label="Modos de visualização">
+              <button data-modo-lab="organico">Morfologia</button
+              ><button data-modo-lab="fluxo">Fluxo</button
+              ><button data-modo-lab="rede">Arquitetura</button
+              ><button data-modo-lab="cientifico">Ciência</button>
+            </div>
+            <button id="lab-full">Tela cheia</button>
+          </div>
+          <div id="lab-demo-aviso" class="lab-demo-aviso" hidden>
+            <strong>Demonstração isolada</strong
+            ><span
+              >Treinamento real em exemplos de soma, com pesos, ativações e
+              erros calculados. Esta sessão não ensina nem altera os
+              conhecimentos da Ayni. Para trabalhar com sua memória, selecione
+              uma operação que você ensinou.</span
+            >
+          </div>
+          <div class="lab-controles">
+            <label>Operação<select id="lab-op"></select></label>
+            <label
+              >Modelo<select id="lab-tipo">
+                <option value="mlp">MLP · rede adaptativa</option>
+                <option value="snn">Impulsos · LIF</option>
+              </select></label
+            >
+            <label class="lab-modo-select" hidden
+              >Visualização<select id="lab-modo">
+                <option value="rede">Computacional</option>
+                <option value="fluxo">Fluxo sináptico</option>
+                <option value="organico" selected>Morfologia 3D</option>
+                <option value="cientifico">Científico</option>
+              </select></label
+            >
+            <label
+              >Entrada A<input id="lab-a" type="number" value="1" step="any"
+            /></label>
+            <label
+              >Entrada B<input id="lab-b" type="number" value="1" step="any"
+            /></label>
+          </div>
+          <div class="acoes lab-acoes">
+            <button id="lab-treinar" class="primario">Treinar</button
+            ><button id="lab-passo">Uma época</button
+            ><button id="lab-estimular">Propagar</button
+            ><button id="lab-teste-final">Executar teste final</button>
+          </div>
+          <details class="lab-ajustes">
+            <summary>Ajustes de treino e arquitetura</summary>
+            <div class="lab-controles lab-parametros">
+              <label
+                >Taxa de aprendizado<input
+                  id="lab-taxa"
+                  type="number"
+                  min=".001"
+                  max=".1"
+                  step=".001"
+                  value=".03"
+              /></label>
+              <label
+                >Velocidade do sinal<input
+                  id="lab-signal-speed"
+                  type="range"
+                  min=".5"
+                  max="3"
+                  step=".1"
+                  value="1"
+              /></label>
+              <label
+                >Épocas por segundo<input
+                  id="lab-vel"
+                  type="range"
+                  min="1"
+                  max="30"
+                  value="10"
+              /></label>
+            </div>
+            <div class="acoes lab-acoes">
+              <button id="lab-evoluir">Avaliar evolução</button
+              ><label class="lab-check"
+                ><input type="checkbox" id="lab-plasticidade" checked />
+                Plasticidade automática</label
+              ><button id="lab-deep">Rede profunda</button
+              ><button id="lab-add">+ Camada</button
+              ><button id="lab-remove">− Camada</button
+              ><button id="lab-reiniciar">Reiniciar rede experimental</button>
+            </div>
+          </details>
+          <p id="lab-resultado-final" class="dica" role="status" hidden></p>
+          <p id="lab-status" role="status">
+            Selecione uma operação ou a demonstração.
+          </p>
+          <div class="lab-metricas" id="lab-metricas"></div>
+          <div class="lab-palco">
+            <div class="lab-visor">
+              <div class="lab-barra">
+                <span id="lab-legenda">Rede neural</span
+                ><label
+                  >Zoom<input
+                    id="lab-zoom"
+                    type="range"
+                    min="1"
+                    max="3"
+                    step=".1"
+                    value="1"
+                /></label>
+              </div>
+              <div
+                id="lab-morfologia"
+                class="mapa-neural-quadro lab-morfologia"
+                hidden
+              >
+                <svg
+                  class="guia-orbital"
+                  viewBox="0 0 640 440"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <ellipse
+                    cx="320"
+                    cy="218"
+                    rx="262"
+                    ry="170"
+                    transform="rotate(-13 320 218)"
+                  />
+                  <ellipse
+                    cx="320"
+                    cy="217"
+                    rx="285"
+                    ry="191"
+                    transform="rotate(-13 320 217)"
+                    stroke-dasharray="1 9"
+                  />
+                  <path d="M14 218h612M320 15v405" stroke-dasharray="3 8" />
+                  <path
+                    class="arco-orbital"
+                    d="M63 155A262 170 -13 0 1 331 48M586 262A262 170 -13 0 1 339 387"
+                  />
+                  <path d="M14 213v10m612-10v10M315 15h10m-10 405h10" />
+                </svg>
+                <canvas
+                  id="lab-cena"
+                  tabindex="0"
+                  aria-label="Morfologia 3D. Use as setas para girar e Home para restaurar. Selecione uma unidade no visor ou nos campos abaixo."
+                ></canvas>
+              </div>
+              <div
+                id="lab-rede"
+                tabindex="0"
+                aria-label="Rede neural interativa"
+              ></div>
+              <div class="lab-seletor">
+                <label>Camada<select id="lab-layer"></select></label
+                ><label>Unidade<select id="lab-unit"></select></label
+                ><button id="lab-open-unit">Inspecionar</button>
+              </div>
+              <div class="lab-ferramentas">
+                <button id="lab-rot-esq" title="Girar à esquerda">↶</button
+                ><button id="lab-rot-dir" title="Girar à direita">↷</button
+                ><button id="lab-rot-up" title="Inclinar para cima">↑</button
+                ><button id="lab-rot-down" title="Inclinar para baixo">↓</button
+                ><button id="lab-fit" title="Ajustar visualização">
+                  Ajustar</button
+                ><label class="lab-check"
+                  ><input id="lab-sinais" type="checkbox" checked />
+                  Sinais</label
+                ><label class="lab-check"
+                  ><input id="lab-linhas" type="checkbox" checked />
+                  Conexões</label
+                ><label class="lab-check"
+                  ><input id="lab-brilho" type="checkbox" checked />
+                  Brilho</label
+                >
+              </div>
+              <p id="lab-inspecao">
+                Selecione um neurônio ou uma conexão para abrir o inspetor
+                individual.
+              </p>
+            </div>
+            <div id="lab-graficos" class="lab-graficos">
+              <figure class="grafico-perda">
+                <figcaption>
+                  Erro quadrático médio normalizado · treino
+                </figcaption>
+                <canvas id="lab-loss" width="440" height="160"></canvas>
+              </figure>
+              <figure class="grafico-matriz">
+                <figcaption>
+                  Matriz sináptica · entrada → primeira camada
+                </figcaption>
+                <canvas id="lab-pesos" width="440" height="160"></canvas>
+              </figure>
+              <figure class="grafico-saida">
+                <figcaption>
+                  Matriz sináptica · última camada → saída
+                </figcaption>
+                <canvas id="lab-pesos2" width="440" height="160"></canvas>
+              </figure>
+              <figure class="grafico-raster">
+                <figcaption id="lab-raster-titulo">
+                  Raster de impulsos · 32 passos
+                </figcaption>
+                <canvas id="lab-raster" width="440" height="160"></canvas>
+              </figure>
+              <figure class="grafico-potencial">
+                <figcaption id="lab-potencial-titulo">
+                  Potencial de membrana · neurônio selecionado
+                </figcaption>
+                <canvas id="lab-potencial" width="440" height="160"></canvas>
+              </figure>
+              <figure class="grafico-dist">
+                <figcaption>Distribuição dos pesos</figcaption>
+                <canvas id="lab-dist" width="440" height="160"></canvas>
+              </figure>
+              <figure class="grafico-previsoes">
+                <figcaption>Previsão × esperado · verde / dourado</figcaption>
+                <canvas id="lab-previsoes" width="440" height="160"></canvas>
+              </figure>
+              <figure class="grafico-erros">
+                <figcaption>Erro por amostra · previsão − esperado</figcaption>
+                <canvas
+                  id="lab-erro-amostras"
+                  width="440"
+                  height="160"
+                ></canvas>
+              </figure>
+              <figure class="grafico-taxas">
+                <figcaption>Ativações / frequência de disparos</figcaption>
+                <canvas id="lab-taxas" width="440" height="160"></canvas>
+              </figure>
+            </div>
+          </div>
+          <section id="lab-evolucao" class="lab-evolucao" hidden>
+            <div class="lab-evolucao-top">
+              <div>
+                <small>PLASTICIDADE ESTRUTURAL</small>
+                <h3>Diário de evolução</h3>
+              </div>
+              <span id="lab-evolucao-resumo"></span>
+            </div>
+            <p>
+              Mutações exigem pelo menos dois exemplos de validação separados,
+              cadastrados em Ensinar. O candidato é comparado à rede-controle no
+              treino e na validação. MLP e SNN, com mutações avaliadas.
+            </p>
+            <div id="lab-eventos"></div>
+          </section>
+          <p class="dica">
+            MLP: retropropagação em todas as camadas. LIF: impulsos discretos,
+            pesos de entrada adaptáveis por mutações e leitura treinável. A
+            geometria morfológica 3D é ilustrativa; nós, pesos e impulsos vêm do
+            modelo. Métricas de treino não medem generalização. Validação é
+            reutilizada na seleção de modelos e não equivale a teste final
+            independente.
+          </p>
+        </section>
+      </div>
+    </main>
+    <footer class="rodape">
+      <div class="moldura">
+        <a class="marca" href="#inicio" aria-label="Ayni, início"
+          ><span class="selo-marca"
+            ><svg class="icone" aria-hidden="true">
+              <use href="#i-marca" /></svg></span
+          >Ayni</a
+        >
+        <p>Ayni · Inteligência experimental da RNCWEB</p>
+        <a href="https://github.com/renancodando/ayni"
+          >GitHub
+          <svg class="icone" aria-hidden="true"><use href="#i-externo" /></svg
+        ></a>
+      </div>
+    </footer>
+  </body>
+</html>

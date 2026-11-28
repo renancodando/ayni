@@ -1,4 +1,4 @@
-# Ayni · 0.6.0
+# Ayni · 0.7.0
 
 Laboratório de aprendizado local da RNCWEB. HTML, CSS e JavaScript nativos; sem API, login ou servidor. IndexedDB guarda o cérebro por origem e navegador. Exporte o JSON para transferir ou preservar o estado. Não abra duas abas para editar simultaneamente.
 
@@ -17,7 +17,9 @@ O motor ajusta uma unidade linear sobre atributos [1,a,b] ou [1,a,b,a*b], usando
 - `src/cerebro.js`: aprendizado e consulta
 - `src/memoria.js`: IndexedDB
 - `src/app.js`: interface e feedback
-- `src/estilo.css`: identidade visual e robô CSS
+- `src/estilo.css` e `src/interface.css` definem a identidade visual, a página inicial e o estúdio.
+- `src/morfologia.js`, `src/volume-neural.js` e `src/visual-neural.js` implementam a geometria procedural, a iluminação e o visor 3D.
+- `src/observatorio.js`, `src/mapa-neural.js` e `src/graficos.js` apresentam os dados e gráficos do motor.
 
 Assinatura discreta por códigos de caracteres, sem rastreamento ou execução oculta.
 
@@ -81,3 +83,15 @@ A conversa em português combina regras linguísticas, recuperação de memória
 Pergunte «Você sabe o que é uma estrela?», explique o conceito e confirme com «Sim» ou com o botão. Em seguida, ensine «O Sol é uma estrela», confirme, pergunte «O que é o Sol?» e «Ele é uma estrela?». O sistema recupera definições associadas somente quando uma relação no grafo permite a ligação; não inventa fatos. «O que mais?» e «Me fale mais sobre isso» usam o assunto ativo. «Na verdade, astro é ...» propõe uma revisão de uma definição já ensinada. Propostas não confirmadas são descartadas na restauração e não se transformam automaticamente em ensinamentos. «Prefiro respostas curtas» permite confirmar uma preferência; não equivale a personalidade autônoma.
 
 O diálogo aceita expressões como «2 + 3 = 5» mediante confirmação e «Quanto é 2 + 3?» usando exclusivamente os mecanismos aprendidos de operações. O painel Contexto e aprendizado linguístico exibe assunto, vocabulário, quantidade de amostras, erro de treino e pontuações da última classificação; também permite ensinar novas frases sociais. Memórias e exemplos de intenção persistem no IndexedDB, o classificador é reconstruído localmente. Não usa LLM, API externa ou modelo pré-treinado. Geração textual é composta por regras, explicações confirmadas e relações do grafo; não é conversação irrestrita. Testes computacionais e DOM simulado não substituem validação em navegadores reais.
+
+## Página inicial e estúdio neural
+
+Na página inicial, **Testar sinal** executa a frase de exemplo «Oi Ayni!» no classificador local. A prévia do laboratório usa uma rede isolada de soma. Os dois experimentos deixam os ensinamentos do navegador intactos.
+
+Em **Conversar**, gire o córtex com o mouse, toque ou setas do teclado. Use Home ou o botão de ajuste para restaurar a vista. Você pode selecionar uma unidade pela cena ou pelo campo de inspeção, acompanhar o contexto e abrir cada etapa do caminho da resposta. A forma do córtex e suas dobras são esquemáticas. Pesos, vieses, ativações, pontuações e o erro de treino vêm do motor. Os pulsos do visor evidenciam as contribuições da passagem exibida, na escala de tempo da interface.
+
+O laboratório oferece a mesma câmera para visualizar a operação selecionada, com os impulsos do LIF e os pesos ativos da MLP ou LIF. As vistas de arquitetura, fluxo e ciência, os ensaios e o inspetor individual continuam acessíveis pela navegação. A versão visual conserva o IndexedDB e os arquivos de exportação do cérebro.
+
+A superfície usa WebGL com alternativa em Canvas 2D. O desenho adapta a densidade e pausa fora da área visível. A preferência de movimento reduzido desliga a rotação automática e mantém a inspeção e a rotação manual.
+
+As fontes Manrope e Space Grotesk são servidas localmente. As licenças estão em [src/fontes](src/fontes).
