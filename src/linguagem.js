@@ -56,6 +56,7 @@ function resposta(tipo,texto,nivel,detalhes=[]){return {tipo,texto,nivel,detalhe
 const perguntaDef=/^(?:(?:voce\s+)?sabe\s+)?(?:o que (?:e|sao)|qual (?:e )?o significado de|defina|explique(?: o que e)?|me explique(?: o que e)?)\s+(.+)$/;
 function assunto(t){const s=semArtigo(t);return s&&s.length<=100&&/^[a-z0-9][a-z0-9 -]*$/.test(s)?s:null}
 function canonica(t){const q=limpa(t),m=q.match(perguntaDef);return m?assunto(m[1]):null}
+export function definicaoConfirmada(c,t){const tema=canonica(t),f=tema?fatoDoTema(c,tema):null;return !!f&&!f.conflito;}
 function fatoDoTema(c,s){
   const candidatos=c.fatos.filter(f=>canonica(f.pergunta)===s);
   if(!candidatos.length)return null;
@@ -102,7 +103,7 @@ function descrever(c,d,s,svc){
   return resposta("desconhecido","Ainda não sei o que é "+s+". Você pode me explicar?"+(sugestoes.length&&d.estilo!=="breve"?" Encontrei conhecimentos parecidos, mas não vou tratá-los como a mesma coisa.":""),"Curiosidade contextual",sugestoes.map(f=>"Memória relacionada: "+f.pergunta));
 }
 export function dialogar(c,t,svc){
-  const d=dados(c),q=limpa(t);observar(d,t);
+  const d=dados(c),q=limpa(t);observar(d,t);d.ultima=null;
   let r;
   const p=d.pendente;
   if(p&&p.tipo!=="pergunta"){
@@ -118,7 +119,8 @@ export function dialogar(c,t,svc){
   if(/^(?:prefiro|quero|use)\s+(?:respostas\s+)?(?:naturais|detalhadas|explicativas)$/.test(q))return propor(d,{tipo:"estilo",estilo:"natural"});
   // Operações, comandos e fatos exatos têm precedência sobre o classificador.
   if(/^aprenda:/.test(q)||t.includes("(")||/ultimo resultado/.test(q)){d.pendente=null;return null;}
-  const exemplo=q.match(/^(.+?)\s+(?:de\s+)?(-?\d+(?:[.,]\d+)?)\s+(?:e|com)\s+(-?\d+(?:[.,]\d+)?)\s+(?:e|da|resulta em|igual a)\s+(-?\d+(?:[.,]\d+)?)$/);if(exemplo){const nome=limpa(exemplo[1]),[a,b,r]=exemplo.slice(2).map(v=>Number(v.replace(",",".")));if(/^[a-z][a-z0-9 -]{0,39}$/.test(nome)&&[a,b,r].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))return propor(d,{tipo:"exemplo",nome,a,b,r});}
+  if(c.fatos.some(f=>f.chave===q)&&!canonica(q)){d.pendente=null;return null;}
+  const exemplo=q.match(/^(.+?)\s+(?:de\s+)?(-?\d+(?:[.,]\d+)?)\s+(?:e|com)\s+(-?\d+(?:[.,]\d+)?)\s+(?:e|da|resulta em|igual a)\s+(-?\d+(?:[.,]\d+)?)$/);if(exemplo&&!t.trim().endsWith("?")){const nome=limpa(exemplo[1]),[a,b,r]=exemplo.slice(2).map(v=>Number(v.replace(",",".")));if(/^[a-z][a-z0-9 -]{0,39}$/.test(nome)&&[a,b,r].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))return propor(d,{tipo:"exemplo",nome,a,b,r});}
   const matematica=q.match(/^(?:(?:quanto (?:e|da)|calcule|calcular|qual (?:e )?o resultado de)\s+)?(-?\d+(?:[.,]\d+)?)\s*([+*/×÷−-])\s*(-?\d+(?:[.,]\d+)?)(?:\s*=\s*(-?\d+(?:[.,]\d+)?))?$/);
   if(matematica){
     const [,x,sinal,y,z]=matematica,opcoes={"+":["somar","soma","adicao"],"-":["subtrair","subtracao","diminuir"],"−":["subtrair","subtracao","diminuir"],"*":["multiplicar","multiplicacao","produto"],"×":["multiplicar","multiplicacao","produto"],"/":["dividir","divisao","quociente"],"÷":["dividir","divisao","quociente"]}[sinal],nome=opcoes.find(k=>Object.hasOwn(c.operacoes,k))||opcoes[0],a=Number(x.replace(",",".")),b=Number(y.replace(",","."));
@@ -151,6 +153,7 @@ export function dialogar(c,t,svc){
     if(rr.tipo!=="desconhecido")return {...rr,detalhes:["Contexto: "+d.topico,...rr.detalhes||[]]};
     return resposta("desconhecido","Ainda não sei se "+entrada.replace("?","")+".","Conhecimento insuficiente");
   }
+  if(/^(?:oi|ola|e ai)(?: ayni)?[!,.? ]+(?:tudo bem|como voce esta|como vai)$/.test(q))return resposta("conversa","Oi! Estou funcionando e pronta para aprender. Como você está?","Saudação e conversa");
   const intencao=classificar(c,t);d.ultima={frase:t.slice(0,300),scores:intencao.scores};
   if(intencao.intencao){
     d.pendente=null;
