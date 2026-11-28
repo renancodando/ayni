@@ -1,5 +1,5 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.5.0
+ * @version 0.5.1
  * @copyright 2026 RNCWEB
  * @since 2026-11-28
  * @module rede-neural
@@ -23,7 +23,7 @@ function frente(m,a,b,silenciar=null){
       raster.push([...spikes,...ocultos]);tracos.push([...potencial]);
     }
     const taxas=contagem.map(v=>v/32);const out=silenciar?.[0]===2?0:m.camadas[1].b[0]+taxas.reduce((s,v,i)=>s+v*m.camadas[1].w[0][i],0);
-    return {ativacoes:[entrada,taxas,[out]],raster,tracos,valor:out*m.escala[2]};
+    return {ativacoes:[entrada,taxas,[out]],raster,tracos,valor:out*m.escala[2],foraDaEscala:Math.abs(x[0])>1||Math.abs(x[1])>1};
   }
   const ativacoes=[x.map((v,i)=>silenciar?.[0]===0&&silenciar[1]===i?0:v)];for(let l=0;l<m.camadas.length;l++){const {w,b}=m.camadas[l],ant=ativacoes[l];ativacoes.push(w.map((linha,j)=>{const z=b[j]+linha.reduce((s,v,i)=>s+v*ant[i],0);return silenciar?.[0]===l+1&&silenciar[1]===j?0:l===m.camadas.length-1?z:Math.tanh(z)}))}
   return {ativacoes,valor:ativacoes.at(-1)[0]*m.escala[2]};
@@ -42,7 +42,7 @@ function epoca(m,exemplos,taxa){
   }
   const mse=exemplos.reduce((s,e)=>s+((frente(m,e.a,e.b).valor-e.r)/m.escala[2])**2,0)/exemplos.length;
   if(!Number.isFinite(mse))throw Error("Treinamento instável.");
-  m.epoca++;m.perdas.push(mse);if(m.perdas.length>300)m.perdas.shift();return mse;
+  m.epoca++;m.revisaoPendente=false;m.perdas.push(mse);if(m.perdas.length>300)m.perdas.shift();return mse;
 }
 
 function validarRede(m){
@@ -92,11 +92,12 @@ function prepararPlasticidade(m){
 function erroRede(m,ex){return ex.reduce((s,e)=>s+((frente(m,e.a,e.b).valor-e.r)/m.escala[2])**2,0)/Math.max(1,ex.length)}
 function adaptarExemplos(m,ex){
   const sig=JSON.stringify(ex);
-  if(m.tipo!=="mlp"||m.assinatura===sig)return m;
+  if(m.assinatura===sig)return m;
   const novo=clonar(m),e=[Math.max(1,...ex.map(x=>Math.abs(x.a))),Math.max(1,...ex.map(x=>Math.abs(x.b))),Math.max(1,...ex.map(x=>Math.abs(x.r)))];
-  for(const r of novo.camadas[0].w)for(let i=0;i<r.length;i++)r[i]*=e[i]/m.escala[i];
+  if(m.tipo==="mlp"){for(const r of novo.camadas[0].w)for(let i=0;i<r.length;i++)r[i]*=e[i]/m.escala[i];}
+  else{e[0]=Math.max(e[0],m.escala[0]);e[1]=Math.max(e[1],m.escala[1]);}
   const c=novo.camadas.at(-1),f=m.escala[2]/e[2];c.w=c.w.map(r=>r.map(v=>v*f));c.b=c.b.map(v=>v*f);
-  novo.escala=e;novo.assinatura=sig;novo.perdas=[];
+  novo.escala=e;novo.assinatura=sig;novo.perdas=[];novo.revisaoPendente=true;
   return validarRede(novo)?novo:m;
 }
 function candidatos(m,ex){
@@ -137,13 +138,13 @@ function candidatos(m,ex){
   }
   return opcoes;
 }
-function evoluir(m,ex,taxa){
-  if(m.tipo!=="mlp"||ex.length<3)return m;
+function evoluir(m,ex,taxa,validacao=[]){
+  if(m.tipo!=="mlp"||ex.length<3||!validacaoSeparada(ex,validacao))return m;
   prepararPlasticidade(m);
   const antes=erroRede(m,ex),base=contagem(m),p=m.plasticidade;
   // Compara cada mutação com treino equivalente sem mutação.
   const controle=clonar(m);for(let i=0;i<2;i++)epoca(controle,ex,taxa);
-  const referencia=erroRede(controle,ex);
+  const referencia=erroRede(controle,ex),referenciaVal=erroRede(controle,validacao);
   const opcoes=candidatos(m,ex);
   const simples=opcoes.filter(o=>o.tipo.startsWith("Poda")),crescer=opcoes.filter(o=>!o.tipo.startsWith("Poda"));
   const grupo=p.tentativas%3===2?crescer:simples;
@@ -153,13 +154,27 @@ function evoluir(m,ex,taxa){
   const medida=erroRede(n,ex),depois=Number.isFinite(medida)?medida:Number.MAX_VALUE,q=contagem(n);
   const reduz=q.conexoes<base.conexoes;
   // A poda admite tolerância absoluta pequena, com limite frente ao modelo original.
-  const aceita=!falhou&&validarRede(n)&&Number.isFinite(medida)&&(reduz?depois<=referencia*1.03+0.00002&&depois<=antes*1.01+0.00002:depois<referencia*0.995&&depois<antes);
+  const erroVal=erroRede(n,validacao),baseVal=erroRede(m,validacao);
+  const aceita=!falhou&&validarRede(n)&&Number.isFinite(medida)&&Number.isFinite(erroVal)&&erroVal<=referenciaVal*1.01+1e-8&&erroVal<=baseVal*1.01+1e-8&&(reduz?depois<=referencia*1.03+0.00002&&depois<=antes*1.01+0.00002:depois<referencia*0.995&&depois<antes);
   const vencedor=aceita?n:controle;
   const resultado=contagem(vencedor);
   vencedor.plasticidade=clonar(p);vencedor.plasticidade.tentativas++;if(aceita)vencedor.plasticidade.aceitas++;
-  vencedor.plasticidade.eventos.unshift({tipo:escolha.tipo,detalhe:escolha.detalhe,aceita,epoca:vencedor.epoca,erroAntes:referencia,erroDepois:depois,unidades:resultado.unidades,conexoes:resultado.conexoes});
+  vencedor.plasticidade.eventos.unshift({tipo:escolha.tipo,detalhe:escolha.detalhe,aceita,epoca:vencedor.epoca,erroAntes:referencia,erroDepois:depois,erroValidacaoControle:referenciaVal,erroValidacaoCandidato:Number.isFinite(erroVal)?erroVal:Number.MAX_VALUE,unidades:resultado.unidades,conexoes:resultado.conexoes});
   vencedor.plasticidade.eventos=vencedor.plasticidade.eventos.slice(0,60);
   return vencedor;
 }
 
-export { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, prepararPlasticidade, adaptarExemplos, evoluir, erroRede };
+
+function validacaoSeparada(ex,val){
+  if(!Array.isArray(ex)||!Array.isArray(val)||val.length<2||val.length>50)return false;
+  const chaves=new Set(ex.map(e=>JSON.stringify([e.a,e.b]))),vistos=new Set();
+  return val.every(e=>{if(!e||![e.a,e.b,e.r].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))return false;const k=JSON.stringify([e.a,e.b]);if(chaves.has(k)||vistos.has(k))return false;vistos.add(k);return true});
+}
+function avaliarValidacao(m,ex,val){
+  if(!validacaoSeparada(ex,val))return null;
+  const erro=erroRede(m,val);
+  const maximo=Math.max(...val.map(e=>Math.abs(frente(m,e.a,e.b).valor-e.r)/Math.max(1,Math.abs(e.r))));
+  return {erro,maximo,total:val.length};
+}
+
+export { validacaoSeparada, avaliarValidacao, criar, frente, epoca, validarRede, inspecionarUnidade, contagem, prepararPlasticidade, adaptarExemplos, evoluir, erroRede };
