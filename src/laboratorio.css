@@ -1,4 +1,4 @@
-/* @author RNCWEB — Renan Pereira Fabres | @version 0.3.1 | © 2026 */
+/* @author RNCWEB — Renan Pereira Fabres | @version 0.3.2 | © 2026 */
 body.lab-aberto{background:#090d13}
 body.lab-aberto main{max-width:none;padding:10px;grid-template-columns:minmax(0,1fr)}
 body.lab-aberto .identidade{display:none}
@@ -95,3 +95,31 @@ body.lab-aberto nav{padding-bottom:6px}
  #laboratorio[data-modo=cientifico] .grafico-perda{grid-column:3;grid-row:1}
 }
 #laboratorio[hidden]{display:none!important}
+
+/* Inspetor individual: camada sobre o laboratório, sem alterar o palco. */
+#laboratorio .neuro-dialog{color:#dce7f5;background:#101724;border:1px solid #3b5065;border-radius:12px;padding:0;width:min(760px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 32px);overflow:hidden;box-shadow:0 24px 100px #0009}
+#laboratorio .neuro-dialog[open]{display:flex;flex-direction:column}
+.neuro-dialog::backdrop{background:#050910b8;backdrop-filter:blur(4px)}
+.neuro-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid #29394a}
+.neuro-cab h2{font-size:18px;margin:0}
+.neuro-corpo{min-height:0;overflow:auto;padding:16px 18px;overscroll-behavior:contain;scrollbar-width:thin}
+.neuro-identidade small{color:#69d6d0;font:11px monospace;text-transform:uppercase;overflow-wrap:anywhere}
+.neuro-identidade h3{font-size:21px;margin:7px 0}
+.neuro-dialog p{font-size:12px;line-height:1.6;color:#aebed2;margin:8px 0}
+.neuro-bloco{margin:14px 0 0;padding:14px;background:#151e2c;border:1px solid #2b394b;border-radius:8px}
+.neuro-bloco h3{font-size:14px;margin:0 0 12px;color:#dce7f5}
+.neuro-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.neuro-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px}
+.neuro-grade>div{padding:9px;background:#0b1220;border:1px solid #263449;border-radius:5px;min-width:0}
+.neuro-grade small{display:block;font:11px system-ui;color:#a9b8ce}
+.neuro-grade strong{display:block;font:600 15px monospace;color:#83e3d5;overflow-wrap:anywhere;margin-top:5px}
+.neuro-tabela{overflow-x:auto}
+.neuro-tabela table{width:100%;border-collapse:collapse;font:12px monospace;white-space:nowrap}
+.neuro-tabela th,.neuro-tabela td{text-align:left;padding:7px 8px;border-bottom:1px solid #2b394b}
+.neuro-tabela th{color:#aebed2;font:11px system-ui}
+#laboratorio .neuro-tabela button{color:#83e3d5;background:#172c39;border-color:#34515e}
+.neuro-raster{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+.neuro-raster span{display:grid;place-items:center;aspect-ratio:1;border:1px solid #344354;border-radius:3px;font:10px monospace;color:#9caac0;background:#0b1220}
+.neuro-raster span[data-spike=true]{background:#246b68;color:#e8fffa;border-color:#70e3cc}
+.neuro-mono{font-family:monospace!important;overflow-wrap:anywhere}
+@media(max-width:540px){#laboratorio .neuro-dialog{width:calc(100% - 16px);max-height:calc(100dvh - 20px)}.neuro-corpo{padding:12px}.neuro-cab{padding:12px}.neuro-bloco{padding:10px}.neuro-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.neuro-raster{grid-template-columns:repeat(8,minmax(0,1fr))}}
