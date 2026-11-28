@@ -36,7 +36,7 @@
   <section class="trabalho">
     <section id="conversa" class="painel">
       <div class="titulo"><div class="rotulo">01 / INTERAÇÃO</div><h2>Conversar com Ayni</h2><p>Ensine conceitos, combine operações ou investigue o que já aprendi.</p></div><div class="sugestoes" aria-label="Exemplos de mensagens"><button data-exemplo="aprenda: cachorro é um animal">Ensinar conceito</button><button data-exemplo="Thor é um ser vivo?">Deduzir</button><button data-exemplo="multiplicar(somar(2; 3); 4)">Combinar operações</button></div>
-      <div id="mensagens" role="log" aria-live="polite"><div class="mensagem ayni"><small>Ayni</small><p>Olá! Vamos construir meu conhecimento juntos. Você pode ensinar um conceito, uma memória ou uma operação matemática.</p></div></div>
+      <div id="cog-pergunta-ativa" class="curiosidade-ativa" hidden><div><small>AYNI QUER APRENDER</small><strong id="cog-pergunta-texto"></strong></div><button id="cog-pergunta-acao">Ensinar</button></div><div id="mensagens" role="log" aria-live="polite"><div class="mensagem ayni"><small>Ayni</small><p>Olá! Vamos construir meu conhecimento juntos. Você pode ensinar um conceito, uma memória ou uma operação matemática.</p></div></div>
       <form id="pergunta"><label class="sr" for="texto">Sua pergunta</label><input id="texto" placeholder="Escreva para Ayni…" maxlength="300" required><button class="primario">Enviar</button></form>
     </section>
     <section id="ensino" class="painel" hidden>
