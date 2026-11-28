@@ -1,0 +1,10 @@
+{
+  "name": "ayni",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "author": "RNCWEB",
+  "scripts": {
+    "test": "node --test tests/cerebro.test.js"
+  }
+}
