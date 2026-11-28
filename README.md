@@ -1,4 +1,4 @@
-# Ayni · 0.5.0
+# Ayni · 0.5.1
 
 Laboratório de aprendizado local da RNCWEB. HTML, CSS e JavaScript nativos; sem API, login ou servidor. IndexedDB guarda o cérebro por origem e navegador. Exporte o JSON para transferir ou preservar o estado. Não abra duas abas para editar simultaneamente.
 
@@ -50,3 +50,7 @@ Composição: `multiplicar(somar(2; 3); 4)` utiliza somente operações ensinada
 Curiosidade: perguntas sem resposta, operações insuficientes, categorias não classificadas e conflitos. Memória semântica (fatos e relações), procedimental (operações), episódica (até 100 consultas e histórico) e operacional (último raciocínio). Persistência IndexedDB, exportação JSON e migração de backups anteriores. Grafo visual limitado a 24 conceitos e 60 relações; lista completa. A MLP e a SNN permanecem experimentais e independentes do núcleo simbólico.
 
 Interface responsiva: navegação compacta, áreas de ensino, cognição, memória e laboratório; seletor de unidade neural independente do toque na bolinha. Sem dependências ou APIs externas.
+
+## Estabilização 0.5.1
+
+Ensino por chat agora exige o prefixo `aprenda:`. O motor seleciona hipóteses pelos exemplos (inclui duas formas de quociente); não usa o nome da operação para escolher a fórmula. A rede neural pode responder quando não há hipótese simbólica, dentro do domínio treinado e após atingir erro relativo máximo de 5% nos exemplos reservados (mínimo de dois); previsões aproximadas são sinalizadas. Quando existe hipótese simbólica válida, ela tem prioridade, e os resultados neurais elegíveis aparecem na auditoria. O MLP não tem garantia de extrapolação; a SNN satura fora da escala, e previsões fora do domínio são rejeitadas no roteador. Novos exemplos preservam parâmetros e épocas da SNN, mas mudanças na escala exigem novo treinamento. A plasticidade exige exemplos de validação que não integram o treino; a validação reutilizada para seleção não é teste final independente. O treinamento usa Web Worker em navegadores compatíveis; o fallback trabalha na thread principal com agendamento. A renderização durante treino é limitada a cerca de cinco atualizações por segundo. Novas operações limitadas a 100; backups legados de até 1000 são aceitos para migração. Nenhuma API externa.
