@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.6.0 | @copyright 2026 RNCWEB */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.7.0 | @copyright 2026 RNCWEB */
 import {normalizar} from "./cerebro.js";
 import {frente,validarRede,avaliarValidacao,validacaoSeparada,contagem} from "./rede.js";
 export const CAPACIDADE_ATIVA=256;
@@ -82,7 +82,8 @@ export function resumoModular(c){
 }
 export function registrarFluxo(c,texto,r,contextoUsado=false){
   const d=estado(c),fluxo=[{origem:"Entrada",destino:"Linguagem",dado:texto.slice(0,300)}];
-  if(contextoUsado)fluxo.push({origem:"Memória temporal",destino:"Linguagem",dado:"Reutilizou o resultado anterior."});
+  if(contextoUsado)fluxo.push({origem:"Memória temporal",destino:"Linguagem",dado:r.detalhes?.some(e=>e.startsWith("Contexto:"))?"Reutilizou o assunto da conversa.":"Reutilizou o resultado anterior."});
+  if(["conversa","proposta"].includes(r.tipo)){fluxo.push({origem:"Linguagem",destino:"Saída",dado:r.texto.slice(0,300)});d.fluxo=fluxo;return;}
   if(r.tipo==="ensino")fluxo.push({origem:"Linguagem",destino:"Memória",dado:r.texto});
   else if(r.tipo==="memoria"||r.tipo==="contexto")fluxo.push({origem:"Linguagem",destino:"Memória",dado:r.texto});
   else{
