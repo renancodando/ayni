@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.2 | @copyright 2026 RNCWEB */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.6.0 | @copyright 2026 RNCWEB */
 import {cognicaoNova,curiosidade} from "./cognicao.js";
 const $=id=>document.getElementById(id);
 const NS="http://www.w3.org/2000/svg";
