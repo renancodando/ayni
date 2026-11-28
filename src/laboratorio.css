@@ -62,3 +62,36 @@ body.lab-aberto nav{padding-bottom:6px}
  #lab-rede,#laboratorio[data-modo=rede] #lab-rede{height:400px;min-height:280px}
 }
 @media(max-width:480px){.lab-topo h2{font-size:18px}.lab-modos button{flex:1}.lab-modos{width:100%}.lab-controles{grid-template-columns:repeat(2,minmax(0,1fr))}#laboratorio .lab-graficos{grid-template-columns:1fr}#lab-rede,#laboratorio[data-modo=rede] #lab-rede{height:320px;min-height:240px}}
+
+/* Estações independentes, sem imagens estáticas */
+@media(min-width:1050px){
+ #laboratorio[data-modo=organico] .lab-palco{grid-template-columns:minmax(0,1fr) minmax(245px,22%)}
+ #laboratorio[data-modo=organico] .lab-visor{padding-left:54px;min-height:610px}
+ #laboratorio[data-modo=organico] .lab-ferramentas{position:absolute;left:9px;top:52px;width:38px;display:grid;justify-items:stretch}
+ #laboratorio[data-modo=organico] .lab-ferramentas button{padding:7px 3px}
+ #laboratorio[data-modo=organico] .lab-check{font-size:0;justify-content:center}
+ #laboratorio[data-modo=organico] .lab-graficos{grid-template-columns:1fr;align-content:stretch}
+ #laboratorio[data-modo=organico] .lab-graficos figure{display:none}
+ #laboratorio[data-modo=organico] .lab-graficos .grafico-matriz,#laboratorio[data-modo=organico] .lab-graficos .grafico-potencial,#laboratorio[data-modo=organico] .lab-graficos .grafico-saida{display:block}
+ #laboratorio[data-modo=fluxo]{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:8px}
+ #laboratorio[data-modo=fluxo] .lab-topo,#laboratorio[data-modo=fluxo] #lab-status,#laboratorio[data-modo=fluxo] .dica{grid-column:1/-1}
+ #laboratorio[data-modo=fluxo] .lab-controles{grid-column:2;grid-row:2/5;grid-template-columns:1fr;align-content:start}
+ #laboratorio[data-modo=fluxo] .lab-acoes{grid-column:2;grid-row:5;align-content:start;margin:0}
+ #laboratorio[data-modo=fluxo] .lab-palco{grid-column:1;grid-row:2/5}
+ #laboratorio[data-modo=fluxo] .lab-metricas{grid-column:1;grid-row:5}
+ #laboratorio[data-modo=fluxo] #lab-status{grid-row:6}
+ #laboratorio[data-modo=fluxo] #lab-rede{height:min(70vh,710px)}
+ #laboratorio[data-modo=fluxo] .lab-graficos{display:none}
+ #laboratorio[data-modo=fluxo] .lab-ferramentas{justify-content:flex-end}
+ #laboratorio[data-modo=rede] .lab-palco{min-height:550px}
+ #laboratorio[data-modo=rede] .lab-visor{padding:12px 20px}
+ #laboratorio[data-modo=rede] .lab-graficos{position:absolute;left:15px;top:36px;width:170px;display:block;z-index:2;pointer-events:none}
+ #laboratorio[data-modo=rede] .lab-graficos figure{display:none}
+ #laboratorio[data-modo=rede] .lab-graficos .grafico-perda{display:block;background:#121827e8}
+ #laboratorio[data-modo=rede] .lab-ferramentas{justify-content:center}
+ #laboratorio[data-modo=cientifico] .lab-palco{grid-template-columns:minmax(0,1fr) minmax(0,2.3fr)}
+ #laboratorio[data-modo=cientifico] .lab-graficos{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #laboratorio[data-modo=cientifico] .grafico-raster{grid-column:span 2;grid-row:1}
+ #laboratorio[data-modo=cientifico] .grafico-perda{grid-column:3;grid-row:1}
+}
+#laboratorio[hidden]{display:none!important}
