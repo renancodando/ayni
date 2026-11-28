@@ -160,7 +160,7 @@ export function resolver(c,t,{aprender=false}={}){
 }
 export function conversar(c,t){
   const r=resolver(c,t,{aprender:true}),d=dados(c);
-  if(r.tipo==="desconhecido"||r.tipo==="contradicao")registrarDuvida(c,t);
+  if(r.tipo==="contradicao"||(r.tipo==="desconhecido"&&(/\?$/.test(t.trim())||/^(calcule|quanto|qual|quem|como|onde|quando|por que|o que)\b/.test(limpo(t))||t.includes("("))))registrarDuvida(c,t);
   d.ultima={pergunta:t.slice(0,300),texto:r.texto.slice(0,2000),tipo:r.tipo,nivel:r.nivel||"Registro",detalhes:(r.detalhes||[]).slice(0,40)};
   d.episodios.unshift({pergunta:d.ultima.pergunta,resposta:d.ultima.texto,tipo:r.tipo,data:new Date().toISOString()});d.episodios=d.episodios.slice(0,100);
   return r;
