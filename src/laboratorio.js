@@ -1,9 +1,9 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.3.1
+ * @version 0.3.2
  * @copyright 2026 RNCWEB
  * @module laboratorio
  */
-import { criar, frente, epoca, validarRede } from "./rede.js";
+import { criar, frente, epoca, validarRede, inspecionarUnidade } from "./rede.js";
 const $=id=>document.getElementById("lab-"+id);
 const NS="http://www.w3.org/2000/svg";
 export function restaurarRedes(d,novo){
@@ -16,6 +16,7 @@ export function restaurarRedes(d,novo){
 }
 export function laboratorio(obter,salvar){
   let timer=null,selecionado=[1,0],animar=false,ultimo=null,ref=null,angulo=0.25,inclinacao=0.12;
+  const anteriores=new WeakMap();
   const chave=()=>$("op").value+":"+$("tipo").value;
   const exemplos=()=>obter().operacoes[$("op").value]?.exemplos||[];
   function modelo(criarNovo=false){
@@ -47,7 +48,7 @@ export function laboratorio(obter,salvar){
     if(!Number.isFinite(taxa)||taxa<.001||taxa>.1)throw Error("Taxa entre 0,001 e 0,1.");
     const copia=structuredClone(m);
     epoca(copia,exemplos(),taxa);if(!validarRede(copia))throw Error("Treinamento instável.");
-    obter().redes[chave()]=copia;ultimo=null;desenhar();
+    anteriores.set(copia,{tipo:m.tipo,assinatura:m.assinatura,epoca:m.epoca,camadas:m.camadas});obter().redes[chave()]=copia;ultimo=null;desenhar();
   }
   function loop(){
     try{passo();if(modelo().epoca%10===0)salvar();timer=setTimeout(loop,1000/Number($("vel").value))}
@@ -140,7 +141,7 @@ export function laboratorio(obter,salvar){
     for(const [k,v] of [["Unidades",total],["Conexões",conexoes],["Épocas",m.epoca],["Erro treino",m.perdas.length?fmt(m.perdas.at(-1)):"—"],["Acerto treino ±5% escala",acertos===null?"—":Math.round(100*acertos/amostras.length)+"%"],["Saída",fmt(f.valor)],["Impulsos",f.raster?f.raster.flat().reduce((s,v)=>s+v,0):"—"]]){const d=document.createElement("div"),s=document.createElement("strong"),l=document.createElement("small");s.textContent=v;l.textContent=k;d.append(s,l);metricas.append(d)}
     $("status").textContent=m.tipo==="snn"?"LIF · pesos de entrada fixos; leitura treinável":"MLP · retropropagação em todas as camadas";
     $("legenda").textContent=modo==="organico"?"Morfologia 3D projetada · geometria ilustrativa":modo==="fluxo"?"Fluxo das contribuições reais":"Arquitetura computacional";
-    const S=svg("svg",{viewBox:"0 0 760 440",width:(Number($("zoom").value)*100)+"%",role:"img","aria-label":"Rede experimental com "+total+" unidades"},wrap);
+    const S=svg("svg",{viewBox:"0 0 760 440",width:(Number($("zoom").value)*100)+"%",role:"group","aria-label":"Rede experimental com "+total+" unidades"},wrap);
     const organico=modo==="organico";
     const pos=f.ativacoes.map((col,l)=>col.map((v,j)=>organico?{...projetar(...pontoOrganico(l,j)),v}:{x:60+l*640/(f.ativacoes.length-1),y:50+(j+1)*340/(col.length+1),v}));
     if(organico)pos.forEach((col,l)=>col.forEach((p,j)=>{if(l>0)ramo(S,pontoOrganico(l,j),l*13+j,["#b92f27","#a45bc9","#91bd48","#d1c847"][j%4])}));
@@ -150,10 +151,14 @@ export function laboratorio(obter,salvar){
       const a=pos[l][i],b=pos[l+1][j],cor=w<0?"#d9a55f":"#65d9c4",forca=Math.abs(w*a.v);
       const d=organico?"M "+a.x+" "+a.y+" Q "+((a.x+b.x)/2)+" "+(a.y+(j%3-1)*50)+" "+b.x+" "+b.y:"M "+a.x+" "+a.y+" L "+b.x+" "+b.y;
       const edge=svg("path",{d,fill:"none",stroke:cor,visibility:mostrarLinhas?"visible":"hidden","stroke-opacity":Math.min(.85,.13+Math.abs(w)*.42),"stroke-width":Math.min(4,.5+Math.abs(w)*1.3)},S);
-      const title=svg("title",{},edge);title.textContent="Peso "+fmt(w)+" · contribuição "+fmt(w*a.v);
+      const title=svg("title",{},edge);title.textContent="Peso "+fmt(w);
+      if(mostrarLinhas){
+        const hit=svg("path",{d,fill:"none",stroke:"transparent","stroke-width":9,"pointer-events":"stroke",style:"cursor:pointer"},S);
+        hit.addEventListener("click",()=>abrirInspecao(l+1,j,{l,i,j}));
+      }
       if(mostrarSinais&&(modo==="fluxo"||animar)&&forca>1e-5){
         const qtd=modo==="fluxo"?Math.min(5,1+Math.floor(forca*4)):1;
-        for(let k=0;k<qtd;k++){const p=svg("circle",{r:Math.min(3.5,1.7+forca),fill:modo==="fluxo"?(l%2?"#ecf956":"#16e3ee"):cor,opacity:.9,style:"filter:"+filtro},S);
+        for(let k=0;k<qtd;k++){const p=svg("circle",{r:Math.min(3.5,1.7+forca),fill:modo==="fluxo"?(l%2?"#ecf956":"#16e3ee"):cor,opacity:.9,"pointer-events":"none",style:"filter:"+filtro},S);
           const fase=((k+1)/(qtd+1)+m.epoca*.13)%1;
           if((animar||modo==="fluxo")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)svg("animateMotion",{path:d,dur:((.65+l*.15)/Number($("signal-speed").value))+"s",begin:(-fase*.65/Number($("signal-speed").value))+"s",repeatCount:modo==="fluxo"?"indefinite":"1",fill:"freeze"},p);
           else{p.setAttribute("cx",a.x+(b.x-a.x)*fase);p.setAttribute("cy",a.y+(b.y-a.y)*fase)}
@@ -161,14 +166,83 @@ export function laboratorio(obter,salvar){
       }
     })));
     pos.forEach((col,l)=>{if(!organico)texto(S,col[0].x,24,l===0?"ENTRADA":l===pos.length-1?"SAÍDA":"CAMADA "+l);col.forEach((p,j)=>{
-      const n=svg("g",{role:"button",tabindex:0,"aria-label":"Camada "+l+", unidade "+j},S);
+      const n=svg("g",{role:"button",tabindex:0,"aria-label":"Inspecionar "+nomeUnidade(l,j)},S);
+      svg("circle",{cx:p.x,cy:p.y,r:organico?11:17,fill:"transparent","pointer-events":"all"},n);
       svg("circle",{cx:p.x,cy:p.y,r:organico?5:7,style:"filter:"+filtro,fill:organico?["#d95440","#af67cf","#9ebd55","#dbc550"][j%4]:Math.abs(p.v)>.01?"#72d9bd":"#263b3c",stroke:selecionado[0]===l&&selecionado[1]===j?"#fff":"#6b9e94","stroke-width":1.5},n);
       if(!organico&&col.length<=8)texto(n,p.x,p.y+20,fmt(p.v));
       const t=svg("title",{},n);t.textContent="Ativação "+fmt(p.v);
-      const select=()=>{selecionado=[l,j];inspecionar(m,f);graficos(m,f)};n.addEventListener("click",select);n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select()}});
+      const select=()=>abrirInspecao(l,j);n.addEventListener("click",select);n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select()}});
     })});
     inspecionar(m,f);graficos(m,f);
   }
+
+  function nomeUnidade(l,j){return "C"+l+" · N"+String(j+1).padStart(2,"0")}
+  const dialog=document.createElement("dialog");dialog.className="neuro-dialog";dialog.setAttribute("aria-labelledby","neuro-titulo");
+  const cab=document.createElement("div");cab.className="neuro-cab";
+  const titulo=document.createElement("h2");titulo.id="neuro-titulo";titulo.textContent="Inspetor neural";
+  const fechar=document.createElement("button");fechar.type="button";fechar.textContent="Fechar ×";fechar.onclick=()=>dialog.close();cab.append(titulo,fechar);
+  const corpo=document.createElement("div");corpo.className="neuro-corpo";dialog.append(cab,corpo);document.getElementById("laboratorio").append(dialog);
+  dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
+  function el(tag,t,cls,p){const x=document.createElement(tag);if(t!==null)x.textContent=t;if(cls)x.className=cls;if(p)p.append(x);return x}
+  const nfmt=v=>v===null||v===undefined?"—":Number(v.toPrecision(7)).toString();
+  function botao(p,t,fn){const b=el("button",t,null,p);b.type="button";b.onclick=fn;return b}
+  function bloco(t){const b=el("section",null,"neuro-bloco",corpo);el("h3",t,null,b);return b}
+  function metrica(p,k,v){const e=el("div",null,null,p);el("small",k,null,e);el("strong",String(v),null,e)}
+  function tabela(p,colunas,linhas){
+    const wrap=el("div",null,"neuro-tabela",p),t=el("table",null,null,wrap),head=el("thead",null,null,t),tr=el("tr",null,null,head);
+    colunas.forEach(k=>el("th",k,null,tr));const tb=el("tbody",null,null,t);
+    for(const row of linhas){const tr=el("tr",null,null,tb);for(const v of row){const td=el("td",null,null,tr);if(typeof v==="object"&&v!==null)botao(td,v.t,v.fn);else td.textContent=String(v)}}
+  }
+  function abrirInspecao(l,j,sinapse=null){
+    interromper();const m=modelo();if(!m)return;
+    try{
+      selecionado=[l,j];ultimo=null;desenhar();const [a,b]=entrada();
+      const info=inspecionarUnidade(m,a,b,l,j,exemplos(),anteriores.get(m));corpo.replaceChildren();
+      titulo.textContent="Inspetor · "+nomeUnidade(l,j);
+      const topo=el("div",null,"neuro-identidade",corpo);
+      el("small", $("op").value+" / "+m.tipo.toUpperCase()+" / ÉPOCA "+m.epoca,null,topo);
+      el("h3",info.entrada?"Canal de entrada "+info.canal:info.saida?"Unidade de saída":"Neurônio da camada "+l,null,topo);
+      el("p",info.entrada?"Recebe o valor do estímulo e o codifica para a rede.":info.saida?"Combina os sinais recebidos e produz a resposta experimental.":info.impulso?"Integra impulsos de entrada e dispara quando seu potencial atinge o limiar.":"Combina as entradas ponderadas e transforma a soma com tanh.",null,topo);
+      const nav=el("div",null,"neuro-nav",corpo);
+      const tam=frente(m,a,b).ativacoes[l].length;
+      if(j>0)botao(nav,"← Neurônio anterior",()=>abrirInspecao(l,j-1));
+      if(j<tam-1)botao(nav,"Próximo neurônio →",()=>abrirInspecao(l,j+1));
+      const val=bloco("O que existe nesta unidade"),grade=el("div",null,"neuro-grade",val);
+      metrica(grade,"Ativação atual",nfmt(info.ativacao));metrica(grade,"Função",info.funcao);
+      metrica(grade,"Viés",nfmt(info.vies));metrica(grade,"Soma antes da ativação",nfmt(info.z));
+      metrica(grade,"Conexões recebidas",info.recebidas.length);metrica(grade,"Conexões de saída",info.enviadas.length);
+      if(info.entrada)metrica(grade,"Valor original",nfmt(info.bruto));
+      if(info.disparos!==null)metrica(grade,"Disparos / 32 passos",info.disparos.length+"/32");
+      el("p","Estímulo atual: A = "+nfmt(a)+" · B = "+nfmt(b)+". Os valores internos são normalizados/codificados conforme o modelo.",null,val);
+      if(sinapse){
+        const e=info.recebidas[sinapse.i],p=bloco("Sinapse selecionada");
+        el("p",nomeUnidade(sinapse.l,sinapse.i)+" → "+nomeUnidade(l,j),null,p);
+        const g=el("div",null,"neuro-grade",p);metrica(g,"Peso",nfmt(e.peso));metrica(g,"Ativação de origem",nfmt(e.valor));metrica(g,"Contribuição",nfmt(e.contribuicao));metrica(g,"Mudança na última época",nfmt(e.delta));
+      }
+      for(const [label,rows] of [["Informações recebidas",info.recebidas],["Informações transmitidas",info.enviadas]]){
+        const p=bloco(label);
+        if(!rows.length){el("p","Não há conexões nesta direção.",null,p);continue}
+        tabela(p,["Unidade","Valor","Peso","Produto","Δ peso"],rows.map(r=>[{t:nomeUnidade(r.l,r.j),fn:()=>abrirInspecao(r.l,r.j)},nfmt(r.valor),nfmt(r.peso)+(r.fixa?" (fixo)":""),nfmt(r.contribuicao),nfmt(r.delta)]));
+        el("p","Produto = ativação × peso; em conexões de impulsos, o sinal é temporal e não é representado por um produto único.",null,p);
+      }
+      if(info.disparos!==null){
+        const p=bloco("Atividade elétrica simulada"),r=el("div",null,"neuro-raster",p);
+        for(let i=1;i<=32;i++){const cell=el("span",String(i),"",r);cell.dataset.spike=String(info.disparos.includes(i));cell.title="Passo "+i+(info.disparos.includes(i)?": disparou":": sem disparo")}
+        if(info.potencial){el("p","Potencial após cada passo (inclui reinício após disparo):",null,p);el("p",info.potencial.map(nfmt).join(" · "),"neuro-mono",p)}
+      }
+      const ab=bloco("Influência na resposta"),abg=el("div",null,"neuro-grade",ab);
+      metrica(abg,"Resposta original",nfmt(info.resultado));metrica(abg,"Com unidade silenciada",nfmt(info.sem));metrica(abg,"Diferença",nfmt(info.diferenca));
+      el("p","Teste de ablação real: uma segunda passagem com a saída desta unidade igual a zero. Nenhum peso ou memória é modificado.",null,ab);
+      const hist=bloco("Mudança na última época");
+      el("p",anteriores.has(m)?"Variação do viés: "+nfmt(info.deltaVies)+". As variações dos pesos estão nas tabelas acima.":"Não há comparação registrada nesta sessão. Treine uma época e abra novamente.",null,hist);
+      const am=bloco("Ensinamentos que mais ativam esta unidade");
+      el("p","Até oito exemplos da operação, ordenados pela magnitude da ativação atual. São associações calculadas, não memórias armazenadas dentro de uma bolinha.",null,am);
+      if(info.amostras.length)tabela(am,["Exemplo A, B","Ensinado","Ativação","Previsão"],info.amostras.map(e=>[{t:e.a+", "+e.b,fn:()=>{$("a").value=String(e.a);$("b").value=String(e.b);abrirInspecao(l,j)}},nfmt(e.r),nfmt(e.ativacao),nfmt(e.previsao)]));
+      if(!dialog.open)dialog.showModal();
+      corpo.scrollTop=0;
+    }catch(e){$("status").textContent="Inspeção: "+e.message}
+  }
+
   function inspecionar(m,f){let [l,j]=selecionado;if(!f.ativacoes[l]?.length||j>=f.ativacoes[l].length){l=1;j=0;selecionado=[l,j]}const camada=m.camadas[l-1];$("inspecao").textContent="Camada "+l+" · unidade "+j+" · ativação "+fmt(f.ativacoes[l][j])+(camada?" · viés "+fmt(camada.b[j])+" · pesos ["+camada.w[j].map(fmt).join(", ")+"]":" · entrada codificada")}
   return {atualizar,interromper};
 }
