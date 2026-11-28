@@ -57,7 +57,7 @@ export function laboratorio(obter,salvar){
   $("treinar").onclick=()=>{if(timer!==null){interromper();return}try{if(!modelo(true))throw Error("Ensine uma operação antes.");$("treinar").textContent="Pausar";loop()}catch(e){$("status").textContent=e.message}};
   $("passo").onclick=()=>{interromper();try{passo();salvar()}catch(e){$("status").textContent=e.message}};
   $("reiniciar").onclick=()=>{interromper();if(!exemplos().length)return;if(confirm("Reiniciar apenas esta rede experimental?")){delete obter().redes?.[chave()];ultimo=null;modelo(true);salvar();desenhar()}};
-  $("estimular").onclick=()=>{try{const m=modelo(true);if(!m)throw Error("Ensine uma operação antes.");ultimo=frente(m,...entrada());animar=true;desenhar();animar=false;salvar()}catch(e){$("status").textContent=e.message}};
+  $("estimular").onclick=()=>{try{const m=modelo(true);if(!m)throw Error("Ensine uma operação antes.");ultimo=frente(m,...entrada());salvar();animar=true;desenhar();animar=false}catch(e){$("status").textContent=e.message}};
   for(const id of ["op","tipo"]){$(id).addEventListener("change",()=>{interromper();ultimo=null;selecionado=[1,0];desenhar()})}
   for(const id of ["modo","zoom","a","b"]){$(id).addEventListener("change",()=>{ultimo=null;desenhar()})}
   document.addEventListener("visibilitychange",()=>{if(document.hidden)interromper()});
