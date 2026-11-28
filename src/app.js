@@ -1,0 +1,111 @@
+// Identidade de origem: 82.78.67.87.69.66
+import {cerebroNovo,ensinar,ensinarFato,perguntar,registrar} from "./cerebro.js";
+import {abrir,carregar,salvar} from "./memoria.js";
+
+const $=id=>document.getElementById(id);
+let c=cerebroNovo(),disponivel=false,fila=Promise.resolve();
+function estado(t){$("estado").textContent=t}
+function elemento(tag,texto,classe){const e=document.createElement(tag);if(texto!==undefined)e.textContent=texto;if(classe)e.className=classe;return e}
+function persistir(){
+  atualizar();
+  if(!disponivel){estado("Memória indisponível — exporte seu cérebro");return}
+  const copia=structuredClone(c);
+  fila=fila.catch(()=>{}).then(()=>salvar(copia)).then(()=>estado("Memória local salva")).catch(()=>estado("Erro ao salvar — exporte seu cérebro"));
+}
+function mensagem(autor,texto){
+  const box=elemento("div",undefined,"mensagem "+(autor==="Você"?"voce":"ayni"));
+  box.append(elemento("small",autor),elemento("p",texto));
+  $("mensagens").append(box);
+  while($("mensagens").children.length>80)$("mensagens").firstElementChild.remove();
+  $("mensagens").scrollTop=$("mensagens").scrollHeight;
+  return box
+}
+function painel(id){
+  for(const p of document.querySelectorAll(".painel"))p.hidden=p.id!==id;
+  for(const b of document.querySelectorAll("[data-painel]"))b.setAttribute("aria-pressed",String(b.dataset.painel===id));
+}
+function atualizar(){
+  $("nops").textContent=Object.values(c.operacoes).filter(o=>o.pesos).length;
+  $("nfatos").textContent=c.fatos.length;
+  $("ntestes").textContent=c.testes.total?c.testes.acertos+"/"+c.testes.total:"0";
+  const modelos=$("modelos"),memorias=$("memorias"),historico=$("historico");
+  modelos.replaceChildren();memorias.replaceChildren();historico.replaceChildren();
+  for(const [nome,o] of Object.entries(c.operacoes)){
+    const d=elemento("div",undefined,"registro");
+    d.append(elemento("strong",nome),elemento("p",o.exemplos.length+" exemplos · "+(o.pesos?"hipótese aprendida":"aguardando exemplos variados")));
+    if(o.pesos)d.append(elemento("div",o.pesos.map((v,i)=>["viés","a","b","a × b"][i]+": "+Number(v.toPrecision(6))).join("   |   "),"pesos"));
+    const ult=o.exemplos.slice(-5).map(e=>e.a+", "+e.b+" → "+e.r).join(" · ");
+    d.append(elemento("small",ult));modelos.append(d);
+  }
+  for(const f of c.fatos){const d=elemento("div",undefined,"registro");d.append(elemento("strong",f.pergunta),elemento("p",f.resposta));memorias.append(d)}
+  for(const h of c.historico.slice(0,40)){const d=elemento("div",undefined,"registro");d.append(elemento("small",h.tipo+" · "+new Date(h.data).toLocaleString("pt-BR")),elemento("p",h.texto));historico.append(d)}
+  if(!modelos.children.length)modelos.append(elemento("p","Nenhuma operação ensinada."));
+  if(!memorias.children.length)memorias.append(elemento("p","Nenhuma memória."));
+  if(!historico.children.length)historico.append(elemento("p","Nenhuma experiência registrada."));
+}
+function feedback(box,res){
+  if(res.tipo!=="inferencia")return;
+  const origem=c,acoes=elemento("div",undefined,"acoes");
+  const sim=elemento("button","Acertou"),nao=elemento("button","Corrigir");
+  sim.addEventListener("click",()=>{
+    if(c!==origem)return;
+    c.testes.total++;c.testes.acertos++;registrar(c,"Teste confirmado",res.nome+" → "+res.valor);acoes.remove();persistir();
+  });
+  nao.addEventListener("click",()=>{
+    if(c!==origem)return;
+    const r=window.prompt("Qual é o resultado correto?");
+    if(r===null||!r.trim())return;
+    const valor=Number(r.replace(",","."));
+    try{ensinar(c,res.nome,res.a,res.b,valor);c.testes.total++;registrar(c,"Correção",res.nome+" → "+valor);acoes.remove();persistir();mensagem("Ayni","Obrigado. Reajustei minha hipótese com a correção.")}
+    catch(e){alert(e.message)}
+  });
+  acoes.append(sim,nao);box.append(acoes);
+}
+for(const b of document.querySelectorAll("[data-painel]"))b.addEventListener("click",()=>painel(b.dataset.painel));
+$("pergunta").addEventListener("submit",e=>{
+  e.preventDefault();const t=$("texto").value.trim();if(!t)return;
+  mensagem("Você",t);const res=perguntar(c,t);feedback(mensagem("Ayni",res.texto),res);$("texto").value="";
+});
+$("treino").addEventListener("submit",e=>{
+  e.preventDefault();
+  try{
+    const p=ensinar(c,$("nome").value,$("a").valueAsNumber,$("b").valueAsNumber,$("r").valueAsNumber);
+    persistir();mensagem("Ayni",p?"Encontrei uma hipótese compatível com os exemplos. Teste números que ainda não vi.":"Aprendi este exemplo. Preciso de mais exemplos variados para generalizar.");
+    $("a").value="";$("b").value="";$("r").value="";$("a").focus();
+  }catch(err){alert(err.message)}
+});
+$("fato").addEventListener("submit",e=>{
+  e.preventDefault();try{ensinarFato(c,$("chave").value,$("valor").value);persistir();e.target.reset();mensagem("Ayni","Guardei essa informação na memória.")}catch(err){alert(err.message)}
+});
+$("exportar").addEventListener("click",()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:"application/json"}));
+  const a=elemento("a");a.href=url;a.download="ayni-cerebro.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+function validar(d){
+  if(d?.versao!==1||!d.operacoes||!Array.isArray(d.fatos)||d.fatos.length>1000||Object.keys(d.operacoes).length>100)throw Error("Arquivo incompatível.");
+  const novo=cerebroNovo();
+  for(const [nome,op] of Object.entries(d.operacoes)){
+    if(!Array.isArray(op.exemplos)||op.exemplos.length>200)throw Error("Operação inválida.");
+    for(const e of op.exemplos)ensinar(novo,nome,e.a,e.b,e.r);
+  }
+  for(const f of d.fatos)ensinarFato(novo,f.pergunta,f.resposta);
+  if(Number.isSafeInteger(d.testes?.total)&&Number.isSafeInteger(d.testes?.acertos)&&d.testes.total>=d.testes.acertos&&d.testes.acertos>=0)novo.testes=d.testes;
+  if(Array.isArray(d.historico))novo.historico=d.historico.filter(h=>typeof h?.tipo==="string"&&typeof h.texto==="string"&&typeof h.data==="string"&&Number.isFinite(Date.parse(h.data))).slice(0,200).map(h=>({tipo:h.tipo.slice(0,80),texto:h.texto.slice(0,2000),data:h.data}));
+  return novo;
+}
+$("importar").addEventListener("click",()=>$("arquivo").click());
+$("arquivo").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{if(f.size>5e6)throw Error("Arquivo muito grande.");const novo=validar(JSON.parse(await f.text()));if(confirm("Substituir a memória atual pelo arquivo importado?")){c=novo;$("mensagens").replaceChildren();mensagem("Ayni","Cérebro restaurado.");persistir()}}catch(err){alert(err.message)}finally{e.target.value=""}
+});
+$("limpar").addEventListener("click",()=>{
+  if(!confirm("Apagar todos os ensinamentos? Exporte uma cópia antes."))return;
+  c=cerebroNovo();$("mensagens").replaceChildren();mensagem("Ayni","Começando novamente.");persistir();
+});
+async function iniciar(){
+  const controles=[...document.querySelectorAll("button,input,textarea")];controles.forEach(e=>e.disabled=true);
+  try{await abrir();const dados=await carregar();if(dados)c=validar(dados);disponivel=true;estado("Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni","Bem-vindo de volta. Meus conhecimentos foram restaurados.")}}
+  catch(e){estado("Memória indisponível — exporte para preservar")}
+  finally{atualizar();controles.forEach(e=>e.disabled=false)}
+}
+iniciar();
