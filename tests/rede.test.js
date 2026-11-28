@@ -1,7 +1,7 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.1 */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.2 */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, evoluir, adaptarExemplos, avaliarValidacao } from "../src/rede.js";
+import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, evoluir, adaptarExemplos, avaliarValidacao, candidatoLinear, treinarSeguro } from "../src/rede.js";
 const exemplos=[{a:1,b:1,r:2},{a:2,b:1,r:3},{a:1,b:3,r:4},{a:-2,b:2,r:0},{a:3,b:3,r:6}];
 for(const tipo of ["mlp","snn"]){
   test(tipo+" reduz erro e preserva estado válido",()=>{
@@ -68,3 +68,28 @@ test("crescimento autônomo pode ser aceito em uma tarefa não linear",()=>{
 
 test("SNN mantém pesos de entrada e épocas após novos exemplos",()=>{const m=criar("snn",exemplos);epoca(m,exemplos,.03);const n=adaptarExemplos(m,[...exemplos,{a:10,b:10,r:20}]);assert.equal(n.epoca,m.epoca);assert.deepEqual(n.camadas[0],m.camadas[0]);assert.equal(n.revisaoPendente,true);assert.equal(frente(n,100,100).foraDaEscala,true);assert.ok(validarRede(n))});
 test("plasticidade não usa exemplos de treino como validação",()=>{const m=criar("mlp",exemplos);assert.equal(evoluir(m,exemplos,.03),m);assert.equal(evoluir(m,exemplos,.03,exemplos),m);assert.equal(avaliarValidacao(m,exemplos,exemplos),null)});
+
+test("MLP pode selecionar ativação linear sem alterar pesos anteriores",()=>{
+  const ex=exemplos,val=[{a:2,b:2,r:4},{a:0,b:1,r:1}];
+  const m=criar("mlp",ex);for(let i=0;i<300;i++)epoca(m,ex,.03);
+  const antes=JSON.stringify(m),n=candidatoLinear(m,ex,val);
+  assert.equal(n.ativacao,"linear");assert.ok(Math.abs(frente(n,20,20).valor-40)<1e-8);
+  assert.equal(JSON.stringify(m),antes);assert.ok(validarRede(n));
+  const i=inspecionarUnidade(n,2,3,1,0,ex);assert.equal(i.funcao,"Linear");assert.ok(Math.abs(i.z-i.ativacao)<1e-10);
+  assert.equal(candidatoLinear(m,ex,[{a:2,b:2,r:99},{a:0,b:1,r:1}]),m);
+});
+test("SNN não recorta magnitudes superiores à escala e preserva respostas anteriores",()=>{
+  const m=criar("snn",exemplos);for(let i=0;i<100;i++)epoca(m,exemplos,.03);
+  const a=frente(m,10,10),b=frente(m,20,20);
+  assert.ok(a.ganho>1);assert.notEqual(a.valor,b.valor);assert.ok(Math.abs(b.valor-2*a.valor)<1e-9);
+  const n=adaptarExemplos(m,[...exemplos,{a:20,b:20,r:40}]);
+  assert.deepEqual(n.escala.slice(0,2),m.escala.slice(0,2));
+  assert.ok(Math.abs(frente(n,1,1).valor-frente(m,1,1).valor)<1e-8);
+  assert.equal(n.revisaoPendente,true);assert.ok(validarRede(n));
+});
+test("treino protegido não altera a rede anterior, mesmo se rejeitado",()=>{
+  const m=criar("mlp",exemplos),antes=JSON.stringify(m);
+  try{const n=treinarSeguro(m,exemplos,.03);assert.ok(validarRede(n))}catch(e){assert.ok(e.message.includes("revertido"))}
+  assert.equal(JSON.stringify(m),antes);
+  assert.throws(()=>treinarSeguro(m,exemplos,99));assert.equal(JSON.stringify(m),antes);
+});
