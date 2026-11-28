@@ -1,7 +1,7 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.3.1 */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.3.2 */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { criar, frente, epoca, validarRede } from "../src/rede.js";
+import { criar, frente, epoca, validarRede, inspecionarUnidade } from "../src/rede.js";
 const exemplos=[{a:1,b:1,r:2},{a:2,b:1,r:3},{a:1,b:3,r:4},{a:-2,b:2,r:0},{a:3,b:3,r:6}];
 for(const tipo of ["mlp","snn"]){
   test(tipo+" reduz erro e preserva estado válido",()=>{
@@ -24,3 +24,19 @@ test("arquitetura de seis camadas ocultas mantém estado válido",()=>{
   for(let i=0;i<20;i++)epoca(m,exemplos,.03);
   assert.ok(validarRede(JSON.parse(JSON.stringify(m))));
 });
+
+for(const tipo of ["mlp","snn"]){
+  test(tipo+" inspeção de todas as unidades e ablação sem mutação",()=>{
+    const m=criar(tipo,exemplos),anterior=JSON.parse(JSON.stringify(m));
+    epoca(m,exemplos,.03);
+    const antes=JSON.stringify(m),f=frente(m,1,2);
+    f.ativacoes.forEach((col,l)=>col.forEach((v,j)=>{
+      const i=inspecionarUnidade(m,1,2,l,j,exemplos,anterior);
+      assert.equal(i.ativacao,v);
+      assert.equal(i.sem,frente(m,1,2,[l,j]).valor);
+      assert.ok(Number.isFinite(i.diferenca));
+      if(i.z!==null)assert.ok(Math.abs((i.saida?i.z:Math.tanh(i.z))-v)<1e-9);
+    }));
+    assert.equal(JSON.stringify(m),antes);
+  });
+}
