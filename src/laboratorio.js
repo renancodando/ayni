@@ -260,6 +260,6 @@ export function laboratorio(obter,salvar){
     }catch(e){$("status").textContent="Inspeção: "+e.message}
   }
 
-  function inspecionar(m,f){let [l,j]=selecionado;if(!f.ativacoes[l]?.length||j>=f.ativacoes[l].length){l=1;j=0;selecionado=[l,j]}const camada=m.camadas[l-1];$("inspecao").textContent="Camada "+l+" · unidade "+j+" · ativação "+fmt(f.ativacoes[l][j])+(camada?" · viés "+fmt(camada.b[j])+" · pesos ["+camada.w[j].map(fmt).join(", ")+"]":" · entrada codificada")}
+  function inspecionar(m,f){let [l,j]=selecionado;if(!f.ativacoes[l]?.length||j>=f.ativacoes[l].length){l=1;j=0;selecionado=[l,j]}const camada=m.camadas[l-1];$("inspecao").textContent="Camada "+l+" · unidade "+j+" · ativação "+fmt(f.ativacoes[l][j])+(camada?" · viés "+fmt(camada.b[j])+" · pesos ["+camada.w[j].filter((_,i)=>camada.ativa?.[j]?.[i]!==false).map(fmt).join(", ")+"]":" · entrada codificada")}
   return {atualizar,interromper};
 }
