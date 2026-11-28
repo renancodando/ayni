@@ -1,5 +1,5 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.5.1
+ * @version 0.5.2
  * @copyright 2026 RNCWEB
  * @project rncweb.ayni
  */
@@ -77,8 +77,9 @@ export function consultarIntegrado(c,nome,a,b){
     const m=c.redes?.[nome+":"+tipo];
     if(!m||!validarRede(m)||!m.epoca||m.revisaoPendente||m.assinatura!==JSON.stringify(ex))continue;
     const f=frente(m,a,b),v=avaliarValidacao(m,ex,val);
-    if(!dentro||f.foraDaEscala){notas.push(tipo.toUpperCase()+": fora do domínio treinado; previsão descartada.");continue}
+    if(!dentro){notas.push(tipo.toUpperCase()+": fora do domínio treinado; previsão descartada.");continue}
     if(!v||v.maximo>.05||!Number.isFinite(f.valor)){notas.push(tipo.toUpperCase()+": ainda não atingiu o critério de validação de 5%.");continue}
+    if(f.ganho>1)notas.push("SNN: ganho de faixa "+Number(f.ganho.toPrecision(4))+"; estimativa aproximada.");
     candidatos.push({tipo,valor:f.valor,v});notas.push(tipo.toUpperCase()+": estimativa "+Number(f.valor.toPrecision(7))+" (erro relativo máximo nos exemplos de validação: "+(v.maximo*100).toFixed(2)+"%).");
   }
   if(Number.isFinite(base.valor)){
