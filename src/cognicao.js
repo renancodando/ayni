@@ -1,9 +1,10 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.5.0
+ * @version 0.5.1
  * @copyright 2026 RNCWEB
  * @project rncweb.ayni
  */
-import {normalizar,consultar,perguntar,ajustar,prever,registrar} from "./cerebro.js";
+import {normalizar,consultar,perguntar,hipoteses,avaliarHipotese,registrar} from "./cerebro.js";
+import {frente,avaliarValidacao,validarRede} from "./rede.js";
 
 export function cognicaoNova(){return {relacoes:[],duvidas:[],episodios:[],ultima:null}}
 const dados=c=>c.cognicao??=cognicaoNova();
@@ -60,10 +61,39 @@ function auditar(c,nome,a,b,valor,tipo){
   const o=c.operacoes[nome],ex=o?.exemplos||[];
   if(tipo==="memoria")return {nivel:"Exemplo confirmado",detalhes:["Resultado registrado diretamente pelo usuário."]};
   const fora=["a","b"].some((k,i)=>[a,b][i]<Math.min(...ex.map(e=>e[k]))||[a,b][i]>Math.max(...ex.map(e=>e[k])));
-  const candidatos=[ajustar(ex,3),ajustar(ex,4)].filter(Boolean).map(p=>prever(p,a,b));
+  const candidatos=hipoteses(ex).map(h=>avaliarHipotese(h,a,b));
   const divergente=candidatos.some(v=>Math.abs(v-valor)>1e-6*Math.max(1,Math.abs(valor)));
   return {nivel:divergente?"Hipóteses divergentes":fora?"Extrapolação":"Hipótese compatível",detalhes:[ex.length+" exemplos conhecidos.",fora?"Entrada fora da faixa observada.":"Entrada dentro da faixa observada (não garante acerto).",divergente?"Modelos compatíveis com os exemplos discordam nesta entrada.":"Não foi encontrada divergência entre os modelos ajustáveis.", "Sem teste independente: não é uma probabilidade de acerto."]};
 }
+
+export function consultarIntegrado(c,nome,a,b){
+  nome=normalizar(nome);const op=Object.hasOwn(c.operacoes,nome)?c.operacoes[nome]:null,base={...consultar(c,nome,a,b),nome,a,b};
+  if(!op)return base;
+  const ex=op.exemplos,val=op.validacao||[];
+  if(base.tipo==="memoria")return {...base,...auditar(c,nome,a,b,base.valor,base.tipo)};
+  const dentro=["a","b"].every((k,i)=>[a,b][i]>=Math.min(...ex.map(e=>e[k]))&&[a,b][i]<=Math.max(...ex.map(e=>e[k])));
+  const notas=[],candidatos=[];
+  for(const tipo of ["mlp","snn"]){
+    const m=c.redes?.[nome+":"+tipo];
+    if(!m||!validarRede(m)||!m.epoca||m.revisaoPendente||m.assinatura!==JSON.stringify(ex))continue;
+    const f=frente(m,a,b),v=avaliarValidacao(m,ex,val);
+    if(!dentro||f.foraDaEscala){notas.push(tipo.toUpperCase()+": fora do domínio treinado; previsão descartada.");continue}
+    if(!v||v.maximo>.05||!Number.isFinite(f.valor)){notas.push(tipo.toUpperCase()+": ainda não atingiu o critério de validação de 5%.");continue}
+    candidatos.push({tipo,valor:f.valor,v});notas.push(tipo.toUpperCase()+": estimativa "+Number(f.valor.toPrecision(7))+" (erro relativo máximo nos exemplos de validação: "+(v.maximo*100).toFixed(2)+"%).");
+  }
+  if(Number.isFinite(base.valor)){
+    const audit=auditar(c,nome,a,b,base.valor,base.tipo);
+    return {...base,...audit,detalhes:[...audit.detalhes,...notas,"Resposta selecionada: modelo simbólico "+base.modelo+"."]};
+  }
+  if(hipoteses(ex).length)return {...base,nivel:"Hipótese indefinida ou divergente",detalhes:notas};
+  candidatos.sort((a,b)=>a.v.maximo-b.v.maximo);
+  if(candidatos.length&&candidatos.every(r=>Math.abs(r.valor-candidatos[0].valor)<=.05*Math.max(1,Math.abs(candidatos[0].valor)))){
+    const r=candidatos[0],valor=Number(r.valor.toPrecision(8));
+    return {tipo:"inferencia",nome,a,b,valor,modelo:r.tipo,texto:"Minha estimativa neural ("+r.tipo.toUpperCase()+") é "+valor+". Você pode confirmar ou corrigir?",nivel:"Estimativa neural validada em amostras",detalhes:[...notas,"A validação não garante acerto em novas entradas."]};
+  }
+  return {...base,nivel:"Conhecimento insuficiente",detalhes:notas};
+}
+
 function analisarExpressao(t){
   const fonte=limpo(t).replace(/^(calcule|calcular)\s+/,"");let i=0,n=0;
   function esp(){while(/\s/.test(fonte[i]||"")&&i<fonte.length)i++}
@@ -83,9 +113,9 @@ function avaliarExpressao(c,n,passos){
   if(Object.hasOwn(n,"num")){if(!Number.isFinite(n.num)||Math.abs(n.num)>1e6)throw Error("Entrada fora do limite de 1 milhão.");return n.num}
   const a=avaliarExpressao(c,n.a,passos),b=avaliarExpressao(c,n.b,passos);
   if(Math.max(Math.abs(a),Math.abs(b))>1e6)throw Error("Resultado intermediário fora do limite de 1 milhão.");
-  const r=consultar(c,n.nome,a,b);
+  const r=consultarIntegrado(c,n.nome,a,b);
   if(!Number.isFinite(r.valor))throw Error(r.texto);
-  const audit=auditar(c,n.nome,a,b,r.valor,r.tipo);
+  const audit=r.nivel?r:auditar(c,n.nome,a,b,r.valor,r.tipo);
   if(audit.nivel==="Hipóteses divergentes")throw Error("A operação "+n.nome+" tem hipóteses divergentes; preciso de mais exemplos.");
   passos.push({nome:n.nome,a,b,valor:r.valor,nivel:audit.nivel});return r.valor;
 }
@@ -102,7 +132,7 @@ export function resolver(c,t,{aprender=false}={}){
     try{const valor=avaliarExpressao(c,analisarExpressao(q),passos);return {tipo:"composicao",texto:"Resultado: "+valor+".",valor,passos,nivel:passos.every(p=>p.nivel==="Exemplo confirmado")?"Composição de exemplos":"Composição de hipóteses",detalhes:passos.map(p=>p.nome+"("+p.a+"; "+p.b+") = "+p.valor+" · "+p.nivel)}}
     catch(e){return {tipo:"desconhecido",texto:e.message,detalhes:passos.map(p=>p.nome+" → "+p.valor)}}
   }
-  if(/^aprenda:\s*/.test(q)||(aprender&&!texto.endsWith("?")&&!/^(quanto|qual|quem|como|onde|quando|por que|o que|calcule|calcular|faca)\b/.test(q)&&/\s(?:é|são)\s/iu.test(texto)&&!/[0-9]/.test(texto))){
+  if(/^aprenda:\s*/.test(q)){
     try{const r=interpretar(q.replace(/^aprenda:\s*/,""));if(!r)throw Error("Use «aprenda: cachorro é um animal».");if(aprender){ensinarRelacao(c,r.s,r.tipo,r.o);return {tipo:"ensino",texto:"Aprendi que "+frase(r)+".",detalhes:["Relação gravada na memória semântica."]}}}
     catch(e){return {tipo:"desconhecido",texto:e.message}}
   }
@@ -119,7 +149,8 @@ export function resolver(c,t,{aprender=false}={}){
       }
     }
   }
-  const base=perguntar(c,texto);
+  let base=perguntar(c,texto);
+  if(base.nome&&Number.isFinite(base.a)&&Number.isFinite(base.b))return consultarIntegrado(c,base.nome,base.a,base.b);
   if(Number.isFinite(base.valor)){
     let nome=base.nome;if(nome){nome=normalizar(nome);const audit=auditar(c,nome,base.a,base.b,base.valor,base.tipo);
     if(audit.nivel==="Hipóteses divergentes")return {tipo:"desconhecido",texto:"Minhas hipóteses divergem. Preciso de mais exemplos para responder.",...audit};
@@ -137,7 +168,7 @@ export function conversar(c,t){
 export function curiosidade(c){
   const d=dados(c),itens=[];
   for(const q of d.duvidas){const r=resolver(c,q);if(r.tipo==="desconhecido"||r.tipo==="contradicao")itens.push({tipo:"Pergunta pendente",texto:q,acao:r.tipo==="contradicao"?"revisar":"pergunta"})}
-  for(const [nome,o] of Object.entries(c.operacoes))if(!o.pesos)itens.push({tipo:"Prática",texto:"Pode me ensinar mais exemplos de "+nome+"?",acao:"operacao",nome});
+  for(const [nome,o] of Object.entries(c.operacoes))if(!hipoteses(o.exemplos).length)itens.push({tipo:"Prática",texto:"Pode me ensinar mais exemplos de "+nome+"?",acao:"operacao",nome});
   const sujeitos=new Set(d.relacoes.map(r=>r.s));
   for(const o of new Set(d.relacoes.filter(r=>r.tipo==="isa").map(r=>r.o)))if(!sujeitos.has(o))itens.push({tipo:"Conceito",texto:"A qual categoria pertence "+o+"?",acao:"conceito",nome:o});
   return itens.slice(0,30);
