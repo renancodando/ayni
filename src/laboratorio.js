@@ -1,9 +1,9 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.5.2
+ * @version 0.6.0
  * @copyright 2026 RNCWEB
  * @module laboratorio
  */
-import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, adaptarExemplos, evoluir, avaliarValidacao, validacaoSeparada, treinarSeguro } from "./rede.js";
+import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, adaptarExemplos, evoluir, avaliarValidacao, validacaoSeparada, treinarSeguro, identificar } from "./rede.js";
 const $=id=>document.getElementById("lab-"+id);
 const NS="http://www.w3.org/2000/svg";
 export function restaurarRedes(d,novo){
@@ -11,7 +11,7 @@ export function restaurarRedes(d,novo){
   if(!d?.redes||typeof d.redes!=="object")return;
   for(const [k,m] of Object.entries(d.redes).slice(0,2000)){
     const i=k.lastIndexOf(":");const nome=k.slice(0,i);
-    if(Object.hasOwn(novo.operacoes,nome)&&validarRede(m)&&k===nome+":"+m.tipo){const ex=novo.operacoes[nome].exemplos,n=adaptarExemplos(m,ex);novo.redes[k]=n;}
+    if(Object.hasOwn(novo.operacoes,nome)&&validarRede(m)&&k===nome+":"+m.tipo){const ex=novo.operacoes[nome].exemplos,n=adaptarExemplos(m,ex);novo.redes[k]=identificar(n);}
   }
 }
 export function laboratorio(obter,salvar){
@@ -63,7 +63,7 @@ export function laboratorio(obter,salvar){
     const m=modelo(true);if(!m)throw Error("Ensine uma operação ou revise a rede preservada.");
     const taxa=$("taxa").valueAsNumber,ex=exemplos(),val=validacao();
     if(!Number.isFinite(taxa)||taxa<.001||taxa>.1)throw Error("Taxa entre 0,001 e 0,1.");
-    if(somenteEvoluir&&(m.tipo!=="mlp"||ex.length<3||!validacaoSeparada(ex,val)))throw Error("Evolução exige MLP, três exemplos de treino e dois exemplos separados de validação.");
+    if(somenteEvoluir&&(ex.length<3||!validacaoSeparada(ex,val)))throw Error("Evolução exige três exemplos de treino e dois exemplos separados de validação.");
     const id=geracao,k=chave(),origem=obter();ocupado=true;
     try{
       const copia=await calcular(m,ex,taxa,val,somenteEvoluir||$("plasticidade").checked,somenteEvoluir);
@@ -176,7 +176,7 @@ export function laboratorio(obter,salvar){
   function desenhar(){
     const m=modelo(),wrap=$("rede"),metricas=$("metricas"),modo=$("modo").value;seletorUnidades(m);
     for(const b of document.querySelectorAll("[data-modo-lab]"))b.setAttribute("aria-pressed",String(b.dataset.modoLab===modo));
-    $("deep").disabled=$("add").disabled=$("remove").disabled=$("plasticidade").disabled=$("evoluir").disabled=!m||m.tipo!=="mlp";
+    $("deep").disabled=$("add").disabled=$("remove").disabled=!m||m.tipo!=="mlp";$("plasticidade").disabled=$("evoluir").disabled=!m;
     $("rede").closest("#laboratorio").dataset.modo=modo;wrap.replaceChildren();metricas.replaceChildren();
     if(!m){$("status").textContent=obter().redes?.[chave()]?"Rede anterior preservada, mas a reescala excede os limites. Exporte antes de reiniciar.":exemplos().length?"Clique em Treinar ou Propagar para criar a rede.":"Ensine uma operação para começar.";$("inspecao").textContent="Nenhuma rede experimental ativa.";graficos(null,null);mostrarEvolucao(null);return}
     let f;try{f=ultimo||frente(m,...entrada())}catch(e){$("status").textContent=e.message;return}
@@ -184,7 +184,7 @@ export function laboratorio(obter,salvar){
     const {unidades:total,conexoes,possiveis}=contagem(m);mostrarEvolucao(m);
     const v=avaliarValidacao(m,amostras,validacao()),[aa,bb]=entrada(),fora=["a","b"].some((k,i)=>[aa,bb][i]<Math.min(...amostras.map(e=>e[k]))||[aa,bb][i]>Math.max(...amostras.map(e=>e[k])));
     for(const [k,v] of [["Unidades",total],["Conexões ativas",conexoes],["Possíveis",possiveis],["Mutações aceitas",m.plasticidade?.aceitas??0],["Épocas",m.epoca],["Erro treino",m.perdas.length?fmt(m.perdas.at(-1)):"—"],["Acerto treino ±5% escala",acertos===null?"—":Math.round(100*acertos/amostras.length)+"%"],["Validação (MSE)",v?fmt(v.erro):"Sem amostras"],["Saída experimental",fora?"Fora do domínio":fmt(f.valor)],["Impulsos",f.raster?f.raster.flat().reduce((s,v)=>s+v,0):"—"]]){const d=document.createElement("div"),s=document.createElement("strong"),l=document.createElement("small");s.textContent=v;l.textContent=k;d.append(s,l);metricas.append(d)}
-    $("status").textContent=m.tipo==="snn"?"LIF · pesos de entrada fixos; leitura treinável":"MLP · "+($("plasticidade").checked?(validacaoSeparada(amostras,validacao())?"plasticidade ativa · avaliação a cada 12 épocas":"plasticidade aguarda 2 amostras de validação"):"estrutura estável · pesos treináveis");
+    $("status").textContent=m.tipo==="snn"?"LIF · leitura treinável e entrada adaptável por mutações · "+($("plasticidade").checked?"plasticidade ativada":"plasticidade pausada"):"MLP · "+($("plasticidade").checked?(validacaoSeparada(amostras,validacao())?"plasticidade ativa · avaliação a cada 12 épocas":"plasticidade aguarda 2 amostras de validação"):"estrutura estável · pesos treináveis");
     if(m.revisaoPendente)$("status").textContent+=" · novos exemplos: retreine a rede.";if(m.ativacao==="linear")$("status").textContent+=" · ativação linear selecionada por validação.";if(f.ganho>1)$("status").textContent+=" · ganho de faixa "+fmt(f.ganho)+".";if(fora)$("status").textContent+=" · entrada fora do domínio: previsão experimental, não confiável."
     $("legenda").textContent=modo==="organico"?"Morfologia 3D projetada · geometria ilustrativa":modo==="fluxo"?"Fluxo das contribuições reais":"Arquitetura computacional";
     const S=svg("svg",{viewBox:"0 0 760 440",width:(Number($("zoom").value)*100)+"%",role:"group","aria-label":"Rede experimental com "+total+" unidades"},wrap);
@@ -225,7 +225,7 @@ export function laboratorio(obter,salvar){
 
   function mostrarEvolucao(m){
     const root=$("evolucao"),lista=$("eventos");lista.replaceChildren();
-    root.hidden=!m||m.tipo!=="mlp";if(root.hidden)return;
+    root.hidden=!m;if(root.hidden)return;
     const p=m.plasticidade; $("evolucao-resumo").textContent=p?p.aceitas+" mudanças aceitas em "+p.tentativas+" avaliações.":"Nenhuma mutação avaliada. Treine ou use Avaliar evolução.";
     for(const e of (p?.eventos||[]).slice(0,20)){
       const d=document.createElement("div"),t=document.createElement("strong"),r=document.createElement("small");
@@ -266,7 +266,7 @@ export function laboratorio(obter,salvar){
       if(j>0)botao(nav,"← Neurônio anterior",()=>abrirInspecao(l,j-1));
       if(j<tam-1)botao(nav,"Próximo neurônio →",()=>abrirInspecao(l,j+1));
       const val=bloco("O que existe nesta unidade"),grade=el("div",null,"neuro-grade",val);
-      metrica(grade,"Ativação atual",nfmt(info.ativacao));metrica(grade,"Função",info.funcao);if(info.ganho>1)metrica(grade,"Ganho de faixa SNN",nfmt(info.ganho));
+      metrica(grade,"Identidade permanente",info.id||"Não registrada");metrica(grade,"Ativação atual",nfmt(info.ativacao));metrica(grade,"Função",info.funcao);if(info.ganho>1)metrica(grade,"Ganho de faixa SNN",nfmt(info.ganho));
       metrica(grade,"Viés",nfmt(info.vies));metrica(grade,"Soma antes da ativação",nfmt(info.z));
       metrica(grade,"Conexões recebidas",info.recebidas.length);metrica(grade,"Conexões de saída",info.enviadas.length);
       if(info.entrada)metrica(grade,"Valor original",nfmt(info.bruto));
@@ -293,6 +293,7 @@ export function laboratorio(obter,salvar){
       el("p","Teste de ablação real: uma segunda passagem com a saída desta unidade igual a zero. Nenhum peso ou memória é modificado.",null,ab);
       const hist=bloco("Mudança na última época");
       el("p",anteriores.has(m)?"Variação do viés: "+nfmt(info.deltaVies)+". As variações dos pesos estão nas tabelas acima.":"Não há comparação registrada nesta sessão. Treine uma época e abra novamente.",null,hist);
+      const hp=bloco("Histórico persistente da unidade");if(info.historico.length)tabela(hp,["Época","Norma dos pesos","Viés"],info.historico.map(e=>[e.epoca,nfmt(e.norma),nfmt(e.vies)]));else el("p","Nenhum checkpoint desta unidade.",null,hp);
       const am=bloco("Ensinamentos que mais ativam esta unidade");
       el("p","Até oito exemplos da operação, ordenados pela magnitude da ativação atual. São associações calculadas, não memórias armazenadas dentro de uma bolinha.",null,am);
       if(info.amostras.length)tabela(am,["Exemplo A, B","Ensinado","Ativação","Previsão"],info.amostras.map(e=>[{t:e.a+", "+e.b,fn:()=>{$("a").value=String(e.a);$("b").value=String(e.b);abrirInspecao(l,j)}},nfmt(e.r),nfmt(e.ativacao),nfmt(e.previsao)]));
