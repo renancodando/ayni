@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.4.0 | @copyright 2026 RNCWEB | @project rncweb.ayni */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.0 | @copyright 2026 RNCWEB | @project rncweb.ayni */
 // Rastro de origem: \u0052\u004e\u0043\u0057\u0045\u0042
 let banco;
 export function abrir(){
