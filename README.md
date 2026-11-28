@@ -1,4 +1,4 @@
-# Ayni · 0.5.1
+# Ayni · 0.5.2
 
 Laboratório de aprendizado local da RNCWEB. HTML, CSS e JavaScript nativos; sem API, login ou servidor. IndexedDB guarda o cérebro por origem e navegador. Exporte o JSON para transferir ou preservar o estado. Não abra duas abas para editar simultaneamente.
 
@@ -54,3 +54,12 @@ Interface responsiva: navegação compacta, áreas de ensino, cognição, memór
 ## Estabilização 0.5.1
 
 Ensino por chat agora exige o prefixo `aprenda:`. O motor seleciona hipóteses pelos exemplos (inclui duas formas de quociente); não usa o nome da operação para escolher a fórmula. A rede neural pode responder quando não há hipótese simbólica, dentro do domínio treinado e após atingir erro relativo máximo de 5% nos exemplos reservados (mínimo de dois); previsões aproximadas são sinalizadas. Quando existe hipótese simbólica válida, ela tem prioridade, e os resultados neurais elegíveis aparecem na auditoria. O MLP não tem garantia de extrapolação; a SNN satura fora da escala, e previsões fora do domínio são rejeitadas no roteador. Novos exemplos preservam parâmetros e épocas da SNN, mas mudanças na escala exigem novo treinamento. A plasticidade exige exemplos de validação que não integram o treino; a validação reutilizada para seleção não é teste final independente. O treinamento usa Web Worker em navegadores compatíveis; o fallback trabalha na thread principal com agendamento. A renderização durante treino é limitada a cerca de cinco atualizações por segundo. Novas operações limitadas a 100; backups legados de até 1000 são aceitos para migração. Nenhuma API externa.
+
+## Estabilização 0.5.2
+
+- MLP: pode selecionar uma ativação linear em toda a rede se os exemplos de treino e validação forem compatíveis com uma função afim. Os coeficientes são ajustados a partir dos exemplos e distribuídos por caminhos reais de pesos, preservando máscaras e dimensões. A previsão fora do domínio continua experimental; o roteador mantém suas restrições. Isso não torna qualquer tarefa extrapolável.
+- SNN: magnitudes superiores à escala recebem normalização dinâmica e um ganho de saída, sem recorte rígido. A resolução temporal continua limitada a 32 passos e não garante generalização não linear. A escala de entrada das redes anteriores é preservada ao ensinar novos exemplos.
+- Treino protegido: tenta taxas menores e mantém a última rede se o erro do treino ou da validação aumentar além das tolerâncias (2% e 3%, com margem absoluta). Os dados antigos continuam no conjunto de treino; não há garantia de ausência de esquecimento por exemplo individual.
+- Avaliação: três conjuntos mutuamente exclusivos. Reserve no mínimo dois pares para validação e dois para teste final, em Ensinar. O botão Executar teste final mede a rede selecionada sem atualizar seus parâmetros nem escolher mutações. Não reutilize resultados do teste para ajuste de modelos se quiser uma medida independente.
+- Memória: transações IndexedDB com revisão para detectar gravações de abas desatualizadas. Até cinco cópias anteriores, em checkpoints de gravação espaçados por 60 segundos e antes de importação, restauração ou reinicialização; recuperação automática busca a cópia válida mais recente. Cópias ficam na mesma origem e não substituem exportações externas. Falhas de quota são sinalizadas. O histórico não é uma sincronização remota.
+- Interface: menos animações durante treino, limite de brilho em redes densas, ajustes de controles e layout móvel. Não há garantia de desempenho em dispositivos específicos sem medição real.
