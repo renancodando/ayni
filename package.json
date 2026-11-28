@@ -1,10 +1,13 @@
 {
   "name": "ayni",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "author": "RNCWEB",
+  "author": {
+    "name": "RNCWEB — Renan Pereira Fabres"
+  },
   "scripts": {
-    "test": "node --test tests/cerebro.test.js"
-  }
+    "test": "node --test"
+  },
+  "license": "UNLICENSED"
 }
