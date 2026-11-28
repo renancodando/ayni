@@ -1,0 +1,23 @@
+/* @author RNCWEB — Renan Pereira Fabres | @version 0.3.0 | © 2026 */
+body.lab-aberto main{grid-template-columns:minmax(0,1fr)}
+body.lab-aberto .identidade{display:none}
+.lab-controles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.lab-controles select{font:inherit;color:var(--texto);background:#111a15;border:1px solid #405044;border-radius:10px;padding:12px;width:100%;min-width:0}
+.lab-acoes{margin-top:16px}
+.lab-metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:12px 0}
+.lab-metricas div{border:1px solid var(--linha);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.lab-metricas strong{display:block;font-size:19px;color:#a9e3cf;font-variant-numeric:tabular-nums}
+.lab-visor, .lab-graficos figure{background:#101819;border:1px solid #30403c;border-radius:12px;padding:12px;margin:0;min-width:0}
+.lab-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#a9d5ac;font-size:13px}
+.lab-barra label{display:flex;align-items:center}
+.lab-barra input{width:100px;padding:0}
+#lab-rede{overflow:auto;min-height:260px;max-height:65vh;touch-action:pan-x pan-y}
+#lab-rede svg{display:block;min-width:480px;height:auto}
+#lab-rede [role=button]{cursor:pointer;outline:none}
+#lab-rede [role=button]:focus circle{stroke:#fff;stroke-width:3}
+#lab-inspecao{font:12px/1.6 monospace;overflow-wrap:anywhere}
+.lab-graficos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.lab-graficos figcaption{font-size:12px;color:var(--suave);margin-bottom:8px}
+.lab-graficos canvas{width:100%;height:auto;display:block}
+#laboratorio[data-modo=cientifico] .lab-visor{display:none}
+@media(max-width:600px){.lab-controles{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-acoes button{flex:1}.lab-barra{flex-wrap:wrap}}
