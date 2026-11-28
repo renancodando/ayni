@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.1 */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.2 */
 import test from "node:test";
 import assert from "node:assert/strict";
 import {cerebroNovo,ensinar,ensinarFato,ensinarValidacao} from "../src/cerebro.js";
