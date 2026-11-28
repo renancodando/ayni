@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.5.2 | @copyright 2026 RNCWEB */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.6.0 | @copyright 2026 RNCWEB */
 :root{--fundo:#101614;--painel:#18211e;--linha:#2c3a34;--texto:#eef2e9;--suave:#a9b8ae;--verde:#b9ddad;--r:20px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 html{min-width:0;scrollbar-gutter:stable}
 body{background:var(--fundo);min-width:0;overflow-wrap:anywhere}
@@ -13,7 +13,7 @@ header .marca{font-size:32px;font-weight:780;line-height:1}
 header small{font:10px/1.4 monospace;letter-spacing:.1em}
 #estado{font-size:11px;padding:7px 10px;border:1px solid #32453a;background:#17251c;border-radius:100px;max-width:60%;overflow-wrap:anywhere}
 main{max-width:1600px;padding:22px clamp(14px,3.5vw,48px) 36px;display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr);grid-template-areas:"nav nav" "identidade trabalho";align-items:start;gap:18px}
-.navegacao{grid-area:nav;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;min-width:0;padding:5px;border:1px solid var(--linha);background:#17201c;border-radius:14px}
+.navegacao{grid-area:nav;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;min-width:0;padding:5px;border:1px solid var(--linha);background:#17201c;border-radius:14px}
 .navegacao button{display:flex;justify-content:center;align-items:center;gap:8px;min-height:48px;padding:10px 8px;min-width:0;font-size:13px;font-weight:600;color:#b6c2b8;border:1px solid transparent;background:transparent;border-radius:9px;white-space:normal}
 .navegacao button svg{flex:0 0 20px;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .navegacao button[aria-pressed=true]{color:#dff0d4;background:#314638;border-color:#48624c}
@@ -173,3 +173,7 @@ body.lab-aberto header{max-width:1800px;padding:12px clamp(12px,3vw,32px)}
 /* Estabilização: controles de recuperação e avaliação, sem overflow da página. */
 #lista-copias{display:grid;gap:8px;margin-top:12px}#lista-copias[hidden]{display:none!important}#lista-copias .registro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}#lista-copias .registro button{min-height:44px;font-size:12px}#laboratorio #lab-resultado-final{border-left:2px solid #70c8b9;padding:10px 12px;background:#14232a;overflow-wrap:anywhere;color:#c7e8e1}#laboratorio .lab-acoes>*,#laboratorio .lab-controles>*,.validacao-form>*{min-width:0;max-width:100%}#laboratorio .lab-graficos canvas{display:block;max-width:100%;height:auto}#laboratorio .lab-metricas strong{overflow-wrap:anywhere}#laboratorio .lab-visor{contain:layout paint}
 @media(max-width:760px){#laboratorio .lab-acoes button,#laboratorio .lab-ferramentas button,#laboratorio .lab-modos button{min-height:44px}#laboratorio #lab-rede{overscroll-behavior:contain}.validacao-form select{width:100%;min-width:0}#lista-copias .registro{align-items:stretch;flex-direction:column}.neuro-corpo{overscroll-behavior:contain}}
+
+/* Arquitetura global: mapas reais e leitura compacta. */
+.mod-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}.mod-grid>article{min-width:0}.mod-mapa{grid-row:span 2}#mod-grafo{min-height:180px;border:1px solid #3a514b;border-radius:12px;background:#101c1b;overflow:hidden}#mod-grafo svg{display:block;width:100%;height:auto}#mod-grafo svg g:focus{outline:none}#mod-grafo svg g:focus rect{stroke:#fff;stroke-width:2}#mod-info{margin-top:10px}#mod-info button{margin-top:8px;min-height:44px}.mod-lista,#mod-pontes{display:grid;gap:6px;max-height:360px;overflow:auto;overscroll-behavior:contain}.mod-item{display:grid;gap:4px;border-bottom:1px solid #38473e;padding:9px 0;min-width:0;overflow-wrap:anywhere}.mod-item strong{font-size:13px}.mod-item small{font:12px/1.45 monospace;color:#adc2b4}#mod-metricas{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}#mod-status{font-size:13px;overflow-wrap:anywhere}#mod-aprender select{width:100%}#mod-aprender button{white-space:normal}
+@media(max-width:760px){.navegacao{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;position:static}.navegacao button{flex-direction:row;min-height:44px;font-size:11px;padding:5px;gap:5px}.navegacao button svg{width:18px;height:18px;flex-basis:18px}.mod-grid{grid-template-columns:minmax(0,1fr);gap:8px}.mod-mapa{grid-row:auto}#mod-metricas{grid-template-columns:repeat(2,minmax(0,1fr))}.mod-item small{font-size:11px}#mod-grafo{min-height:110px}}
