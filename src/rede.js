@@ -1,5 +1,5 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.4.0
+ * @version 0.5.0
  * @copyright 2026 RNCWEB
  * @since 2026-11-28
  * @module rede-neural
