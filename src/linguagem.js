@@ -177,7 +177,7 @@ export function dialogar(c,t,svc){
   }
   if(t.trim().endsWith("?")){d.pendente=null;return null;}
   if(p?.tipo==="pergunta"&&t.trim().length>=5){
-    const outra=q.match(/^(.+?)\s+(?:nao\s+)?(?:e|sao)\s+(.+)$/);
+    const outra=t.trim().match(/^(.+?)\s+(?:não\s+)?(?:é|são)\s+(.+)$/iu);
     const outroAssunto=outra&&assunto(outra[1]);
     if(outroAssunto&&outroAssunto!==p.tema){d.pendente=null;}else{
     const texto=t.trim().replace(/[.!]+$/,"");
