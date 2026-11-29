@@ -47,3 +47,10 @@ test("geração experimental não salva saída como fato ou treinamento",()=>{
  const r=conversar(c,"Gerar resposta: tchau");assert.equal(r.tipo,"geracao");assert.match(r.texto,/Até logo/);
  assert.equal(c.fatos.length,0);assert.equal(c.conversaNeural.treino.length,3);
 });
+
+test("correção social confirmada personaliza diálogo sem alterar fatos",()=>{
+ const c=cerebroNovo();conversar(c,"Oi");
+ assert.equal(conversar(c,"Responda assim: Olá, vamos aprender!").tipo,"proposta");
+ conversar(c,"Sim");assert.equal(conversar(c,"Oi").texto,"Olá, vamos aprender!");
+ assert.equal(c.fatos.length,0);
+});
