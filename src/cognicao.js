@@ -170,7 +170,7 @@ export function resolver(c,t,{aprender=false}={}){
   return {...base,nivel:base.tipo==="memoria"?"Memória textual":"Conhecimento insuficiente"};
 }
 export function conversar(c,t){
-  const anterior=c.modular?.contexto,q=limpo(t),antes=instantaneoMemoria(c),svc={resolver,ensinarRelacao,deduzir,dialogar,curiosidade};
+  const anterior=c.modular?.contexto,q=limpo(t),antes=instantaneoMemoria(c),svc={resolver,ensinarRelacao,deduzir,dialogar,curiosidade,consultarIntegrado};
   let r=dialogarNucleo(c,t,svc)||dialogarMemoria(c,t,svc)||dialogar(c,t,svc),contextoUsado=false;
   if(r){contextoUsado=r.detalhes?.some(e=>e.startsWith("Contexto:"))||false;}
   else if(/^(ultimo resultado|qual foi o ultimo resultado|repita o ultimo resultado)$/.test(q)){
