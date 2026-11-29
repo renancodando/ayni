@@ -73,6 +73,7 @@ function reconhecer(t){
 }
 function tarefas(c,svc){
   const d=estado(c),out=[],ids=new Set(),add=(tipo,s,o,prioridade,pergunta,motivo)=>{const id=chave(s,tipo,o||"");if(ids.has(id))return;ids.add(id);out.push({id,tipo,s,o,prioridade,pergunta,motivo})};
+  if(d.foco&&!conhecidos(c).has(d.foco))add("conceito",d.foco,null,85,"O que é "+d.foco+"?","Tema escolhido ainda desconhecido.");
   for(const r of c.cognicao?.relacoes||[])if(r.tipo==="isa"&&svc.deduzir(c,r.s,r.o).estado==="contradicao")add("conflito",r.s,r.o,100,"Você confirma que "+r.s+" é "+r.o+", ou devo revisar essa classificação?","Relações incompatíveis.");
   for(const item of svc.curiosidade(c).slice(0,30)){
     if(item.acao==="conceito"){if(!valido(item.nome))continue;add("conceito",item.nome,null,60,"O que é "+item.nome+"?","Categoria citada sem classificação própria.")}
@@ -91,7 +92,7 @@ function perguntaAtiva(c,svc){
   const d=estado(c),plano=tarefas(c,svc),t=plano.find(x=>!d.perguntadas.includes(x.id));
   if(!t)return resposta("conversa",plano.length?"Já perguntei sobre as lacunas atuais. Podemos revisar o plano ou explorar outro assunto.":"Não encontrei lacunas no conjunto de conhecimentos registrado. Podemos aprender um tema novo.","Curiosidade");
   d.perguntadas.unshift(t.id);d.perguntadas=d.perguntadas.slice(0,200);d.objetivos=plano.slice(0,12).map(x=>({...x}));
-  if(t.tipo==="conceito"){clear(c);return svc.dialogar(c,"O que é "+t.s+"?",svc)||resposta("desconhecido",t.pergunta,"Curiosidade")}
+  if(t.tipo==="conceito"){clear(c);const r=svc.dialogar(c,"O que é "+t.s+"?",svc)||svc.resolver(c,"O que é "+t.s+"?");if(r.tipo==="desconhecido")return r;return resposta("conversa","Você pode explicar a categoria de "+t.s+"? Já tenho: "+r.texto,"Curiosidade ativa");}
   if(t.tipo==="inducao")return pendente(c,{tipo:"afirmacao",s:t.s,t:"propriedade",o:t.o,positivo:true},t.pergunta);
   return resposta("conversa",t.pergunta,"Curiosidade ativa",[t.motivo]);
 }
@@ -126,19 +127,34 @@ export function dialogarNucleo(c,t,svc){
   if(/^(?:qual seu plano|qual e seu plano|plano de aprendizagem|quais suas metas)$/.test(q)){
     const p=tarefas(c,svc).slice(0,5);return resposta("contexto",p.length?"Meu plano é: "+p.map((x,i)=>(i+1)+". "+x.pergunta).join(" "):"Não tenho tarefas pendentes neste momento.","Planejamento",p.map(x=>x.motivo));
   }
-  const comparacao=q.match(/^(?:compare|qual (?:e )?a (?:diferenca|semelhanca) entre|o que .+ tem em comum com)\s+(.+?)\s+(?:e|com)\s+(.+)$/);
+  const comparacao=q.match(/^(?:compare|qual (?:e )?a (?:diferenca|semelhanca) entre)\s+(.+?)\s+(?:e|com)\s+(.+)$/)||q.match(/^o que (.+?) tem em comum com (.+)$/);
   if(comparacao){const a=nome(c,comparacao[1]),b=nome(c,comparacao[2]);if(!valido(a)||!valido(b))return null;const r=compararConceitos(c,a,b);return resposta("deducao",(r.comuns.length||r.categorias.length?"Em comum, encontrei "+[...r.categorias.map(x=>"categoria "+x),...r.comuns].join(", ")+". ":"Não encontrei semelhanças confirmadas. ")+(r.somenteA.length?a+": "+r.somenteA.join(", ")+". ":"")+(r.somenteB.length?b+": "+r.somenteB.join(", ")+". ":"")+"A ausência de um registro não prova uma diferença real.","Comparação de evidências")}
   const hip=q.match(/^(?:quais propriedades (?:podem ser comuns a|devo investigar em)|formule uma hipotese sobre|o que pode ser verdade sobre)\s+(.+)$/);
   if(hip){const h=induzir(c,hip[1])[0];if(!h)return resposta("desconhecido","Preciso de pelo menos dois exemplos compatíveis, sem contraexemplo registrado.","Evidência insuficiente");return pendente(c,{tipo:"afirmacao",s:h.categoria,t:"propriedade",o:h.propriedade,positivo:true},"Entre "+h.total+" membros registrados de "+h.categoria+", "+h.sim.length+" possuem "+h.propriedade+". É uma hipótese, não uma prova. Você confirma para a categoria?")}
   const causal=q.match(/^(?:por que (.+?) causa (.+?)|(.+?) (?:causa|provoca) (.+?))$/);
   if(pergunta&&causal){const r=cadeiaCausal(c,causal[1]||causal[3],causal[2]||causal[4]);return resposta(r.estado==="incerto"?"desconhecido":r.estado==="conflito"?"contradicao":"deducao",r.estado==="direto"?"Você me ensinou que "+r.s+" causa "+r.o+".":r.estado==="hipotese"?"Encontrei uma cadeia possível: "+[r.s,...r.passos.map(x=>x.o)].join(" → ")+". Isso não demonstra causalidade direta.":r.estado==="negado"?"Você registrou que "+r.s+" não causa "+r.o+".":r.estado==="conflito"?"Há uma negativa direta e uma cadeia indireta possível; preciso de revisão.":"Ainda não conheço uma ligação causal entre esses conceitos.","Raciocínio causal",r.passos.map(x=>x.s+" causa "+x.o))}
   const a=reconhecer(t);
-  if(a&&valido(a.s)&&predicado(a.o)){
+  if(a&&valido(a.s)&&predicado(a.o)&&! /^(?:eu|voce|ele|ela|isso|isto|hoje|amanha|o que|qual|quais)\b/.test(a.s)){
     if(pergunta){const v=d.afirmacoes.find(e=>e.id===chave(nome(c,a.s),a.t,a.o));return resposta(v?"memoria":"desconhecido",v?"De acordo com o que você me ensinou, "+v.s+(v.positivo?" possui ":" não possui ")+v.o+".":"Ainda não tenho essa propriedade confirmada.","Consulta relacional")}
     return pendente(c,{tipo:"afirmacao",...a},"Posso "+(a.corrigir?"revisar":"guardar")+" que "+a.s+(a.positivo?" ":" não ")+(a.t==="causa"?"causa ":"possui ")+a.o+"?");
   }
   const propriedades=q.match(/^(?:quais (?:sao )?(?:as )?propriedades de|o que voce sabe sobre as propriedades de)\s+(.+)$/);
   if(propriedades){const s=nome(c,propriedades[1]),p=d.afirmacoes.filter(a=>a.s===s&&a.t==="propriedade");return resposta(p.length?"memoria":"desconhecido",p.length?p.map(a=>a.s+(a.positivo?" possui ":" não possui ")+a.o).join("; ")+".":"Ainda não conheço propriedades confirmadas de "+s+".","Memória relacional")}
+  if(/^(?:teste seus conhecimentos|faca uma autoavaliacao|avalie seu aprendizado)$/.test(q)){
+    const resultados=[];let total=0,acertos=0,abstencoes=0;
+    for(const [n,op] of Object.entries(c.operacoes).slice(0,20))for(const e of (op.testeFinal||[]).slice(0,20)){
+      const r=svc.consultarIntegrado(c,n,e.a,e.b);total++;
+      if(!Number.isFinite(r.valor)){abstencoes++;resultados.push(n+"("+e.a+"; "+e.b+"): sem previsão");continue}
+      const ok=Math.abs(r.valor-e.r)<=.05*Math.max(1,Math.abs(e.r));if(ok)acertos++;resultados.push(n+"("+e.a+"; "+e.b+"): "+(ok?"compatível":"divergente"));
+    }
+    return resposta("contexto",total?"Avaliei "+total+" exemplos reservados de teste final: "+acertos+" compatíveis (tolerância de 5%), "+abstencoes+" sem previsão e "+(total-acertos-abstencoes)+" divergentes. Não usei esses resultados para treinar.":"Ainda não há exemplos de teste final reservados. Ensine amostras independentes na aba Ensinar.","Autoavaliação independente",resultados.slice(0,40));
+  }
+  if(/^(?:essa resposta (?:foi|esta) (?:errada|incorreta)|voce errou|essa resposta (?:foi|esta) (?:certa|correta)|voce acertou)$/.test(q)){
+    const u=c.cognicao?.ultima;if(!u||["conversa","proposta","ensino"].includes(u.tipo))return resposta("conversa","Não encontrei uma resposta anterior apropriada para avaliar.","Feedback");
+    const correto=/\b(certa|correta|acertou)$/.test(q);d.feedback.unshift({pergunta:u.pergunta.slice(0,300),correto,data:agora()});d.feedback=d.feedback.slice(0,100);
+    if(!correto){d.perguntadas=[];const qs=c.cognicao.duvidas;if(!qs.includes(u.pergunta)){qs.unshift(u.pergunta);c.cognicao.duvidas=qs.slice(0,100)}}
+    return resposta("conversa",correto?"Registrei sua avaliação.":"Registrei a divergência. Você pode me ensinar a informação correta? Não vou alterar a memória sem confirmação.","Feedback registrado");
+  }
   return null;
 }
 export function resumoNucleo(c,svc){const d=estado(c);return {ciclos:d.ciclos,afirmacoes:d.afirmacoes.slice(),plano:tarefas(c,svc).slice(0,12),foco:d.foco,ativacoes:d.memoriaAtiva.slice(),transicoes:d.transicoes.slice(),revisoes:d.revisoes.slice(),feedback:d.feedback.slice(),pendente:d.pendente}}
@@ -148,6 +164,7 @@ export function restaurarNucleo(origem,novo){
     const ids=new Set();for(const a of lista(x.afirmacoes,600))if(a&&valido(a.s)&&tipos.includes(a.t)&&predicado(a.o)&&typeof a.positivo==="boolean"&&dataOk(a.data)){const id=chave(a.s,a.t,a.o);if(!ids.has(id)&&!(a.t==="causa"&&a.s===a.o)){ids.add(id);d.afirmacoes.push({id,s:a.s,t:a.t,o:a.o,positivo:a.positivo,data:a.data})}}
     d.revisoes=lista(x.revisoes,100).filter(r=>r&&ids.has(r.id)&&typeof r.anterior==="boolean"&&typeof r.atual==="boolean"&&dataOk(r.data)).map(r=>({id:r.id,anterior:r.anterior,atual:r.atual,data:r.data}));
     d.transicoes=lista(x.transicoes,200).filter(e=>e&&valido(e.de)&&valido(e.para)&&e.de!==e.para&&Number.isSafeInteger(e.contagem)&&e.contagem>0).map(e=>({de:e.de,para:e.para,contagem:Math.min(1e6,e.contagem)}));
+    d.feedback=lista(x.feedback,100).filter(e=>e&&typeof e.pergunta==="string"&&typeof e.correto==="boolean"&&dataOk(e.data)).map(e=>({pergunta:e.pergunta.slice(0,300),correto:e.correto,data:e.data}));
     d.ciclos=Number.isSafeInteger(x.ciclos)?Math.max(0,Math.min(1e7,x.ciclos)):0;d.foco=valido(x.foco)?x.foco:null;
     d.perguntadas=lista(x.perguntadas,200).filter(v=>typeof v==="string"&&v.length<=350);
   }
