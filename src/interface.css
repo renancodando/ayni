@@ -2102,3 +2102,14 @@ body[data-vista="estudio"] .topo-conteudo {
 #mem-avancada-episodios input{width:100%;margin:8px 0}
 @media(max-width:760px){#conversa:not([hidden]){padding:0}#conversa .chat{min-height:420px;height:calc(100dvh - 155px)}#conversa .chat>.cab-instrumento{padding:12px}#conversa #mensagens{gap:14px;padding:12px}#conversa .mensagem-corpo{max-width:calc(100% - 37px);padding:9px 11px}#conversa .chat-escrever{padding:8px 10px 10px}#conversa .ling-confirmacao{margin:0 10px 4px}}
 @media(max-height:480px){#conversa .chat{min-height:300px;height:auto}#conversa #mensagens{min-height:150px;max-height:52dvh}}
+
+/* Estação de investigação — sem instrumentos na conversa. */
+.nuc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nuc-grid>article{min-width:0;overflow-wrap:anywhere}
+.nuc-grid form{display:grid;gap:8px;margin:12px 0}
+.nuc-grid input{width:100%;min-width:0}
+.nuc-barra{display:grid;grid-template-columns:minmax(60px,1fr) minmax(50px,1.5fr) 62px;gap:10px;align-items:center;margin:10px 0;font-size:.78rem}
+.nuc-barra progress{width:100%;height:8px;accent-color:var(--menta)}
+.nuc-barra small{font-variant-numeric:tabular-nums;text-align:right}
+#nuc-plano,#nuc-afirmacoes,#nuc-feedback,#nuc-transicoes{max-height:440px;overflow:auto;margin:10px 0}
+@media(max-width:850px){.nuc-grid{grid-template-columns:minmax(0,1fr)}}
