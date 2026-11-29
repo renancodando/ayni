@@ -2081,3 +2081,24 @@ body[data-vista="estudio"] .topo-conteudo {
 .mapa-neural-quadro .volume-neural {
   pointer-events: none;
 }
+
+/* Conversa independente do observatório. */
+#conversa:not([hidden]){display:block;max-width:980px;margin:0 auto;padding:0 clamp(0px,1vw,14px)}
+#conversa .chat{display:flex;flex-direction:column;min-height:clamp(430px,calc(100dvh - 115px),940px);height:calc(100dvh - 100px);max-height:940px;overflow:hidden}
+#conversa .chat>.cab-instrumento{padding:18px clamp(14px,3vw,28px);flex:none}
+#conversa #mensagens{flex:1;min-height:0;max-height:none;padding:clamp(14px,3vw,30px);gap:20px}
+#conversa .mensagem-corpo{max-width:min(82%,680px);padding:12px 15px;border-radius:4px 14px 14px}
+#conversa .mensagem.voce .mensagem-corpo{border-radius:14px 4px 14px 14px}
+#conversa .mensagem-corpo>p{font-size:clamp(.87rem,1.15vw,.98rem);line-height:1.7;overflow-wrap:anywhere}
+#conversa .chat-escrever{flex:none;margin:0;padding:12px clamp(12px,2vw,24px) 18px}
+#conversa .ling-confirmacao{flex:none;margin:0 24px 6px;padding:6px 10px;border:none;background:transparent}
+#conversa .ling-confirmacao .acoes{justify-content:flex-start;margin:0;gap:8px}
+#conversa .ling-confirmacao button{min-height:42px}
+#ayni-estado-conversa::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--menta);margin-right:7px}
+#ayni-estado-conversa[data-reacao=duvida]::before,#ayni-estado-conversa[data-reacao=confirmacao]::before{background:var(--dourado)}
+#ayni-estado-conversa[data-reacao=aprendizado]::before{box-shadow:0 0 8px var(--menta)}
+#linguagem .instrumentos{min-width:0}
+#mem-avancada-episodios,#mem-avancada-revisoes,#mem-avancada-sinonimos,#mem-avancada-temas{margin-top:16px}
+#mem-avancada-episodios input{width:100%;margin:8px 0}
+@media(max-width:760px){#conversa:not([hidden]){padding:0}#conversa .chat{min-height:420px;height:calc(100dvh - 155px)}#conversa .chat>.cab-instrumento{padding:12px}#conversa #mensagens{gap:14px;padding:12px}#conversa .mensagem-corpo{max-width:calc(100% - 37px);padding:9px 11px}#conversa .chat-escrever{padding:8px 10px 10px}#conversa .ling-confirmacao{margin:0 10px 4px}}
+@media(max-height:480px){#conversa .chat{min-height:300px;height:auto}#conversa #mensagens{min-height:150px;max-height:52dvh}}
