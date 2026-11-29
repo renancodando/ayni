@@ -177,11 +177,15 @@ export function dialogar(c,t,svc){
   }
   if(t.trim().endsWith("?")){d.pendente=null;return null;}
   if(p?.tipo==="pergunta"&&t.trim().length>=5){
+    const outra=q.match(/^(.+?)\s+(?:nao\s+)?(?:e|sao)\s+(.+)$/);
+    const outroAssunto=outra&&assunto(outra[1]);
+    if(outroAssunto&&outroAssunto!==p.tema){d.pendente=null;}else{
     const texto=t.trim().replace(/[.!]+$/,"");
     if(!/^(?:nao|sim|ok|beleza|legal|certo|entendi|talvez|hoje|amanha|ontem|eu\s|voce\s)/.test(q)){
       d.topico=p.tema;return propor(d,{tipo:"definicao",tema:p.tema,texto});
     }
     d.pendente=null;
+    }
   }
   const corrigir=t.match(/^(?:na verdade|corrigindo),?\s+(.+?)\s+(?:é|significa|quer dizer)\s+(.+)$/iu);
   if(corrigir){const tema=assunto(corrigir[1]);if(tema&&fatoDoTema(c,tema))return propor(d,{tipo:"definicao",tema,texto:corrigir[2].trim()})}
