@@ -55,8 +55,8 @@ export function contextoDialogo(c,t){
  return episodios.map((e,i)=>({pergunta:e.pergunta,resposta:e.resposta,data:e.data,score:sobreposicao(q,e.pergunta),i})).filter(e=>e.score>=.4).sort((a,b)=>b.score-a.score||a.i-b.i).slice(0,3);
 }
 function limparPendentes(c){if(c.nucleo)c.nucleo.pendente=null;if(c.memoriaAvancada)c.memoriaAvancada.pendente=null;if(c.linguagem)c.linguagem.pendente=null}
-export function dialogarV1(c,t){
- const d=estado(c),q=k(t),p=d.pendente;d.pendente=null;
+export function dialogarV1(c,t,svc){
+ const d=estado(c),q=k(t).replace(/\s+[.!?]+$/,""),p=d.pendente;d.pendente=null;
  if(p){
   if(/^(sim|s|confirmo|isso|correto|pode)$/.test(q)){try{ensinarDialogo(c,p.entrada,p.saida);return resposta("ensino","Guardei o exemplo de diálogo. Ele será usado no próximo treino neural.","Exemplo confirmado")}catch(e){return resposta("desconhecido",e.message,"Registro preservado")}}
   if(/^(não|nao|n|cancela|cancelar)$/.test(q))return resposta("conversa","Tudo bem. Não guardei o exemplo.","Proposta descartada");
@@ -64,7 +64,18 @@ export function dialogarV1(c,t){
  if(c.nucleo?.pendente||c.memoriaAvancada?.pendente||c.linguagem?.pendente&&c.linguagem.pendente.tipo!=="pergunta")return null;
  const m=t.match(/^quando eu disser\s+["“](.+?)["”]\s*,?\s*(?:responda|diga)\s+["“](.+?)["”]\s*[.!]?$/iu);
  if(m){try{d.pendente=validarExemplo(m[1],m[2]);limparPendentes(c);return resposta("proposta","Posso guardar este exemplo? «"+m[1]+"» → «"+m[2]+"»","Aguardando confirmação")}catch(e){return resposta("desconhecido",e.message,"Exemplo inválido")}}
- if(/^(?:escolhe|escolha|decida) (?:um )?assunto(?: para (?:a gente |nós )?conversar(?:mos)?)?[.!?]?$/.test(t.toLowerCase().trim()))return null;
+ if(/^(?:escolhe|escolha|decida) (?:um )?assunto(?: para (?:a gente |nós )?conversar(?:mos)?)?[.!?]?$/.test(t.toLowerCase().trim())){
+  const item=svc.curiosidade(c)[0];if(item)return resposta("conversa","Escolhi investigar uma lacuna dos meus conhecimentos: "+item.texto,"Iniciativa baseada em memória");
+  const tema=c.memoriaAvancada?.temas?.[0]?.tema;return resposta("conversa",tema?"Podemos continuar falando sobre "+tema+". O que mais você pode me ensinar?":"Ainda não tenho um assunto registrado. Que tal começarmos por algo que você gosta?","Iniciativa conversacional");
+ }
+ if(/^(?:o que eu (?:disse|falei) (?:antes|anteriormente)|qual foi minha (?:última|ultima) mensagem)$/.test(q)){
+  const e=c.cognicao?.episodios?.[0];return resposta("contexto",e?"Na mensagem anterior, você disse: «"+e.pergunta+"».":"Ainda não tenho uma mensagem anterior registrada.","Memória de trabalho");
+ }
+ const lembrar=t.match(/^(?:você |voce )?(?:lembra|se lembra) (?:do|da|de) (?:que eu (?:disse|falei) sobre )?(.+?)\??$/iu);
+ if(lembrar&&/\b(?:projeto|conversa|mensagem|disse|falei)\b/iu.test(lembrar[1])){
+  const e=contextoDialogo(c,lembrar[1])[0];if(e)return resposta("contexto","Encontrei esta mensagem anterior: «"+e.pergunta+"». Minha resposta foi: «"+e.resposta+"».","Recuperação de contexto",["Registro histórico, não uma nova confirmação."]);
+ }
+
  const g=t.match(/^(?:gerar resposta|modo neural)\s*:\s*(.+)$/iu);
  if(g){try{const r=gerarDialogo(c,g[1]);return resposta("geracao",r.texto?"Experimento neural (não verificado): "+r.texto:"O modelo terminou sem produzir texto.","Geração token a token",["Cobertura lexical: "+Math.round(r.cobertura*100)+"%","Saída não confirmada; não é conhecimento."])}catch(e){return resposta("desconhecido",e.message,"Modelo indisponível")}}
  return null;
@@ -87,7 +98,7 @@ export function restaurarDialogo(origem,novo){
  if(x&&typeof x==="object"){
   for(const dest of ["treino","validacao"])for(const e of (Array.isArray(x[dest])?x[dest]:[]).slice(0,dest==="treino"?64:16)){try{ensinarDialogo({conversaNeural:d},e.entrada,e.saida,dest)}catch{}}
   d.revisao=Number.isSafeInteger(x.revisao)&&x.revisao>=d.revisao&&x.revisao<1e7?x.revisao:d.revisao;
-  if(validarSequencia(x.modelo)&&d.treino.length>=2){d.modelo=JSON.parse(JSON.stringify(x.modelo));try{const v=vocabulario(d.treino,d.modelo.vocab);if(v.length===d.modelo.vocab.length&&x.treinadoEm===d.revisao)d.treinadoEm=d.revisao}catch{d.modelo=null}}
+  if(validarSequencia(x.modelo)&&d.treino.length>=2){d.modelo={versao:1,vocab:[...x.modelo.vocab],p:Object.fromEntries(Object.keys(criarSequencia().p).map(k=>[k,x.modelo.p[k].slice()])),epocas:x.modelo.epocas,perdas:x.modelo.perdas.slice(),validacao:null};try{const v=vocabulario(d.treino,d.modelo.vocab);if(v.length===d.modelo.vocab.length&&x.treinadoEm===d.revisao)d.treinadoEm=d.revisao}catch{d.modelo=null}}
   d.automatico=x.automatico===true;
  }
  novo.conversaNeural=d;
