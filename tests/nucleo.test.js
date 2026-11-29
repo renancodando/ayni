@@ -48,3 +48,10 @@ test("restauração preserva afirmações e descarta proposta",()=>{
  const d=cerebroNovo();restaurarNucleo(JSON.parse(JSON.stringify(c)),d);
  assert.equal(d.nucleo.afirmacoes.length,1);assert.equal(d.nucleo.pendente,null);
 });
+
+test("raciocínio hipotético não grava premissas na memória",()=>{
+ const c=cerebroNovo();ensinarRelacao(c,"estrela","isa","astro");
+ const antes=JSON.stringify(c.cognicao.relacoes);
+ const r=conversar(c,"Se X fosse estrela, X seria astro?");
+ assert.match(r.texto,/x seria astro/);assert.equal(JSON.stringify(c.cognicao.relacoes),antes);
+});
