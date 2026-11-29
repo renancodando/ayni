@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.7.0 | @copyright 2026 RNCWEB */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.8.0 | @copyright 2026 RNCWEB */
 // Identidade de origem: 82.78.67.87.69.66
 import {cerebroNovo,ensinar,ensinarFato,registrar,hipoteses,ensinarValidacao,ensinarTesteFinal} from "./cerebro.js";
 import {abrir,carregarSeguro,salvar,listarCopias} from "./memoria.js";
@@ -10,6 +10,7 @@ import {restaurarModular,aprenderPontes} from "./modular.js";
 import {renderModular} from "./modular-ui.js";
 import {restaurarLinguagem,resumoLinguagem,ensinarIntencao} from "./linguagem.js";
 import {montarObservatorio,montarPrevia} from "./observatorio.js";
+import {restaurarMemoriaAvancada,resumoMemoriaAvancada,buscarEpisodios} from "./memoria-avancada.js";
 
 const $=id=>document.getElementById(id);
 let c=cerebroNovo(),disponivel=false,fila=Promise.resolve(),atual;
@@ -118,7 +119,7 @@ function atualizarCuriosidade(){
   if(item){$("cog-pergunta-texto").textContent=item.texto;$("cog-pergunta-acao").textContent=item.acao==="revisar"?"Revisar":"Ensinar";$("cog-pergunta-acao").onclick=()=>responderCuriosidade(item)}
 }
 function atualizarLinguagem(){
-  const r=resumoLinguagem(c),root=$("ling-resumo"),p=$("ling-confirmacao"),proposta=r.pendente&&r.pendente.tipo!=="pergunta";
+  const r=resumoLinguagem(c),root=$("ling-resumo"),p=$("ling-confirmacao"),pendente=c.memoriaAvancada?.pendente||r.pendente,proposta=pendente&&pendente.tipo!=="pergunta";
   p.hidden=!proposta;$("ling-proposta").textContent=proposta?c.cognicao?.ultima?.texto||"Você pode confirmar ou descartar.":"";
   root.replaceChildren();
   for(const [k,v] of [["Assunto",r.topico||"Nenhum"],["Vocabulário observado",r.palavras],["Amostras de intenção",r.amostras],["Erro de treino (CE)",r.perda.toFixed(4)],["Estilo",r.estilo==="breve"?"Breve":"Natural"]]){
@@ -143,7 +144,7 @@ function atualizar({pulso=false}={}){
   $("nops").textContent=Object.values(c.operacoes).filter(o=>hipoteses(o.exemplos).length).length;
   $("nfatos").textContent=c.fatos.length+(c.cognicao?.relacoes.length||0);
   $("ntestes").textContent=c.testes.total?c.testes.acertos+"/"+c.testes.total:"0";
-  if(atual!=="cerebro"){if(atual==="modular")atualizarModular();if(atual==="cognicao")atualizarCognicao();if(atual==="conversa"){atualizarCuriosidade();atualizarLinguagem();}return}
+  if(atual!=="cerebro"){if(atual==="modular")atualizarModular();if(atual==="cognicao")atualizarCognicao();if(atual==="conversa"){atualizarLinguagem();}if(atual==="linguagem"){atualizarCuriosidade();atualizarLinguagem();}return}
   const modelos=$("modelos"),memorias=$("memorias"),historico=$("historico");
   modelos.replaceChildren();memorias.replaceChildren();historico.replaceChildren();
   for(const [nome,o] of Object.entries(c.operacoes)){
@@ -160,6 +161,19 @@ function atualizar({pulso=false}={}){
   if(!memorias.children.length)memorias.append(elemento("p","Nenhuma memória."));
   if(!historico.children.length)historico.append(elemento("p","Nenhuma experiência registrada."));
   renderMemorias(c);
+  atualizarMemoriaAvancada();
+}
+function atualizarMemoriaAvancada(){
+  const r=resumoMemoriaAvancada(c);
+  const montar=(id,titulo,itens)=>{const raiz=$(id);raiz.replaceChildren(elemento("h3",titulo));if(!itens.length)raiz.append(elemento("p","Nenhum registro."));for(const [k,v] of itens){const b=elemento("div",undefined,"registro");b.append(elemento("strong",k),elemento("p",v));raiz.append(b)}};
+  montar("mem-avancada-temas","Assuntos consolidados",r.temas.map(t=>[t.tema,t.visitas+" experiências · "+t.aprendizados+" aprendizados confirmados"]));
+  montar("mem-avancada-sinonimos","Associações confirmadas",r.sinonimos.map(t=>[t.alias,t.alvo]));
+  montar("mem-avancada-revisoes","Revisões confirmadas",r.revisoes.map(t=>[t.pergunta,"Antes: "+t.anterior+" · Atual: "+t.atual]));
+  const raiz=$("mem-avancada-episodios");
+  raiz.replaceChildren(elemento("h3","Arquivo de experiências · "+r.episodios));
+  const campo=elemento("input");campo.type="search";campo.placeholder="Buscar assunto nas experiências";campo.setAttribute("aria-label","Buscar assunto nas experiências");
+  const lista=elemento("div");campo.addEventListener("input",()=>{lista.replaceChildren();for(const e of buscarEpisodios(c,campo.value,8)){const b=elemento("div",undefined,"registro");b.append(elemento("small",new Date(e.data).toLocaleString("pt-BR")),elemento("strong",e.pergunta),elemento("p",e.resposta));lista.append(b)}if(campo.value&&!lista.children.length)lista.append(elemento("p","Nenhum resultado."))});
+  raiz.append(campo,lista);
 }
 function feedback(box,res){
   if(res.tipo!=="inferencia")return;
@@ -181,7 +195,16 @@ function feedback(box,res){
 }
 function enviarMensagem(t){
   t=String(t).trim().slice(0,300);if(!t)return;
-  mensagem("Você",t);let res;try{res=conversar(c,t)}catch(err){res={texto:"Não consegui processar: "+err.message,tipo:"desconhecido"}}const box=mensagem("Ayni",res.texto);if(res.nivel)box.append(elemento("small",res.nivel,"cog-etiqueta"));if(res.detalhes?.length){const d=elemento("details",undefined,"resposta-prova");d.append(elemento("summary","Ver raciocínio"));for(const passo of res.detalhes)d.append(elemento("p",passo));box.append(d)}feedback(box,res);$("texto").value="";$("mensagens").scrollTop=$("mensagens").scrollHeight;persistir({pulso:true});
+  mensagem("Você",t);
+  const status=$("ayni-estado-conversa");
+  status.textContent="Processando sua mensagem";status.dataset.reacao="processando";
+  let res;
+  try{res=conversar(c,t)}catch(err){res={texto:"Não consegui processar: "+err.message,tipo:"desconhecido"}}
+  const box=mensagem("Ayni",res.texto);
+  if(res.tipo==="inferencia")feedback(box,res);
+  const reacao=res.tipo==="ensino"?"aprendizado":res.tipo==="proposta"?"confirmacao":res.tipo==="desconhecido"?"duvida":"pronta";
+  status.dataset.reacao=reacao;status.textContent={aprendizado:"Aprendi algo novo",confirmacao:"Aguardando sua confirmação",duvida:"Explorando o assunto",pronta:"Pronta para conversar"}[reacao];
+  $("texto").value="";$("mensagens").scrollTop=$("mensagens").scrollHeight;persistir({pulso:true});
 }
 $("pergunta").addEventListener("submit",e=>{e.preventDefault();enviarMensagem($("texto").value)});
 $("ling-sim").onclick=()=>enviarMensagem("Sim");
@@ -223,6 +246,7 @@ function validar(d){
   restaurarCognicao(d,novo);
   restaurarModular(d,novo);
   restaurarLinguagem(d,novo);
+  restaurarMemoriaAvancada(d,novo);
   return novo;
 }
 $("importar").addEventListener("click",()=>$("arquivo").click());
