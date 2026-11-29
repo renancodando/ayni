@@ -17,7 +17,7 @@ export function buscarEpisodios(c,t,limite=5){
   if(!ts.size)return [];
   return d.episodios.map(e=>({e,score:e.tema===q?1:peso(ts,termos(e.tema||e.pergunta))})).filter(x=>x.score>=.5).sort((a,b)=>b.score-a.score||b.e.id-a.e.id).slice(0,Math.min(10,limite)).map(x=>({...x.e,score:x.score}));
 }
-export function instantaneoMemoria(c){return {pendente:c.memoriaAvancada?.pendente||c.linguagem?.pendente||null,proposta:c.cognicao?.ultima?.pergunta||null,fatos:c.fatos.map(f=>({chave:f.chave,pergunta:f.pergunta,resposta:f.resposta})),relacoes:(c.cognicao?.relacoes||[]).map(r=>({...r}))}}
+export function instantaneoMemoria(c){return {pendente:c.nucleo?.pendente||c.memoriaAvancada?.pendente||c.linguagem?.pendente||null,proposta:c.cognicao?.ultima?.pergunta||null,fatos:c.fatos.map(f=>({chave:f.chave,pergunta:f.pergunta,resposta:f.resposta})),relacoes:(c.cognicao?.relacoes||[]).map(r=>({...r}))}}
 export function registrarExperiencia(c,t,r,antes){
   const d=estado(c),p=antes?.pendente,confirmacao=r.tipo==="ensino"&&p&&p.tipo!=="pergunta",assunto=r.nome?null:(confirmacao?(p.tema||p.s||p.alvo||null):c.linguagem?.topico||null),agora=new Date().toISOString();
   const memoriaConsulta=/^(?:lembra|voce lembra|o que conversamos|o que falamos|quando falamos|recupere|revise|vamos revisar|quais assuntos|quais temas)/.test(chave(t));
