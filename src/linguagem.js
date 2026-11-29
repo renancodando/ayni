@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.7.0 | @copyright 2026 RNCWEB */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.8.0 | @copyright 2026 RNCWEB */
 import {normalizar,ensinarFato,ensinar,registrar} from "./cerebro.js";
 const limpa=t=>normalizar(t).replace(/[?!.]+$/,"").trim();
 const semArtigo=t=>limpa(t).replace(/^(o|a|os|as|um|uma|uns|umas)\s+/,"");
@@ -26,7 +26,7 @@ export function linguagemNova(){return {topico:null,pendente:null,estilo:"natura
 const dados=c=>c.linguagem??=linguagemNova();
 function modelo(d){
   const assinatura=JSON.stringify(d.exemplos),ant=cache.get(d);if(ant?.assinatura===assinatura)return ant;
-  const amostras=[...sementes,...d.exemplos.map(e=>[e.frase,e.intencao])].map(([t,k])=>({x:vetor(t),k:classes.indexOf(k)}));
+  const amostras=[...sementes.filter(([t])=>!d.exemplos.some(e=>e.frase===t)),...d.exemplos.map(e=>[e.frase,e.intencao])].map(([t,k])=>({x:vetor(t),k:classes.indexOf(k)}));
   const w=classes.map(()=>Array(largura).fill(0)),b=classes.map(()=>0),perdas=[];
   for(let ep=0;ep<65;ep++){
     let perda=0;
@@ -48,8 +48,17 @@ export function ensinarIntencao(c,t,intencao){
   const d=dados(c),frase=limpa(t);
   if(!frase||frase.length>120||!classes.includes(intencao))throw Error("Frase ou intenção inválida.");
   const antigo=d.exemplos.find(e=>e.frase===frase);
-  if(antigo)antigo.intencao=intencao;else{if(d.exemplos.length>=100)throw Error("Limite de cem exemplos de intenção.");d.exemplos.push({frase,intencao})}
-  cache.delete(d);d.ultima=null;registrar(c,"Linguagem","Intenção confirmada: "+frase+" → "+intencao);return classificar(c,frase);
+  if(!antigo&&d.exemplos.length>=100)throw Error("Limite de cem exemplos de intenção.");
+  const anterior=modelo(d),candidato={...d,exemplos:d.exemplos.map(e=>({...e}))};
+  const ex=candidato.exemplos.find(e=>e.frase===frase);if(ex)ex.intencao=intencao;else candidato.exemplos.push({frase,intencao});
+  const novo=modelo(candidato);
+  const preservados=[...sementes.filter(([t])=>!d.exemplos.some(e=>e.frase===t)),...d.exemplos.map(e=>[e.frase,e.intencao])].filter(([t])=>t!==frase);
+  const aval=preservados.map(([t,k])=>{const x=vetor(t),j=classes.indexOf(k);return {antes:pontuar(anterior,x)[j],depois:pontuar(novo,x)[j]}});
+  const perda=arr=>arr.reduce((s,v)=>s-Math.log(Math.max(1e-12,v)),0)/Math.max(1,arr.length);
+  if(aval.some(v=>v.antes>=.8&&v.depois<v.antes-.2)||perda(aval.map(v=>v.depois))>perda(aval.map(v=>v.antes))+.05)throw Error("O novo exemplo degradou o reconhecimento anterior; preservei o modelo anterior. Tente uma frase mais distinta.");
+  d.exemplos=candidato.exemplos;cache.set(d,novo);d.ultima=null;
+  registrar(c,"Linguagem","Intenção confirmada: "+frase+" → "+intencao+" · "+aval.length+" exemplos anteriores reavaliados.");
+  return classificar(c,frase);
 }
 function observar(d,t){
   for(const p of new Set(termos(t).filter(w=>w.length>=2&&w.length<=40&&!["constructor","prototype","__proto__"].includes(w)))){
