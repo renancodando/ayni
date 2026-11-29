@@ -38,9 +38,10 @@ export function aceitarTreino(c,r){
  const d=estado(c);
  if(!r||r.revisao!==d.revisao||!validarSequencia(r.modelo))throw Error("Os exemplos mudaram ou o candidato é inválido. Treine novamente.");
  const v=vocabulario(d.treino,d.modelo?.vocab);if(JSON.stringify(v)!==JSON.stringify(r.modelo.vocab))throw Error("Vocabulário incompatível.");
- const treino=avaliarSequencia(r.modelo,d.treino),validacao=avaliarSequencia(r.modelo,d.validacao);
+ const treino=avaliarSequencia(r.modelo,d.treino),validacao=avaliarSequencia(r.modelo,d.validacao);if(!treino||!Number.isFinite(treino.perda))throw Error("Avaliação inválida.");
  if(d.modelo){const base=JSON.parse(JSON.stringify(d.modelo));base.vocab=v;const antes=avaliarSequencia(base,d.treino),aval=avaliarSequencia(base,d.validacao);
- if(treino.perda>antes.perda+1e-7||aval&&validacao.perda>aval.perda+.1)throw Error("Candidato rejeitado na verificação de retenção.");}
+ const anteriores=d.treino.filter(e=>[...tokens(e.entrada),...tokens(e.saida)].every(t=>d.modelo.vocab.includes(t)));const regressao=anteriores.some(e=>{const a=avaliarSequencia(base,[e]).perda,b=avaliarSequencia(r.modelo,[e]).perda;return a<.5&&b>a+.5});
+ if(regressao||treino.perda>antes.perda+1e-7||aval&&validacao.perda>aval.perda+.1)throw Error("Candidato rejeitado na verificação de retenção.");}
  d.modelo=r.modelo;d.treinadoEm=d.revisao;d.ultima=null;return {treino,validacao};
 }
 export function gerarDialogo(c,t){
@@ -85,7 +86,7 @@ export function respostaAprendida(c,t,r){
  if(r.tipo!=="desconhecido"||c.nucleo?.pendente||c.memoriaAvancada?.pendente||c.linguagem?.pendente)return r;
  const e=d.treino.find(e=>k(e.entrada)===k(t));if(e)return resposta("memoria",e.saida,"Resposta ensinada",["Exemplo confirmado pelo usuário; não é geração neural."]);
  if(!d.automatico||!d.modelo||d.treinadoEm!==d.revisao||!d.validacao.length)return r;
- const v=avaliarSequencia(d.modelo,d.validacao);if(!v||v.perda>2.2)return r;
+ const v=avaliarSequencia(d.modelo,d.validacao),vt=d.validacao.flatMap(e=>[...tokens(e.entrada),...tokens(e.saida)]),cobertura=vt.filter(t=>d.modelo.vocab.includes(t)).length/Math.max(1,vt.length);if(!v||v.perda>2.2||cobertura<.8)return r;
  const similar=d.treino.some(e=>sobreposicao(e.entrada,t)>=.6);if(!similar)return r;
  const g=gerarDialogo(c,t);if(g.cobertura<.8||!g.terminou||!g.texto)return r;
  return resposta("geracao","Experimento neural (não verificado): "+g.texto,"Geração local",["Saída neural experimental, não um fato."]);
@@ -98,7 +99,7 @@ export function restaurarDialogo(origem,novo){
  if(x&&typeof x==="object"){
   for(const dest of ["treino","validacao"])for(const e of (Array.isArray(x[dest])?x[dest]:[]).slice(0,dest==="treino"?64:16)){try{ensinarDialogo({conversaNeural:d},e.entrada,e.saida,dest)}catch{}}
   d.revisao=Number.isSafeInteger(x.revisao)&&x.revisao>=d.revisao&&x.revisao<1e7?x.revisao:d.revisao;
-  if(validarSequencia(x.modelo)&&d.treino.length>=2){d.modelo={versao:1,vocab:[...x.modelo.vocab],p:Object.fromEntries(Object.keys(criarSequencia().p).map(k=>[k,x.modelo.p[k].slice()])),epocas:x.modelo.epocas,perdas:x.modelo.perdas.slice(),validacao:null};try{const v=vocabulario(d.treino,d.modelo.vocab);if(v.length===d.modelo.vocab.length&&x.treinadoEm===d.revisao)d.treinadoEm=d.revisao}catch{d.modelo=null}}
+  if(validarSequencia(x.modelo)&&d.treino.length>=2){d.modelo={versao:1,vocab:[...x.modelo.vocab],p:Object.fromEntries(Object.keys(criarSequencia().p).map(k=>[k,x.modelo.p[k].slice()])),epocas:x.modelo.epocas,perdas:x.modelo.perdas.slice(),validacao:null};try{const v=vocabulario(d.treino,d.modelo.vocab);if(v.length===d.modelo.vocab.length&&x.treinadoEm===d.revisao&&d.treino.length===x.treino?.length&&d.validacao.length===x.validacao?.length)d.treinadoEm=d.revisao}catch{d.modelo=null}}
   d.automatico=x.automatico===true;
  }
  novo.conversaNeural=d;
