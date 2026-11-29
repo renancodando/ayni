@@ -330,7 +330,8 @@ export function montarObservatorio() {
 
   return {
     atualizar(c, vista, { pulso = false } = {}) {
-      if (vista !== "conversa" && vista !== "inicio") return;
+      cerebro = c;
+      if (vista !== "linguagem" && vista !== "inicio") { ultimaVista = vista; return; }
       cerebro = c;
       const resumo = resumoLinguagem(c),
         dados = instantaneoLinguagem(c);
