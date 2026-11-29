@@ -17,12 +17,12 @@ export function buscarEpisodios(c,t,limite=5){
   if(!ts.size)return [];
   return d.episodios.map(e=>({e,score:e.tema===q?1:peso(ts,termos(e.tema||e.pergunta))})).filter(x=>x.score>=.5).sort((a,b)=>b.score-a.score||b.e.id-a.e.id).slice(0,Math.min(10,limite)).map(x=>({...x.e,score:x.score}));
 }
-export function instantaneoMemoria(c){return {fatos:c.fatos.map(f=>({chave:f.chave,pergunta:f.pergunta,resposta:f.resposta})),relacoes:(c.cognicao?.relacoes||[]).map(r=>({...r}))}}
+export function instantaneoMemoria(c){return {pendente:c.memoriaAvancada?.pendente||c.linguagem?.pendente||null,proposta:c.cognicao?.ultima?.pergunta||null,fatos:c.fatos.map(f=>({chave:f.chave,pergunta:f.pergunta,resposta:f.resposta})),relacoes:(c.cognicao?.relacoes||[]).map(r=>({...r}))}}
 export function registrarExperiencia(c,t,r,antes){
-  const d=estado(c),assunto=c.linguagem?.topico||null,agora=new Date().toISOString();
+  const d=estado(c),p=antes?.pendente,confirmacao=r.tipo==="ensino"&&p&&p.tipo!=="pergunta",assunto=r.nome?null:(confirmacao?(p.tema||p.s||p.alvo||null):c.linguagem?.topico||null),agora=new Date().toISOString();
   const memoriaConsulta=/^(?:lembra|voce lembra|o que conversamos|o que falamos|quando falamos|recupere|revise|vamos revisar|quais assuntos|quais temas)/.test(chave(t));
   if(!memoriaConsulta&&!["proposta","conversa","contexto"].includes(r.tipo)){
-    d.episodios.unshift({id:++d.contador,tema:valido(assunto)?assunto:null,pergunta:texto(t,300),resposta:texto(r.texto,2000),tipo:texto(r.tipo,40),data:agora});
+    d.episodios.unshift({id:++d.contador,tema:valido(assunto)?assunto:null,pergunta:texto(confirmacao&&antes.proposta?antes.proposta:t,300),resposta:texto(r.texto,2000),tipo:texto(r.tipo,40),data:agora});
     d.episodios=d.episodios.slice(0,500);
     if(valido(assunto)){
       let item=d.temas.find(e=>e.tema===assunto);
@@ -40,15 +40,15 @@ function consulta(c,svc,s){return svc.dialogar(c,"O que é "+s+"?",svc)}
 export function dialogarMemoria(c,t,svc){
   const d=estado(c),q=chave(t);
   if(d.pendente){
-    const p=d.pendente;d.pendente=null;
+    const p=d.pendente;d.pendente=null;if(c.linguagem)c.linguagem.pendente=null;
     if(/^(sim|s|confirmo|correto|pode|isso)$/.test(q)){
       if(p.tipo==="sinonimo"){
-        if(!existe(c,p.alvo)||existe(c,p.alias)||d.sinonimos.some(e=>e.alias===p.alvo)||d.sinonimos.length>=100)return resposta("desconhecido","Não posso associar esses termos sem preservar os conceitos anteriores.","Associação rejeitada");
-        const old=d.sinonimos.find(e=>e.alias===p.alias);if(old)old.alvo=p.alvo;else d.sinonimos.push({alias:p.alias,alvo:p.alvo});
+        if(!existe(c,p.alvo)||existe(c,p.alias)||d.sinonimos.some(e=>e.alias===p.alvo||e.alvo===p.alias)||d.sinonimos.length>=100&&!d.sinonimos.some(e=>e.alias===p.alias))return resposta("desconhecido","Não posso associar esses termos sem preservar os conceitos anteriores.","Associação rejeitada");
+        const old=d.sinonimos.find(e=>e.alias===p.alias);if(old)old.alvo=p.alvo;else d.sinonimos.push({alias:p.alias,alvo:p.alvo});if(c.linguagem)c.linguagem.topico=p.alvo;
         registrar(c,"Associação","Sinônimo confirmado: "+p.alias+" → "+p.alvo);
         return resposta("ensino","Combinado. Vou reconhecer "+p.alias+" como "+p.alvo+".","Associação confirmada");
       }
-      if(p.tipo==="hipotese"){try{svc.ensinarRelacao(c,p.s,"isa",p.o);return resposta("ensino","Registrei essa relação que você confirmou.","Hipótese confirmada")}catch(e){return resposta("desconhecido",e.message,"Registro preservado")}}
+      if(p.tipo==="hipotese"){try{if(svc.deduzir(c,p.s,p.o).estado==="nao"||svc.deduzir(c,p.s,p.o).estado==="contradicao")throw Error("Há uma relação conflitante. Revise antes de confirmar.");svc.ensinarRelacao(c,p.s,"isa",p.o);if(c.linguagem)c.linguagem.topico=p.s;return resposta("ensino","Registrei essa relação que você confirmou.","Hipótese confirmada")}catch(e){return resposta("desconhecido",e.message,"Registro preservado")}}
     }
     if(/^(nao|n|cancelar|cancela|nao guarde)$/.test(q))return resposta("conversa","Certo, não alterei meus conhecimentos.","Proposta descartada");
   }
@@ -61,15 +61,15 @@ export function dialogarMemoria(c,t,svc){
     return resposta("proposta","Posso usar "+a+" como outra forma de dizer "+b+"?","Aguardando confirmação");
   }
   const lembrar=q.match(/^(?:voce se lembra do que (?:falamos|conversamos) sobre|o que (?:falamos|conversamos) sobre|quando falamos de|recupere (?:a )?conversa sobre)\s+(.+)$/);
-  if(lembrar){const s=localizar(d,lembrar[1]),e=buscarEpisodios(c,s,3).filter(e=>e.tema===s);
-    if(!e.length)return resposta("desconhecido","Não encontrei uma conversa registrada sobre "+s+".","Memória episódica");
+  if(lembrar){const s=localizar(d,lembrar[1]),e=buscarEpisodios(c,s,10).filter(e=>e.tema===s).slice(0,3);if(c.linguagem)c.linguagem.pendente=null;
+    if(!e.length)return resposta("contexto","Não encontrei uma conversa registrada sobre "+s+".","Memória episódica");
     return resposta("contexto","Encontrei "+e.length+" registro(s) sobre "+s+". Em "+new Date(e[0].data).toLocaleDateString("pt-BR")+", você disse: «"+e[0].pergunta+"». Eu respondi: «"+e[0].resposta+"». Esse é um registro histórico, não uma nova confirmação do conteúdo.","Memória episódica",e.map(x=>x.data+" · "+x.pergunta+" → "+x.resposta));
   }
   if(/^(?:quais (?:assuntos|temas) (?:ja )?(?:conversamos|aprendemos|estudamos)|o que ja aprendemos juntos)$/.test(q)){
     const nomes=d.temas.slice(0,8).map(x=>x.tema);return resposta("contexto",nomes.length?"Já conversamos sobre "+nomes.join(", ")+".":"Ainda não tenho assuntos registrados.","Consolidação por assunto");
   }
   if(/^(?:vamos revisar|o que devo ensinar|o que voce quer aprender|o que precisamos revisar|tem alguma pergunta)$/.test(q)){
-    const item=svc.curiosidade(c)[0];return resposta("conversa",item?item.texto:"Não encontrei uma dúvida pendente. Podemos explorar um conceito novo.","Revisão e curiosidade");
+    if(c.linguagem)c.linguagem.pendente=null;const item=svc.curiosidade(c)[0];return resposta("conversa",item?item.texto:"Não encontrei uma dúvida pendente. Podemos explorar um conceito novo.","Revisão e curiosidade");
   }
   const revisao=q.match(/^o que mudou (?:na|sobre a|sobre) (?:definicao de\s+)?(.+)$/);
   if(revisao){const s=tema(revisao[1]),r=d.revisoes.find(e=>tema(chave(e.pergunta).replace(/^o que e\s+/,""))===s);return resposta("contexto",r?"Antes eu guardava «"+r.anterior+"». Depois da sua correção, passei a guardar «"+r.atual+"».":"Não encontrei revisões registradas sobre "+s+".","Histórico de correções")}
