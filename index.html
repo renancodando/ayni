@@ -7,7 +7,7 @@
     <meta name="author" content="RNCWEB — Renan Pereira Fabres" />
     <meta name="copyright" content="2026 RNCWEB" />
     <meta name="application-name" content="Ayni" />
-    <meta name="version" content="0.8.0" />
+    <meta name="version" content="0.9.0" />
     <meta name="date" content="2026-11-28" />
     <meta
       name="description"
@@ -186,7 +186,7 @@
           </button>
         </div>
         <div class="topo-estudio" id="topo-estudio" hidden>
-          <span class="edicao">Estúdio neural <small>v0.8.0</small></span
+          <span class="edicao">Estúdio neural <small>v0.9.0</small></span
           ><span id="estado" class="status-local" role="status"
             >Abrindo memória…</span
           ><a class="botao topo-voltar" href="#inicio"
@@ -661,6 +661,7 @@
               <use href="#i-memoria" /></svg
             ><span>Memória</span></a
           >
+          <a href="#investigacao" data-painel="investigacao"><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg><span>Investigação</span></a>
           <a href="#cognicao" data-painel="cognicao"
             ><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg
             ><span>Cognição</span></a
@@ -1124,6 +1125,16 @@
                 ><button class="primario">Aprender relação</button>
               </form>
             </article>
+          </div>
+        </section>
+        <section id="investigacao" class="painel" hidden aria-labelledby="nuc-titulo">
+          <div class="titulo"><div class="rotulo">NÚCLEO / 0.9</div><h2 id="nuc-titulo">Investigação e aprendizagem</h2><p>Lacunas reais, hipóteses verificáveis e objetivos derivados dos conhecimentos registrados.</p></div>
+          <div class="cog-metricas" id="nuc-metricas"></div>
+          <div class="cog-grid nuc-grid">
+            <article class="superficie"><div class="secao-cab"><span>01</span><h3>Plano de aprendizagem</h3></div><form id="nuc-foco"><label>Priorizar assunto<input id="nuc-assunto" maxlength="100" required placeholder="Ex.: astronomia"></label><button class="primario">Propor objetivo</button></form><div id="nuc-plano"></div><button id="nuc-perguntar" type="button">Explorar próxima lacuna</button></article>
+            <article class="superficie"><div class="secao-cab"><span>02</span><h3>Memória associativa ativa</h3></div><p>Seis passos de propagação sobre relações e transições realmente observadas. Não são impulsos biológicos.</p><div id="nuc-ativacao"></div><div id="nuc-transicoes"></div></article>
+            <article class="superficie"><div class="secao-cab"><span>03</span><h3>Propriedades e causalidade</h3></div><p>Afirmações confirmadas e revisões; causalidade indireta permanece hipótese.</p><div id="nuc-afirmacoes"></div></article>
+            <article class="superficie"><div class="secao-cab"><span>04</span><h3>Autoavaliação e feedback</h3></div><button id="nuc-avaliar" type="button">Avaliar testes reservados</button><div id="nuc-feedback"></div></article>
           </div>
         </section>
         <section id="cognicao" class="painel" hidden>
