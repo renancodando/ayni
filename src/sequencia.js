@@ -78,10 +78,15 @@ export function avaliarSequencia(m,exemplos){
  for(const e of exemplos){const f=frente(m,e.entrada,e.saida);perda+=f.perda;n+=f.contagem}
  return {perda:perda/n,tokens:n,perplexidade:Math.exp(Math.min(50,perda/n))};
 }
-export function treinarEpoca(m,exemplos,lr=.12){
+const otimizadores=new WeakMap();
+export function treinarEpoca(m,exemplos,lr=.012){
  if(!exemplos.length)throw Error("Ensine exemplos antes de treinar.");
- for(let i=0;i<exemplos.length;i++){const e=exemplos[(i+m.epocas)%exemplos.length],r=gradienteSequencia(m,e.entrada,e.saida),norm=Math.sqrt(Object.values(r.g).reduce((s,a)=>s+dot(a,a),0)),escala=lr*Math.min(1,5/Math.max(1e-9,norm))/Math.sqrt(r.contagem);
-  for(const [k,a] of Object.entries(r.g))for(let j=0;j<a.length;j++)m.p[k][j]-=escala*a[j];
+ let opt=otimizadores.get(m);
+ if(!opt){opt={passo:0,media:Object.fromEntries(Object.entries(formas).map(([k,n])=>[k,zero(n)])),variancia:Object.fromEntries(Object.entries(formas).map(([k,n])=>[k,zero(n)]))};otimizadores.set(m,opt)}
+ for(let i=0;i<exemplos.length;i++){
+  const e=exemplos[(i+m.epocas)%exemplos.length],r=gradienteSequencia(m,e.entrada,e.saida),norm=Math.sqrt(Object.values(r.g).reduce((s,a)=>s+dot(a,a),0)),escala=Math.min(1,5/Math.max(1e-9,norm))/r.contagem;
+  opt.passo++;const c1=1-.9**opt.passo,c2=1-.999**opt.passo;
+  for(const [k,a] of Object.entries(r.g))for(let j=0;j<a.length;j++){const v=a[j]*escala;opt.media[k][j]=.9*opt.media[k][j]+.1*v;opt.variancia[k][j]=.999*opt.variancia[k][j]+.001*v*v;m.p[k][j]-=lr*(opt.media[k][j]/c1)/(Math.sqrt(opt.variancia[k][j]/c2)+1e-8)}
  }
  m.epocas++;const a=avaliarSequencia(m,exemplos);m.perdas.push(a.perda);m.perdas=m.perdas.slice(-150);return a;
 }
