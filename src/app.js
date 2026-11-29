@@ -1,4 +1,4 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.9.0 | @copyright 2026 RNCWEB */
+/** @author RNCWEB — Renan Pereira Fabres | @version 1.0.0 | @copyright 2026 RNCWEB */
 // Identidade de origem: 82.78.67.87.69.66
 import {cerebroNovo,ensinar,ensinarFato,registrar,hipoteses,ensinarValidacao,ensinarTesteFinal} from "./cerebro.js";
 import {abrir,carregarSeguro,salvar,listarCopias} from "./memoria.js";
@@ -11,6 +11,7 @@ import {renderModular} from "./modular-ui.js";
 import {restaurarLinguagem,resumoLinguagem,ensinarIntencao} from "./linguagem.js";
 import {montarObservatorio,montarPrevia} from "./observatorio.js";
 import {resumoNucleo,restaurarNucleo} from "./nucleo.js";
+import {dadosDialogo,ensinarDialogo,resumoDialogo,restaurarDialogo,aceitarTreino,gerarDialogo,configurarGeracao} from "./dialogo-neural.js";
 import {restaurarMemoriaAvancada,resumoMemoriaAvancada,buscarEpisodios} from "./memoria-avancada.js";
 
 const $=id=>document.getElementById(id);
@@ -120,7 +121,7 @@ function atualizarCuriosidade(){
   if(item){$("cog-pergunta-texto").textContent=item.texto;$("cog-pergunta-acao").textContent=item.acao==="revisar"?"Revisar":"Ensinar";$("cog-pergunta-acao").onclick=()=>responderCuriosidade(item)}
 }
 function atualizarLinguagem(){
-  const r=resumoLinguagem(c),root=$("ling-resumo"),p=$("ling-confirmacao"),pendente=c.nucleo?.pendente||c.memoriaAvancada?.pendente||r.pendente,proposta=pendente&&!["pergunta","solicitar-propriedade"].includes(pendente.tipo);
+  const r=resumoLinguagem(c),root=$("ling-resumo"),p=$("ling-confirmacao"),pendente=c.conversaNeural?.pendente||c.nucleo?.pendente||c.memoriaAvancada?.pendente||r.pendente,proposta=pendente&&!["pergunta","solicitar-propriedade"].includes(pendente.tipo);
   p.hidden=!proposta;$("ling-proposta").textContent=proposta?c.cognicao?.ultima?.texto||"Você pode confirmar ou descartar.":"";
   root.replaceChildren();
   for(const [k,v] of [["Assunto",r.topico||"Nenhum"],["Vocabulário observado",r.palavras],["Amostras de intenção",r.amostras],["Erro de treino (CE)",r.perda.toFixed(4)],["Estilo",r.estilo==="breve"?"Breve":"Natural"]]){
@@ -145,7 +146,7 @@ function atualizar({pulso=false}={}){
   $("nops").textContent=Object.values(c.operacoes).filter(o=>hipoteses(o.exemplos).length).length;
   $("nfatos").textContent=c.fatos.length+(c.cognicao?.relacoes.length||0);
   $("ntestes").textContent=c.testes.total?c.testes.acertos+"/"+c.testes.total:"0";
-  if(atual!=="cerebro"){if(atual==="investigacao")atualizarNucleo();if(atual==="modular")atualizarModular();if(atual==="cognicao")atualizarCognicao();if(atual==="conversa"){atualizarLinguagem();}if(atual==="linguagem"){atualizarCuriosidade();atualizarLinguagem();}return}
+  if(atual!=="cerebro"){if(atual==="motor")atualizarMotor();if(atual==="investigacao")atualizarNucleo();if(atual==="modular")atualizarModular();if(atual==="cognicao")atualizarCognicao();if(atual==="conversa"){atualizarLinguagem();}if(atual==="linguagem"){atualizarCuriosidade();atualizarLinguagem();}return}
   const modelos=$("modelos"),memorias=$("memorias"),historico=$("historico");
   modelos.replaceChildren();memorias.replaceChildren();historico.replaceChildren();
   for(const [nome,o] of Object.entries(c.operacoes)){
@@ -164,6 +165,26 @@ function atualizar({pulso=false}={}){
   renderMemorias(c);
   atualizarMemoriaAvancada();
 }
+let motorWorker=null;
+function atualizarMotor(){
+ const d=dadosDialogo(c),r=resumoDialogo(c),met=$("motor-metricas");met.replaceChildren();
+ for(const [k,v] of [["Exemplos de treino",r.treino],["Validação",r.validacao],["Épocas",r.epocas],["Vocabulário",r.vocabulario],["Parâmetros alocados",r.dimensoes.parametros],["Unidades recorrentes",r.dimensoes.recorrencia]]){const b=elemento("div",undefined,"superficie");b.append(elemento("small",k),elemento("strong",String(v)));met.append(b)}
+ $("motor-auto").checked=r.automatico;$("motor-treinar").disabled=!!motorWorker;$("motor-parar").disabled=!motorWorker;
+ const ex=$("motor-exemplos");ex.replaceChildren();for(const [dest,label] of [["treino","Treino"],["validacao","Validação"]])for(const e of d[dest].slice(-6).reverse()){const b=elemento("div",undefined,"registro");b.append(elemento("small",label),elemento("strong",e.entrada),elemento("p",e.saida));ex.append(b)}
+ const perdas=$("motor-perdas");perdas.replaceChildren();
+ if(r.perdas.length){perdas.append(elemento("p","Perda média de treino (entropia cruzada): "+r.perdas.at(-1).toFixed(4)));const max=Math.max(...r.perdas,1e-6),graf=elemento("div",undefined,"motor-grafico");for(const v of r.perdas.slice(-40)){const b=elemento("span");b.style.height=(v/max*100)+"%";b.title=v.toFixed(4);graf.append(b)}perdas.append(graf)}
+ if(r.avaliacao)perdas.append(elemento("p","Validação reservada: perda "+r.avaliacao.perda.toFixed(4)+" · perplexidade "+r.avaliacao.perplexidade.toFixed(2)+" · "+r.avaliacao.tokens+" tokens (inclui desconhecidos)."));
+ if(r.treinadoEm!==r.revisao)perdas.append(elemento("p","Os exemplos mudaram; o modelo precisa de novo treino."));
+ const out=$("motor-geracao"),at=$("motor-atencao");out.replaceChildren();at.replaceChildren();
+ if(r.ultima){const u=r.ultima;out.append(elemento("strong",u.texto||"Sem texto gerado."),elemento("p","Cobertura lexical "+Math.round(u.cobertura*100)+"% · "+(u.terminou?"Fim produzido":"Limite de tokens atingido")));for(const t of u.trilha.slice(0,16)){const b=elemento("div",undefined,"registro");b.append(elemento("strong",t.token+" · "+(t.peso*100).toFixed(2)+"%"),elemento("p",t.atencao.map((v,i)=>u.entrada[i]+": "+(v*100).toFixed(1)+"%").join(" · ")),elemento("p","Estado GRU: "+t.estado.map(v=>v.toFixed(2)).join(" ")));at.append(b)}}
+}
+function pararMotor(msg){if(motorWorker){motorWorker.terminate();motorWorker=null}$("motor-status").textContent=msg;atualizarMotor()}
+$("motor-exemplo").addEventListener("submit",e=>{e.preventDefault();try{ensinarDialogo(c,$("motor-entrada").value,$("motor-saida").value,$("motor-destino").value);$("motor-entrada").value="";$("motor-saida").value="";$("motor-status").textContent="Exemplo guardado.";persistir()}catch(err){$("motor-status").textContent=err.message}});
+$("motor-curriculo").onclick=()=>{if(!confirm("Adicionar exemplos sociais escritos manualmente? Não são pesos pré-treinados."))return;const d=dadosDialogo(c);const pares=[["oi","Oi! Que bom conversar com você."],["olá","Olá! Como você está?"],["bom dia","Bom dia! Como está seu dia?"],["tudo bem","Estou pronta para conversar. E você?"],["estou cansado","Podemos conversar sobre algo tranquilo."],["estou bem","Que bom! Sobre o que vamos conversar?"],["obrigado","De nada!"],["até logo","Até logo!"],["quero conversar","Claro! Qual assunto você gosta?"],["quero aprender","Vamos aprender juntos."]];const copia=structuredClone(d);try{for(const [q,r] of pares)if(![...copia.treino,...copia.validacao].some(e=>e.entrada.toLowerCase()===q))ensinarDialogo({conversaNeural:copia},q,r);c.conversaNeural=copia;$("motor-status").textContent="Exemplos iniciais guardados. Reserve exemplos diferentes e treine.";persistir()}catch(e){$("motor-status").textContent=e.message}};
+$("motor-treino").addEventListener("submit",e=>{e.preventDefault();if(motorWorker)return;const origem=c,d=structuredClone(dadosDialogo(c));if(d.treino.length<2){$("motor-status").textContent="Ensine pelo menos dois exemplos.";return}try{motorWorker=new Worker(new URL("./dialogo-worker.js",import.meta.url),{type:"module"});const worker=motorWorker;worker.onmessage=ev=>{if(motorWorker!==worker)return;const m=ev.data;if(m.tipo==="progresso"){$("motor-progresso").value=m.epoca/m.total;$("motor-status").textContent="Época "+m.epoca+"/"+m.total+" · perda "+m.perda.toFixed(4);return}if(m.tipo==="concluido"){try{if(c!==origem)throw Error("A memória foi substituída.");const r=aceitarTreino(c,m.resultado);pararMotor("Modelo aceito · perda "+r.treino.perda.toFixed(4));persistir({checkpoint:true})}catch(err){pararMotor(err.message)}}else pararMotor(m.mensagem||"Treino interrompido.")};worker.onerror=()=>pararMotor("Não foi possível treinar no Web Worker.");$("motor-progresso").value=0;worker.postMessage({dados:d,epocas:$("motor-epocas").valueAsNumber});atualizarMotor()}catch(err){pararMotor(err.message)}});
+$("motor-parar").onclick=()=>pararMotor("Treino interrompido. Modelo anterior preservado.");
+$("motor-auto").onchange=e=>{configurarGeracao(c,e.target.checked);persistir()};
+$("motor-gerar").addEventListener("submit",e=>{e.preventDefault();try{gerarDialogo(c,$("motor-prompt").value);atualizarMotor()}catch(err){$("motor-geracao").textContent=err.message}});
 function atualizarNucleo(){
   const r=resumoNucleo(c,{curiosidade,deduzir,resolver,consultarIntegrado});
   const met=$("nuc-metricas");met.replaceChildren();
@@ -265,6 +286,7 @@ function validar(d){
   restaurarLinguagem(d,novo);
   restaurarMemoriaAvancada(d,novo);
   restaurarNucleo(d,novo);
+  restaurarDialogo(d,novo);
   return novo;
 }
 $("importar").addEventListener("click",()=>$("arquivo").click());
