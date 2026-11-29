@@ -1,5 +1,5 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.7.0
+ * @version 0.8.0
  * @copyright 2026 RNCWEB
  * @project rncweb.ayni
  */
@@ -7,6 +7,7 @@ import {normalizar,consultar,perguntar,hipoteses,avaliarHipotese,registrar} from
 import {frente,avaliarValidacao,validarRede} from "./rede.js";
 import {consultarPonte,registrarFluxo} from "./modular.js";
 import {dialogar,definicaoConfirmada} from "./linguagem.js";
+import {dialogarMemoria,instantaneoMemoria,registrarExperiencia} from "./memoria-avancada.js";
 
 export function cognicaoNova(){return {relacoes:[],duvidas:[],episodios:[],ultima:null}}
 const dados=c=>c.cognicao??=cognicaoNova();
@@ -168,8 +169,8 @@ export function resolver(c,t,{aprender=false}={}){
   return {...base,nivel:base.tipo==="memoria"?"Memória textual":"Conhecimento insuficiente"};
 }
 export function conversar(c,t){
-  const anterior=c.modular?.contexto,q=limpo(t);
-  let r=dialogar(c,t,{resolver,ensinarRelacao,deduzir}),contextoUsado=false;
+  const anterior=c.modular?.contexto,q=limpo(t),antes=instantaneoMemoria(c),svc={resolver,ensinarRelacao,deduzir,dialogar,curiosidade};
+  let r=dialogarMemoria(c,t,svc)||dialogar(c,t,svc),contextoUsado=false;
   if(r){contextoUsado=r.detalhes?.some(e=>e.startsWith("Contexto:"))||false;}
   else if(/^(ultimo resultado|qual foi o ultimo resultado|repita o ultimo resultado)$/.test(q)){
     r=anterior?{tipo:"contexto",valor:anterior.valor,texto:"O último resultado foi "+anterior.valor+".",nivel:"Memória temporal",detalhes:[anterior.texto]}:{tipo:"desconhecido",texto:"Ainda não tenho um resultado numérico anterior."};contextoUsado=!!anterior;
@@ -183,6 +184,7 @@ export function conversar(c,t){
     if(r.tipo==="desconhecido"&&r.texto.startsWith("Ainda não sei responder."))r={...r,texto:"Ainda não sei responder a isso. Pode me explicar de outra maneira?"};
     if(contextoUsado)r={...r,detalhes:["Memória temporal: reutilizei "+anterior.valor+".",...(r.detalhes||[])]};
   }
+  registrarExperiencia(c,t,r,antes);
   registrarFluxo(c,t,r,contextoUsado);
   const d=dados(c);
   if(r.tipo==="contradicao"||(r.tipo==="desconhecido"&&(/\?$/.test(t.trim())||/^(calcule|quanto|qual|quem|como|onde|quando|por que|o que)\b/.test(limpo(t))||t.includes("("))))registrarDuvida(c,t);
