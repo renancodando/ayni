@@ -2113,3 +2113,12 @@ body[data-vista="estudio"] .topo-conteudo {
 .nuc-barra small{font-variant-numeric:tabular-nums;text-align:right}
 #nuc-plano,#nuc-afirmacoes,#nuc-feedback,#nuc-transicoes{max-height:440px;overflow:auto;margin:10px 0}
 @media(max-width:850px){.nuc-grid{grid-template-columns:minmax(0,1fr)}}
+
+#motor .nuc-grid textarea{width:100%;min-width:0;resize:vertical}
+#motor .motor-check{display:flex;align-items:flex-start;gap:9px;margin-top:15px}
+#motor .motor-check input{width:auto;flex:none}
+#motor-progresso{width:100%;margin-top:12px;accent-color:var(--menta)}
+#motor-exemplos,#motor-atencao{max-height:440px;overflow:auto;margin-top:12px}
+.motor-grafico{display:flex;align-items:flex-end;gap:2px;height:82px;margin:10px 0;border-bottom:1px solid #35515a}
+.motor-grafico span{flex:1;min-width:2px;background:var(--menta);opacity:.85}
+#motor-geracao{overflow-wrap:anywhere;margin:12px 0}
