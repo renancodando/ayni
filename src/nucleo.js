@@ -135,6 +135,13 @@ export function dialogarNucleo(c,t,svc){
   }
   const comparacao=q.match(/^(?:compare|qual (?:e )?a (?:diferenca|semelhanca) entre)\s+(.+?)\s+(?:e|com)\s+(.+)$/)||q.match(/^o que (.+?) tem em comum com (.+)$/);
   if(comparacao){const a=nome(c,comparacao[1]),b=nome(c,comparacao[2]);if(!valido(a)||!valido(b))return null;const r=compararConceitos(c,a,b);return resposta("deducao",(r.comuns.length||r.categorias.length?"Em comum, encontrei "+[...r.categorias.map(x=>"categoria "+x),...r.comuns].join(", ")+". ":"Não encontrei semelhanças confirmadas. ")+(r.somenteA.length?a+": "+r.somenteA.join(", ")+". ":"")+(r.somenteB.length?b+": "+r.somenteB.join(", ")+". ":"")+"A ausência de um registro não prova uma diferença real.","Comparação de evidências")}
+  const hipotetico=q.match(/^se (.+?) fosse (.+?), (.+?) seria (.+)$/);
+  if(hipotetico){
+    const [s,classe,x,alvo]=hipotetico.slice(1).map(v=>nome(c,v));if(![s,classe,x,alvo].every(valido)||s===classe)return null;
+    const simulado={cognicao:{relacoes:[...(c.cognicao?.relacoes||[]).map(r=>({...r})),{s,o:classe,tipo:"isa"}]}};
+    const r=svc.deduzir(simulado,x,alvo);
+    return resposta("deducao","Nesse cenário hipotético, "+(r.estado==="sim"?x+" seria "+alvo+".":r.estado==="nao"?x+" não seria "+alvo+".":r.estado==="contradicao"?"as premissas seriam conflitantes.":"não há informações suficientes para concluir.")+" Não alterei a memória.","Simulação de premissas",["Premissa temporária: "+s+" é "+classe,...(r.positivo||[]).map(e=>e.s+" é "+e.o),...(r.negativo||[]).map(e=>e.s+" não é "+e.o)]);
+  }
   const hip=q.match(/^(?:quais propriedades (?:podem ser comuns a|devo investigar em)|formule uma hipotese sobre|o que pode ser verdade sobre)\s+(.+)$/);
   if(hip){const h=induzir(c,hip[1])[0];if(!h)return resposta("desconhecido","Preciso de pelo menos dois exemplos compatíveis, sem contraexemplo registrado.","Evidência insuficiente");return pendente(c,{tipo:"afirmacao",s:h.categoria,t:"propriedade",o:h.propriedade,positivo:true},"Entre "+h.total+" membros registrados de "+h.categoria+", "+h.sim.length+" possuem "+h.propriedade+". É uma hipótese, não uma prova. Você confirma para a categoria?")}
   const causal=q.match(/^(?:por que (.+?) causa (.+?)|(.+?) (?:causa|provoca) (.+?))$/);
@@ -175,4 +182,5 @@ export function restaurarNucleo(origem,novo){
     d.perguntadas=lista(x.perguntadas,200).filter(v=>typeof v==="string"&&v.length<=350);
   }
   novo.nucleo=d;
+  if(valido(novo.linguagem?.topico))d.memoriaAtiva=ativarAssociacoes(novo,[novo.linguagem.topico]).ativos;
 }
