@@ -120,7 +120,7 @@ function atualizarCuriosidade(){
   if(item){$("cog-pergunta-texto").textContent=item.texto;$("cog-pergunta-acao").textContent=item.acao==="revisar"?"Revisar":"Ensinar";$("cog-pergunta-acao").onclick=()=>responderCuriosidade(item)}
 }
 function atualizarLinguagem(){
-  const r=resumoLinguagem(c),root=$("ling-resumo"),p=$("ling-confirmacao"),pendente=c.nucleo?.pendente||c.memoriaAvancada?.pendente||r.pendente,proposta=pendente&&pendente.tipo!=="pergunta";
+  const r=resumoLinguagem(c),root=$("ling-resumo"),p=$("ling-confirmacao"),pendente=c.nucleo?.pendente||c.memoriaAvancada?.pendente||r.pendente,proposta=pendente&&!["pergunta","solicitar-propriedade"].includes(pendente.tipo);
   p.hidden=!proposta;$("ling-proposta").textContent=proposta?c.cognicao?.ultima?.texto||"Você pode confirmar ou descartar.":"";
   root.replaceChildren();
   for(const [k,v] of [["Assunto",r.topico||"Nenhum"],["Vocabulário observado",r.palavras],["Amostras de intenção",r.amostras],["Erro de treino (CE)",r.perda.toFixed(4)],["Estilo",r.estilo==="breve"?"Breve":"Natural"]]){
