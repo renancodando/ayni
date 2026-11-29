@@ -1,13 +1,13 @@
 {
   "projectId": "rncweb.ayni",
   "name": "Ayni",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "author": {
     "name": "Renan Pereira Fabres",
     "organization": "RNCWEB"
   },
   "copyright": "© 2026 RNCWEB",
-  "updated": "2026-11-28",
+  "updated": "2026-11-29",
   "language": "pt-BR",
   "repository": "https://github.com/renancodando/ayni",
   "runtime": "browser",
