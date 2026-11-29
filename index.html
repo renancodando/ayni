@@ -7,7 +7,7 @@
     <meta name="author" content="RNCWEB — Renan Pereira Fabres" />
     <meta name="copyright" content="2026 RNCWEB" />
     <meta name="application-name" content="Ayni" />
-    <meta name="version" content="0.7.0" />
+    <meta name="version" content="0.8.0" />
     <meta name="date" content="2026-11-28" />
     <meta
       name="description"
@@ -186,7 +186,7 @@
           </button>
         </div>
         <div class="topo-estudio" id="topo-estudio" hidden>
-          <span class="edicao">Estúdio neural <small>v0.7.0</small></span
+          <span class="edicao">Estúdio neural <small>v0.8.0</small></span
           ><span id="estado" class="status-local" role="status"
             >Abrindo memória…</span
           ><a class="botao topo-voltar" href="#inicio"
@@ -650,6 +650,7 @@
               <use href="#i-cerebro" /></svg
             ><span>Cérebro global</span></a
           >
+          <a href="#linguagem" data-painel="linguagem"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Linguagem</span></a>
           <a href="#laboratorio" data-painel="laboratorio"
             ><svg class="icone" aria-hidden="true"><use href="#i-lab" /></svg
             ><span>Laboratório</span></a
@@ -709,24 +710,6 @@
           hidden
           aria-labelledby="titulo-conversa"
         >
-          <nav class="atalhos-estudio" aria-label="Ir para área da conversa">
-            <button data-ir-para="chat" type="button">
-              <svg class="icone" aria-hidden="true">
-                <use href="#i-conversa" />
-              </svg>
-              Conversa</button
-            ><button data-ir-para="mapa-conversa" type="button">
-              <svg class="icone" aria-hidden="true">
-                <use href="#i-cerebro" />
-              </svg>
-              Rede</button
-            ><button data-ir-para="contexto-conversa" type="button">
-              <svg class="icone" aria-hidden="true">
-                <use href="#i-memoria" />
-              </svg>
-              Contexto
-            </button>
-          </nav>
           <article class="chat instrumento" id="chat">
             <div class="cab-instrumento">
               <span class="selo-instrumento"
@@ -735,7 +718,7 @@
               ></span>
               <div>
                 <h1 id="titulo-conversa" tabindex="-1">Conversa com Ayni</h1>
-                <p>Aprendizado por diálogo</p>
+                <p id="ayni-estado-conversa" aria-live="polite">Pronta para conversar</p>
               </div>
             </div>
             <div
@@ -758,16 +741,8 @@
                 </div>
               </div>
             </div>
-            <div id="cog-pergunta-ativa" class="curiosidade-ativa" hidden>
-              <div>
-                <small>Curiosidade do Ayni</small
-                ><strong id="cog-pergunta-texto"></strong>
-              </div>
-              <button type="button" id="cog-pergunta-acao">Ensinar</button>
-            </div>
             <div id="ling-confirmacao" class="ling-confirmacao" hidden>
-              <strong>Confirme o ensinamento</strong>
-              <p id="ling-proposta"></p>
+              <p id="ling-proposta" class="sr"></p>
               <div class="acoes">
                 <button id="ling-sim" type="button" class="primario">
                   Sim, guardar</button
@@ -775,18 +750,6 @@
               </div>
             </div>
             <div class="chat-escrever">
-              <div class="sugestoes" aria-label="Exemplos de mensagens">
-                <button type="button" data-exemplo="Oi Ayni!">
-                  Cumprimentar</button
-                ><button
-                  type="button"
-                  data-exemplo="Você sabe o que é uma estrela?"
-                >
-                  Ensinar um conceito</button
-                ><button type="button" data-exemplo="O que mais?">
-                  Continuar assunto
-                </button>
-              </div>
               <form id="pergunta">
                 <label class="sr" for="texto">Sua mensagem</label
                 ><input
@@ -807,6 +770,16 @@
               </form>
             </div>
           </article>
+        </section>
+        <section id="linguagem" class="painel" hidden aria-labelledby="titulo-linguagem">
+          <div class="titulo"><h2 id="titulo-linguagem">Linguagem e contexto</h2><p>Inspecione os sinais reais e as memórias da conversa.</p></div>
+            <div id="cog-pergunta-ativa" class="curiosidade-ativa" hidden>
+              <div>
+                <small>Curiosidade do Ayni</small
+                ><strong id="cog-pergunta-texto"></strong>
+              </div>
+              <button type="button" id="cog-pergunta-acao">Ensinar</button>
+            </div>
           <div class="instrumentos">
             <div class="coluna-rede">
               <article class="quadro-neural instrumento" id="mapa-conversa">
@@ -1296,6 +1269,8 @@
               <p>Fatos, conceitos e relações.</p>
               <div id="memorias"></div>
               <div id="mem-relacoes"></div>
+              <div id="mem-avancada-sinonimos"></div>
+              <div id="mem-avancada-revisoes"></div>
             </article>
             <article class="superficie">
               <div class="secao-cab">
@@ -1304,6 +1279,7 @@
               </div>
               <p>Conversas recentes e experiências de aprendizagem.</p>
               <div id="mem-episodios"></div>
+              <div id="mem-avancada-episodios"></div>
               <div id="historico"></div>
             </article>
             <article class="superficie">
@@ -1313,6 +1289,7 @@
               </div>
               <p>Última consulta processada.</p>
               <div id="mem-operacional"></div>
+              <div id="mem-avancada-temas"></div>
             </article>
           </div>
           <section class="superficie">
