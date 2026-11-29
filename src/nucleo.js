@@ -14,7 +14,7 @@ const estado=c=>c.nucleo??=nucleoNovo();
 const lista=(v,n)=>Array.isArray(v)?v.slice(0,n):[];
 const alias=(c,s)=>c.memoriaAvancada?.sinonimos?.find(e=>e.alias===s)?.alvo||s;
 const nome=(c,s)=>alias(c,conceito(s));
-const conhecidos=c=>new Set([...Object.keys(c.operacoes),...(c.cognicao?.relacoes||[]).flatMap(r=>[r.s,r.o]),...c.fatos.flatMap(f=>{const m=qkey(f.pergunta).match(/^(?:(?:voce )?sabe )?(?:o que (?:e|sao)|defina|qual o significado de)\s+(.+)$/);return m?[conceito(m[1])]:[]}),...estado(c).afirmacoes.map(e=>e.s)].filter(valido));
+const conhecidos=c=>new Set([...Object.keys(c.operacoes),...(c.cognicao?.relacoes||[]).flatMap(r=>[r.s,r.o]),...c.fatos.flatMap(f=>{const m=qkey(f.pergunta).match(/^(?:(?:voce )?sabe )?(?:o que (?:e|sao)|defina|qual o significado de)\s+(.+)$/);return m?[conceito(m[1])]:[]}),...estado(c).afirmacoes.flatMap(e=>e.t==="causa"?[e.s,e.o]:[e.s])].filter(valido));
 function clear(c){if(c.linguagem)c.linguagem.pendente=null;if(c.memoriaAvancada)c.memoriaAvancada.pendente=null}
 function registrarEvento(c,t,texto){registrar(c,t,texto)}
 export function guardarAfirmacao(c,s,t,o,positivo=true,{corrigir=false}={}){
@@ -95,7 +95,7 @@ function perguntaAtiva(c,svc){
   d.perguntadas.unshift(t.id);d.perguntadas=d.perguntadas.slice(0,200);d.objetivos=plano.slice(0,12).map(x=>({...x}));
   if(t.tipo==="conceito"){clear(c);const r=svc.dialogar(c,"O que é "+t.s+"?",svc)||svc.resolver(c,"O que é "+t.s+"?");if(r.tipo==="desconhecido")return r;return resposta("conversa","Você pode explicar a categoria de "+t.s+"? Já tenho: "+r.texto,"Curiosidade ativa");}
   if(t.tipo==="inducao")return pendente(c,{tipo:"afirmacao",s:t.s,t:"propriedade",o:t.o,positivo:true},t.pergunta);
-  if(t.tipo==="propriedade")return pendente(c,{tipo:"solicitar-propriedade",s:t.s},t.pergunta+" Responda com uma propriedade ou diga que não sabe.");
+  if(t.tipo==="propriedade"){clear(c);d.pendente={tipo:"solicitar-propriedade",s:t.s};return resposta("conversa",t.pergunta+" Responda com uma propriedade ou diga que não sabe.","Curiosidade ativa");}
   return resposta("conversa",t.pergunta,"Curiosidade ativa",[t.motivo]);
 }
 export function registrarCiclo(c,t,r,svc){
