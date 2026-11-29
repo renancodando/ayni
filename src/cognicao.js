@@ -1,5 +1,5 @@
 /** @author RNCWEB — Renan Pereira Fabres
- * @version 0.9.0
+ * @version 1.0.0
  * @copyright 2026 RNCWEB
  * @project rncweb.ayni
  */
@@ -9,6 +9,7 @@ import {consultarPonte,registrarFluxo} from "./modular.js";
 import {dialogar,definicaoConfirmada} from "./linguagem.js";
 import {dialogarMemoria,instantaneoMemoria,registrarExperiencia} from "./memoria-avancada.js";
 import {dialogarNucleo,registrarCiclo} from "./nucleo.js";
+import {dialogarV1,respostaAprendida} from "./dialogo-neural.js";
 
 export function cognicaoNova(){return {relacoes:[],duvidas:[],episodios:[],ultima:null}}
 const dados=c=>c.cognicao??=cognicaoNova();
@@ -171,7 +172,7 @@ export function resolver(c,t,{aprender=false}={}){
 }
 export function conversar(c,t){
   const anterior=c.modular?.contexto,q=limpo(t),antes=instantaneoMemoria(c),svc={resolver,ensinarRelacao,deduzir,dialogar,curiosidade,consultarIntegrado};
-  let r=dialogarNucleo(c,t,svc)||dialogarMemoria(c,t,svc)||dialogar(c,t,svc),contextoUsado=false;
+  let r=dialogarV1(c,t,svc)||dialogarNucleo(c,t,svc)||dialogarMemoria(c,t,svc)||dialogar(c,t,svc),contextoUsado=false;
   if(r){contextoUsado=r.detalhes?.some(e=>e.startsWith("Contexto:"))||false;}
   else if(/^(ultimo resultado|qual foi o ultimo resultado|repita o ultimo resultado)$/.test(q)){
     r=anterior?{tipo:"contexto",valor:anterior.valor,texto:"O último resultado foi "+anterior.valor+".",nivel:"Memória temporal",detalhes:[anterior.texto]}:{tipo:"desconhecido",texto:"Ainda não tenho um resultado numérico anterior."};contextoUsado=!!anterior;
@@ -185,6 +186,7 @@ export function conversar(c,t){
     if(r.tipo==="desconhecido"&&r.texto.startsWith("Ainda não sei responder."))r={...r,texto:"Ainda não sei responder a isso. Pode me explicar de outra maneira?"};
     if(contextoUsado)r={...r,detalhes:["Memória temporal: reutilizei "+anterior.valor+".",...(r.detalhes||[])]};
   }
+  r=respostaAprendida(c,t,r);
   registrarExperiencia(c,t,r,antes);
   registrarFluxo(c,t,r,contextoUsado);
   const d=dados(c);
