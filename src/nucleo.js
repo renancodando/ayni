@@ -73,6 +73,7 @@ function reconhecer(t){
 }
 function tarefas(c,svc){
   const d=estado(c),out=[],ids=new Set(),add=(tipo,s,o,prioridade,pergunta,motivo)=>{const id=chave(s,tipo,o||"");if(ids.has(id))return;ids.add(id);out.push({id,tipo,s,o,prioridade,pergunta,motivo})};
+  const feedbackVistos=new Set();for(const f of d.feedback){const k=qkey(f.pergunta);if(feedbackVistos.has(k))continue;feedbackVistos.add(k);if(!f.correto)add("feedback",k.slice(0,100),null,95,"Como devo corrigir minha resposta a «"+f.pergunta+"»?","Divergência apontada pelo usuário.");}
   if(d.foco&&!conhecidos(c).has(d.foco))add("conceito",d.foco,null,85,"O que é "+d.foco+"?","Tema escolhido ainda desconhecido.");
   for(const r of c.cognicao?.relacoes||[])if(r.tipo==="isa"&&svc.deduzir(c,r.s,r.o).estado==="contradicao")add("conflito",r.s,r.o,100,"Você confirma que "+r.s+" é "+r.o+", ou devo revisar essa classificação?","Relações incompatíveis.");
   for(const item of svc.curiosidade(c).slice(0,30)){
@@ -94,6 +95,7 @@ function perguntaAtiva(c,svc){
   d.perguntadas.unshift(t.id);d.perguntadas=d.perguntadas.slice(0,200);d.objetivos=plano.slice(0,12).map(x=>({...x}));
   if(t.tipo==="conceito"){clear(c);const r=svc.dialogar(c,"O que é "+t.s+"?",svc)||svc.resolver(c,"O que é "+t.s+"?");if(r.tipo==="desconhecido")return r;return resposta("conversa","Você pode explicar a categoria de "+t.s+"? Já tenho: "+r.texto,"Curiosidade ativa");}
   if(t.tipo==="inducao")return pendente(c,{tipo:"afirmacao",s:t.s,t:"propriedade",o:t.o,positivo:true},t.pergunta);
+  if(t.tipo==="propriedade")return pendente(c,{tipo:"solicitar-propriedade",s:t.s},t.pergunta+" Responda com uma propriedade ou diga que não sabe.");
   return resposta("conversa",t.pergunta,"Curiosidade ativa",[t.motivo]);
 }
 export function registrarCiclo(c,t,r,svc){
@@ -110,9 +112,13 @@ export function dialogarNucleo(c,t,svc){
   const d=estado(c),q=qkey(t),pergunta=t.trim().endsWith("?");
   if(d.pendente){
     const p=d.pendente;d.pendente=null;
+    if(p.tipo==="solicitar-propriedade"){
+      if(!pergunta&&!/^(?:nao sei|nao|n|sim|s|cancelar|cancela|oi|ola|claro|ok|beleza|vamos|quero|eu|voce)\b/.test(q)&&!reconhecer(t)&&predicado(q))return pendente(c,{tipo:"afirmacao",s:p.s,t:"propriedade",o:q,positivo:true},"Posso guardar que "+p.s+" possui "+q+"?");
+      if(/^(?:nao sei|nao|cancelar|cancela)$/.test(q))return resposta("conversa","Tudo bem. Vou deixar essa lacuna no plano.","Curiosidade adiada");
+    }
     if(/^(sim|s|confirmo|correto|pode|isso|claro)$/.test(q)){
       if(p.tipo==="afirmacao")try{const a=guardarAfirmacao(c,p.s,p.t,p.o,p.positivo,{corrigir:p.corrigir});if(c.linguagem)c.linguagem.topico=a.s;return resposta("ensino","Guardei esse conhecimento sobre "+a.s+".","Afirmação confirmada",[a.s+" · "+a.t+" · "+a.o])}catch(e){return resposta("desconhecido",e.message,"Memória preservada")}
-      if(p.tipo==="foco"){d.foco=p.s;d.perguntadas=[];return resposta("ensino","Vou priorizar "+p.s+" no meu plano de aprendizagem.","Objetivo confirmado")}
+      if(p.tipo==="foco"){d.foco=p.s;d.perguntadas=[];return resposta("conversa","Vou priorizar "+p.s+" no meu plano de aprendizagem.","Objetivo confirmado")}
     }
     if(/^(nao|n|cancelar|cancela|nao guarde)$/.test(q))return resposta("conversa","Tudo bem. Não alterei o conhecimento.","Proposta descartada");
   }
@@ -132,10 +138,10 @@ export function dialogarNucleo(c,t,svc){
   const hip=q.match(/^(?:quais propriedades (?:podem ser comuns a|devo investigar em)|formule uma hipotese sobre|o que pode ser verdade sobre)\s+(.+)$/);
   if(hip){const h=induzir(c,hip[1])[0];if(!h)return resposta("desconhecido","Preciso de pelo menos dois exemplos compatíveis, sem contraexemplo registrado.","Evidência insuficiente");return pendente(c,{tipo:"afirmacao",s:h.categoria,t:"propriedade",o:h.propriedade,positivo:true},"Entre "+h.total+" membros registrados de "+h.categoria+", "+h.sim.length+" possuem "+h.propriedade+". É uma hipótese, não uma prova. Você confirma para a categoria?")}
   const causal=q.match(/^(?:por que (.+?) causa (.+?)|(.+?) (?:causa|provoca) (.+?))$/);
-  if(pergunta&&causal){const r=cadeiaCausal(c,causal[1]||causal[3],causal[2]||causal[4]);return resposta(r.estado==="incerto"?"desconhecido":r.estado==="conflito"?"contradicao":"deducao",r.estado==="direto"?"Você me ensinou que "+r.s+" causa "+r.o+".":r.estado==="hipotese"?"Encontrei uma cadeia possível: "+[r.s,...r.passos.map(x=>x.o)].join(" → ")+". Isso não demonstra causalidade direta.":r.estado==="negado"?"Você registrou que "+r.s+" não causa "+r.o+".":r.estado==="conflito"?"Há uma negativa direta e uma cadeia indireta possível; preciso de revisão.":"Ainda não conheço uma ligação causal entre esses conceitos.","Raciocínio causal",r.passos.map(x=>x.s+" causa "+x.o))}
+  if(pergunta&&causal&&!/\bnao$/.test(causal[3]||"")){const r=cadeiaCausal(c,causal[1]||causal[3],causal[2]||causal[4]);return resposta(r.estado==="incerto"?"desconhecido":r.estado==="conflito"?"contradicao":"deducao",r.estado==="direto"?"Você me ensinou que "+r.s+" causa "+r.o+".":r.estado==="hipotese"?"Encontrei uma cadeia possível: "+[r.s,...r.passos.map(x=>x.o)].join(" → ")+". Isso não demonstra causalidade direta.":r.estado==="negado"?"Você registrou que "+r.s+" não causa "+r.o+".":r.estado==="conflito"?"Há uma negativa direta e uma cadeia indireta possível; preciso de revisão.":"Ainda não conheço uma ligação causal entre esses conceitos.","Raciocínio causal",r.passos.map(x=>x.s+" causa "+x.o))}
   const a=reconhecer(t);
   if(a&&valido(a.s)&&predicado(a.o)&&! /^(?:eu|voce|ele|ela|isso|isto|hoje|amanha|o que|qual|quais)\b/.test(a.s)){
-    if(pergunta){const v=d.afirmacoes.find(e=>e.id===chave(nome(c,a.s),a.t,a.o));return resposta(v?"memoria":"desconhecido",v?"De acordo com o que você me ensinou, "+v.s+(v.positivo?" possui ":" não possui ")+v.o+".":"Ainda não tenho essa propriedade confirmada.","Consulta relacional")}
+    if(pergunta){const v=d.afirmacoes.find(e=>e.id===chave(nome(c,a.s),a.t,a.t==="causa"?nome(c,a.o):a.o));return resposta(v?"memoria":"desconhecido",v?"De acordo com o que você me ensinou, "+v.s+(v.positivo?" ":" não ")+(v.t==="causa"?"causa ":"possui ")+v.o+".":"Ainda não tenho essa afirmação confirmada.","Consulta relacional")}
     return pendente(c,{tipo:"afirmacao",...a},"Posso "+(a.corrigir?"revisar":"guardar")+" que "+a.s+(a.positivo?" ":" não ")+(a.t==="causa"?"causa ":"possui ")+a.o+"?");
   }
   const propriedades=q.match(/^(?:quais (?:sao )?(?:as )?propriedades de|o que voce sabe sobre as propriedades de)\s+(.+)$/);
