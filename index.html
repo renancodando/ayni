@@ -7,7 +7,7 @@
     <meta name="author" content="RNCWEB — Renan Pereira Fabres" />
     <meta name="copyright" content="2026 RNCWEB" />
     <meta name="application-name" content="Ayni" />
-    <meta name="version" content="0.9.0" />
+    <meta name="version" content="1.0.0" />
     <meta name="date" content="2026-11-28" />
     <meta
       name="description"
@@ -186,7 +186,7 @@
           </button>
         </div>
         <div class="topo-estudio" id="topo-estudio" hidden>
-          <span class="edicao">Estúdio neural <small>v0.9.0</small></span
+          <span class="edicao">Estúdio neural <small>v1.0.0</small></span
           ><span id="estado" class="status-local" role="status"
             >Abrindo memória…</span
           ><a class="botao topo-voltar" href="#inicio"
@@ -651,6 +651,7 @@
             ><span>Cérebro global</span></a
           >
           <a href="#linguagem" data-painel="linguagem"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Linguagem</span></a>
+          <a href="#motor" data-painel="motor"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Motor neural</span></a>
           <a href="#laboratorio" data-painel="laboratorio"
             ><svg class="icone" aria-hidden="true"><use href="#i-lab" /></svg
             ><span>Laboratório</span></a
@@ -1127,7 +1128,19 @@
             </article>
           </div>
         </section>
-        <section id="investigacao" class="painel" hidden aria-labelledby="nuc-titulo">
+        <section id="motor" class="painel" hidden aria-labelledby="motor-titulo">
+ <div class="titulo"><div class="rotulo">LINGUAGEM / 1.0</div><h2 id="motor-titulo">Motor generativo local</h2><p>Rede GRU encoder-decoder com atenção e embeddings treináveis. Começa sem pesos pré-treinados. As gerações são experimentais, não fatos.</p></div>
+ <div class="cog-metricas" id="motor-metricas"></div>
+ <div class="cog-grid nuc-grid">
+  <article class="superficie"><div class="secao-cab"><span>01</span><h3>Ensinar diálogo</h3></div><p>Adicione exemplos curtos de mensagem e resposta. Reserve mensagens diferentes para avaliar generalização.</p>
+  <form id="motor-exemplo"><label>Mensagem<textarea id="motor-entrada" maxlength="300" required rows="2"></textarea></label><label>Resposta esperada<textarea id="motor-saida" maxlength="500" required rows="3"></textarea></label><label>Conjunto<select id="motor-destino"><option value="treino">Treinamento</option><option value="validacao">Validação independente do treino</option></select></label><button class="primario">Guardar exemplo</button></form>
+  <button type="button" id="motor-curriculo">Adicionar exemplos sociais iniciais</button><div id="motor-exemplos"></div></article>
+  <article class="superficie"><div class="secao-cab"><span>02</span><h3>Treinar e avaliar</h3></div><p>Treino em segundo plano dentro desta página. O modelo anterior é preservado se o candidato falhar nas verificações.</p><form id="motor-treino"><label>Épocas<input type="number" min="1" max="60" value="30" id="motor-epocas" required></label><button class="primario" id="motor-treinar">Treinar rede</button></form><button id="motor-parar" type="button" disabled>Interromper</button><progress id="motor-progresso" max="1" value="0"></progress><p role="status" id="motor-status">Aguardando exemplos.</p><div id="motor-perdas"></div><label class="motor-check"><input id="motor-auto" type="checkbox"> Permitir sugestões neurais experimentais no chat, somente quando a validação e a cobertura lexical forem suficientes.</label></article>
+  <article class="superficie"><div class="secao-cab"><span>03</span><h3>Gerar resposta</h3></div><form id="motor-gerar"><label>Mensagem<input id="motor-prompt" maxlength="300" required></label><button class="primario">Gerar token a token</button></form><div id="motor-geracao" aria-live="polite"></div><p class="dica">A saída não é ensinada automaticamente. Para corrigir, guarde uma resposta esperada e treine novamente.</p></article>
+  <article class="superficie"><div class="secao-cab"><span>04</span><h3>Atenção e recorrência</h3></div><p>Inspecione pesos de atenção sobre tokens de entrada e ativações da GRU durante a geração.</p><div id="motor-atencao"></div></article>
+ </div>
+</section>
+<section id="investigacao" class="painel" hidden aria-labelledby="nuc-titulo">
           <div class="titulo"><div class="rotulo">NÚCLEO / 0.9</div><h2 id="nuc-titulo">Investigação e aprendizagem</h2><p>Lacunas reais, hipóteses verificáveis e objetivos derivados dos conhecimentos registrados.</p></div>
           <div class="cog-metricas" id="nuc-metricas"></div>
           <div class="cog-grid nuc-grid">
