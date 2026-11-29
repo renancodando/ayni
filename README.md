@@ -92,6 +92,6 @@ Em **Conversar**, gire o córtex com o mouse, toque ou setas do teclado. Use Hom
 
 O laboratório oferece a mesma câmera para visualizar a operação selecionada, com os impulsos do LIF e os pesos ativos da MLP ou LIF. As vistas de arquitetura, fluxo e ciência, os ensaios e o inspetor individual continuam acessíveis pela navegação. A versão visual conserva o IndexedDB e os arquivos de exportação do cérebro.
 
-A superfície usa WebGL com alternativa em Canvas 2D. O desenho adapta a densidade e pausa fora da área visível. A preferência de movimento reduzido desliga a rotação automática e mantém a inspeção e a rotação manual.
+A superfície usa WebGL com alternativa em Canvas 2D. O desenho adapta a densidade e pausa fora da área visível. Os três visores têm controle para pausar e retomar a rotação automática. A preferência de movimento reduzido desliga a rotação automática e mantém a inspeção e a rotação manual.
 
 As fontes Manrope e Space Grotesk são servidas localmente. As licenças estão em [src/fontes](src/fontes).

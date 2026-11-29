@@ -5,7 +5,7 @@
  */
 import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, adaptarExemplos, evoluir, avaliarValidacao, validacaoSeparada, treinarSeguro, identificar } from "./rede.js";
 import { mapaExperimento } from "./mapa-neural.js";
-import { criarVisorNeural } from "./visual-neural.js";
+import { criarVisorNeural, ligarPausaRotacao } from "./visual-neural.js";
 const $=id=>document.getElementById("lab-"+id);
 const NS="http://www.w3.org/2000/svg";
 export function restaurarRedes(d,novo){
@@ -37,6 +37,7 @@ export function laboratorio(obterReal,salvarReal){
     selecionar:u=>abrirInspecao(u.camada,u.indice),
     selecionarSinapse:(a,b)=>abrirInspecao(b.camada,b.indice,{l:a.camada,i:a.indice,j:b.indice}),
   });
+  ligarPausaRotacao($("pausa"),visor);
   const anteriores=new WeakMap();
   let rodando=false,worker=null,pendente=null,geracao=0,ocupado=false,ultimoRender=0;
   const validacao=()=>obter().operacoes[$("op").value]?.validacao||[];
@@ -172,6 +173,7 @@ export function laboratorio(obterReal,salvarReal){
   function desenhar(){
     const m=modelo(),wrap=$("rede"),metricas=$("metricas"),modo=$("modo").value;seletorUnidades(m);$("demo-aviso").hidden=!emDemo();
     const organico=modo==="organico"&&visor;
+    $("pausa").hidden=!organico||!m;
     $("morfologia").hidden=true;wrap.hidden=false;
     for(const b of document.querySelectorAll("[data-modo-lab]"))b.setAttribute("aria-pressed",String(b.dataset.modoLab===modo));
     $("deep").disabled=$("add").disabled=$("remove").disabled=!m||m.tipo!=="mlp";$("plasticidade").disabled=$("evoluir").disabled=!m;

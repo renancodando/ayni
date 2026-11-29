@@ -68,6 +68,21 @@ function distanciaSegmento(px, py, ax, ay, bx, by) {
   return Math.hypot(px - ax - dx * t, py - ay - dy * t);
 }
 
+export function ligarPausaRotacao(botao, visor) {
+  if (!visor) {
+    botao.hidden = true;
+    return;
+  }
+  const icone = botao.querySelector("use");
+  botao.addEventListener("click", () => {
+    const pausada = botao.getAttribute("aria-pressed") !== "true";
+    visor.pausar(pausada);
+    botao.setAttribute("aria-pressed", String(pausada));
+    botao.title = pausada ? "Retomar rotação" : "Pausar rotação";
+    icone.setAttribute("href", pausada ? "#i-reproduzir" : "#i-pausa");
+  });
+}
+
 export function criarVisorNeural(
   canvas,
   { selecionar, selecionarSinapse } = {},
@@ -377,13 +392,17 @@ export function criarVisorNeural(
 
   function desenhar(tempo) {
     if (!dimensoes() || !unidades.length) return;
-    const animar = !reduzido.matches && rotacao && !arrasto;
+    const repouso = !reduzido.matches && !arrasto;
     const giro =
       camera.giro +
-      (animar ? 0.132 * Math.sin(relogio / 4700) + ponteiro.x * 0.075 : 0);
+      (repouso
+        ? 0.132 * Math.sin(relogio / 4700) + (rotacao ? ponteiro.x * 0.075 : 0)
+        : 0);
     const inclina =
       camera.inclinacao +
-      (animar ? 0.061 * Math.sin(relogio / 5900) - ponteiro.y * 0.055 : 0);
+      (repouso
+        ? 0.061 * Math.sin(relogio / 5900) - (rotacao ? ponteiro.y * 0.055 : 0)
+        : 0);
     const projetar = projetor(giro, inclina);
     for (const u of unidades) projetar(u.xyz, u.p);
     for (const elo of ligacoes) {
@@ -579,6 +598,7 @@ export function criarVisorNeural(
   }
 
   function ajustar() {
+    relogio = 0;
     camera.alvoGiro = padrao.giro;
     camera.alvoInclina = padrao.inclinacao;
     solicitar();

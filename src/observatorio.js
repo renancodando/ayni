@@ -7,7 +7,7 @@ import {
 } from "./laboratorio.js";
 import { frente, contagem } from "./rede.js";
 import { mapaLinguagem, mapaExperimento, intencoes } from "./mapa-neural.js";
-import { criarVisorNeural } from "./visual-neural.js";
+import { criarVisorNeural, ligarPausaRotacao } from "./visual-neural.js";
 import {
   graficoAtivacoes,
   graficoImpulsos,
@@ -210,10 +210,6 @@ function montarContexto(c, resumo, dados, pulso) {
   }
 }
 
-function alternarIcone(botao, nome) {
-  botao.querySelector("use").setAttribute("href", "#i-" + nome);
-}
-
 export function montarObservatorio() {
   const hero = criarVisorNeural($("hero-cena"));
   const seletor = $("mapa-unidade");
@@ -223,11 +219,7 @@ export function montarObservatorio() {
       selecionar();
     },
   });
-  let mapa,
-    ultimaVista,
-    pausado = false,
-    perdasAnteriores,
-    cerebro;
+  let mapa, ultimaVista, perdasAnteriores, cerebro;
 
   function selecionar() {
     const id = seletor.value === "" ? -1 : Number(seletor.value);
@@ -315,16 +307,8 @@ export function montarObservatorio() {
   };
   $("hero-ajustar").onclick = () => hero?.ajustar();
   $("mapa-ajustar").onclick = () => visor?.ajustar();
-  $("mapa-pausa").onclick = (e) => {
-    pausado = !pausado;
-    visor?.pausar(pausado);
-    const b = e.currentTarget,
-      rotulo = pausado ? "Retomar rotação" : "Pausar rotação";
-    b.setAttribute("aria-pressed", String(pausado));
-    b.setAttribute("aria-label", rotulo);
-    b.title = rotulo;
-    alternarIcone(b, pausado ? "reproduzir" : "pausa");
-  };
+  ligarPausaRotacao($("hero-pausa"), hero);
+  ligarPausaRotacao($("mapa-pausa"), visor);
 
   function prepararSeletor() {
     if (seletor.options.length) return;
