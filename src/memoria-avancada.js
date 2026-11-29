@@ -36,7 +36,7 @@ export function registrarExperiencia(c,t,r,antes){
   }
 }
 function existe(c,s){return c.fatos.some(f=>chave(f.pergunta)==="o que e "+s||tema(chave(f.pergunta).replace(/^o que e\s+/,""))===s)||(c.cognicao?.relacoes||[]).some(r=>r.s===s||r.o===s)}
-function consulta(c,svc,s){return svc.dialogar(c,"O que é "+s+"?",svc)}
+function consulta(c,svc,s){if(c.linguagem){c.linguagem.topico=s;c.linguagem.pendente=null}const q="O que é "+s+"?";return svc.dialogar(c,q,svc)||svc.resolver(c,q)}
 export function dialogarMemoria(c,t,svc){
   const d=estado(c),q=chave(t);
   if(d.pendente){
