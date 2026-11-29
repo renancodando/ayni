@@ -95,3 +95,11 @@ O laboratório oferece a mesma câmera para visualizar a operação selecionada,
 A superfície usa WebGL com alternativa em Canvas 2D. O desenho adapta a densidade e pausa fora da área visível. Os três visores têm controle para pausar e retomar a rotação automática. A preferência de movimento reduzido desliga a rotação automática e mantém a inspeção e a rotação manual.
 
 As fontes Manrope e Space Grotesk são servidas localmente. As licenças estão em [src/fontes](src/fontes).
+
+## 0.8.0 — Memória avançada e diálogo
+
+A aba Conversar agora é dedicada ao diálogo; o córtex linguístico, gráficos, contexto e treinamento de intenções ficam na nova área Linguagem. A arquitetura visual existente foi mantida nas demais áreas. O estado do chat corresponde à resposta real do sistema.
+
+O arquivo de experiências guarda até 500 registros, com assunto, data, pergunta e resposta. Até 200 assuntos são consolidados por frequência e data. A busca é lexical e por assunto confirmado, não por embeddings. A recuperação de uma conversa é explicitamente histórica e não comprova fatos. Revisões de definições realizadas pelo chat guardam até 100 versões anteriores; a restauração mantém os registros válidos e descarta propostas pendentes. Sinônimos ensinados mediante confirmação apontam para o conceito existente, sem copiar uma definição que possa ficar desatualizada. O classificador social reavalia exemplos anteriores antes de aceitar novos exemplos; a proteção é medida no conjunto de treinamento, não garante generalização nem cobre todo tipo de memória. Hipóteses solicitadas pelo usuário são submetidas ao grafo e, quando sem prova, exigem confirmação. A curiosidade por revisão pode ser solicitada no diálogo e não funciona em segundo plano.
+
+Exemplos: «Astro luminoso é sinônimo de estrela», «O que é astro luminoso?», «O que conversamos sobre estrela?», «Quais assuntos já conversamos?», «O que mudou sobre estrela?», «Vamos revisar». Não há LLM, consciência, compreensão irrestrita, personalidade autônoma nem execução contínua em segundo plano. O teste visual em navegador real continua pendente.
