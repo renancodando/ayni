@@ -63,6 +63,12 @@ export function dialogarV1(c,t,svc){
   if(/^(não|nao|n|cancela|cancelar)$/.test(q))return resposta("conversa","Tudo bem. Não guardei o exemplo.","Proposta descartada");
  }
  if(c.nucleo?.pendente||c.memoriaAvancada?.pendente||c.linguagem?.pendente&&c.linguagem.pendente.tipo!=="pergunta")return null;
+ const correcao=t.match(/^(?:responda assim|a resposta correta seria|corrigir resposta)\s*:\s*(.+)$/iu);
+ if(correcao){
+  const u=c.cognicao?.ultima;if(!u||["proposta","ensino"].includes(u.tipo))return resposta("conversa","Ainda não há uma mensagem anterior adequada para ensinar uma resposta.","Feedback");
+  const entrada=u.tipo==="geracao"?(u.pergunta.match(/^(?:gerar resposta|modo neural)\s*:\s*(.+)$/iu)?.[1]||u.pergunta):u.pergunta;
+  try{d.pendente=validarExemplo(entrada,correcao[1]);limparPendentes(c);return resposta("proposta","Posso guardar a sua resposta corrigida para «"+entrada+"»?","Correção de diálogo")}catch(e){return resposta("desconhecido",e.message,"Exemplo inválido")}
+ }
  const m=t.match(/^quando eu disser\s+["“](.+?)["”]\s*,?\s*(?:responda|diga)\s+["“](.+?)["”]\s*[.!]?$/iu);
  if(m){try{d.pendente=validarExemplo(m[1],m[2]);limparPendentes(c);return resposta("proposta","Posso guardar este exemplo? «"+m[1]+"» → «"+m[2]+"»","Aguardando confirmação")}catch(e){return resposta("desconhecido",e.message,"Exemplo inválido")}}
  if(/^(?:escolhe|escolha|decida) (?:um )?assunto(?: para (?:a gente |nós )?conversar(?:mos)?)?[.!?]?$/.test(t.toLowerCase().trim())){
@@ -83,9 +89,9 @@ export function dialogarV1(c,t,svc){
 }
 export function respostaAprendida(c,t,r){
  const d=estado(c);
- if(r.tipo!=="desconhecido"||c.nucleo?.pendente||c.memoriaAvancada?.pendente||c.linguagem?.pendente)return r;
+ if(!(r.tipo==="desconhecido"||r.tipo==="conversa"&&["Intenção linguística","Saudação e conversa"].includes(r.nivel))||c.nucleo?.pendente||c.memoriaAvancada?.pendente||c.linguagem?.pendente)return r;
  const e=d.treino.find(e=>k(e.entrada)===k(t));if(e)return resposta("memoria",e.saida,"Resposta ensinada",["Exemplo confirmado pelo usuário; não é geração neural."]);
- if(!d.automatico||!d.modelo||d.treinadoEm!==d.revisao||!d.validacao.length)return r;
+ if(r.tipo!=="desconhecido"||!d.automatico||!d.modelo||d.treinadoEm!==d.revisao||!d.validacao.length)return r;
  const v=avaliarSequencia(d.modelo,d.validacao),vt=d.validacao.flatMap(e=>[...tokens(e.entrada),...tokens(e.saida)]),cobertura=vt.filter(t=>d.modelo.vocab.includes(t)).length/Math.max(1,vt.length);if(!v||v.perda>2.2||cobertura<.8)return r;
  const similar=d.treino.some(e=>sobreposicao(e.entrada,t)>=.6);if(!similar)return r;
  const g=gerarDialogo(c,t);if(g.cobertura<.8||!g.terminou||!g.texto)return r;
