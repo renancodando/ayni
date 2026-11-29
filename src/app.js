@@ -1,15 +1,16 @@
-/** @author RNCWEB — Renan Pereira Fabres | @version 0.8.0 | @copyright 2026 RNCWEB */
+/** @author RNCWEB — Renan Pereira Fabres | @version 0.9.0 | @copyright 2026 RNCWEB */
 // Identidade de origem: 82.78.67.87.69.66
 import {cerebroNovo,ensinar,ensinarFato,registrar,hipoteses,ensinarValidacao,ensinarTesteFinal} from "./cerebro.js";
 import {abrir,carregarSeguro,salvar,listarCopias} from "./memoria.js";
 
 import { DEMO_LAB, laboratorio, restaurarRedes } from "./laboratorio.js";
-import {conversar,ensinarRelacao,restaurarCognicao,cognicaoNova,curiosidade} from "./cognicao.js";
+import {conversar,ensinarRelacao,restaurarCognicao,cognicaoNova,curiosidade,deduzir,resolver,consultarIntegrado} from "./cognicao.js";
 import {renderCognicao,renderMemorias} from "./cognicao-ui.js";
 import {restaurarModular,aprenderPontes} from "./modular.js";
 import {renderModular} from "./modular-ui.js";
 import {restaurarLinguagem,resumoLinguagem,ensinarIntencao} from "./linguagem.js";
 import {montarObservatorio,montarPrevia} from "./observatorio.js";
+import {resumoNucleo,restaurarNucleo} from "./nucleo.js";
 import {restaurarMemoriaAvancada,resumoMemoriaAvancada,buscarEpisodios} from "./memoria-avancada.js";
 
 const $=id=>document.getElementById(id);
@@ -119,7 +120,7 @@ function atualizarCuriosidade(){
   if(item){$("cog-pergunta-texto").textContent=item.texto;$("cog-pergunta-acao").textContent=item.acao==="revisar"?"Revisar":"Ensinar";$("cog-pergunta-acao").onclick=()=>responderCuriosidade(item)}
 }
 function atualizarLinguagem(){
-  const r=resumoLinguagem(c),root=$("ling-resumo"),p=$("ling-confirmacao"),pendente=c.memoriaAvancada?.pendente||r.pendente,proposta=pendente&&pendente.tipo!=="pergunta";
+  const r=resumoLinguagem(c),root=$("ling-resumo"),p=$("ling-confirmacao"),pendente=c.nucleo?.pendente||c.memoriaAvancada?.pendente||r.pendente,proposta=pendente&&pendente.tipo!=="pergunta";
   p.hidden=!proposta;$("ling-proposta").textContent=proposta?c.cognicao?.ultima?.texto||"Você pode confirmar ou descartar.":"";
   root.replaceChildren();
   for(const [k,v] of [["Assunto",r.topico||"Nenhum"],["Vocabulário observado",r.palavras],["Amostras de intenção",r.amostras],["Erro de treino (CE)",r.perda.toFixed(4)],["Estilo",r.estilo==="breve"?"Breve":"Natural"]]){
@@ -144,7 +145,7 @@ function atualizar({pulso=false}={}){
   $("nops").textContent=Object.values(c.operacoes).filter(o=>hipoteses(o.exemplos).length).length;
   $("nfatos").textContent=c.fatos.length+(c.cognicao?.relacoes.length||0);
   $("ntestes").textContent=c.testes.total?c.testes.acertos+"/"+c.testes.total:"0";
-  if(atual!=="cerebro"){if(atual==="modular")atualizarModular();if(atual==="cognicao")atualizarCognicao();if(atual==="conversa"){atualizarLinguagem();}if(atual==="linguagem"){atualizarCuriosidade();atualizarLinguagem();}return}
+  if(atual!=="cerebro"){if(atual==="investigacao")atualizarNucleo();if(atual==="modular")atualizarModular();if(atual==="cognicao")atualizarCognicao();if(atual==="conversa"){atualizarLinguagem();}if(atual==="linguagem"){atualizarCuriosidade();atualizarLinguagem();}return}
   const modelos=$("modelos"),memorias=$("memorias"),historico=$("historico");
   modelos.replaceChildren();memorias.replaceChildren();historico.replaceChildren();
   for(const [nome,o] of Object.entries(c.operacoes)){
@@ -163,6 +164,22 @@ function atualizar({pulso=false}={}){
   renderMemorias(c);
   atualizarMemoriaAvancada();
 }
+function atualizarNucleo(){
+  const r=resumoNucleo(c,{curiosidade,deduzir,resolver,consultarIntegrado});
+  const met=$("nuc-metricas");met.replaceChildren();
+  for(const [k,v] of [["Ciclos de diálogo",r.ciclos],["Afirmações",r.afirmacoes.length],["Lacunas no plano",r.plano.length],["Assunto prioritário",r.foco||"Livre"]]){const b=elemento("div",undefined,"superficie");b.append(elemento("small",k),elemento("strong",String(v)));met.append(b)}
+  const lista=(id,rows)=>{const root=$(id);root.replaceChildren();if(!rows.length)root.append(elemento("p","Nenhum registro disponível."));for(const [k,v] of rows){const b=elemento("div",undefined,"registro");b.append(elemento("strong",k),elemento("p",v));root.append(b)}};
+  lista("nuc-plano",r.plano.map(x=>[x.pergunta,"Prioridade "+x.prioridade.toFixed(1)+" · "+x.motivo]));
+  lista("nuc-afirmacoes",r.afirmacoes.slice(-30).reverse().map(a=>[a.s+" · "+a.t+" · "+a.o,a.positivo?"Confirmada":"Negada"]));
+  lista("nuc-feedback",r.feedback.slice(0,15).map(x=>[x.pergunta,x.correto?"Avaliação positiva":"Revisão necessária"]));
+  lista("nuc-transicoes",r.transicoes.slice(-8).reverse().map(x=>[x.de+" → "+x.para,x.contagem+" transições observadas"]));
+  const root=$("nuc-ativacao");root.replaceChildren();
+  for(const x of r.ativacoes){const b=elemento("div",undefined,"nuc-barra"),p=elemento("progress");p.max=1;p.value=x.ativacao;p.setAttribute("aria-label",x.tema);b.append(elemento("span",x.tema),p,elemento("small",(x.ativacao*100).toFixed(2)+"%"));root.append(b)}
+  if(!r.ativacoes.length)root.append(elemento("p","Converse sobre um conceito para observar a propagação."));
+}
+$("nuc-foco").addEventListener("submit",e=>{e.preventDefault();const t=$("nuc-assunto").value.trim();if(t){painel("conversa");enviarMensagem("Vamos estudar "+t)}});
+$("nuc-perguntar").onclick=()=>{painel("conversa");enviarMensagem("Me faça uma pergunta")};
+$("nuc-avaliar").onclick=()=>{painel("conversa");enviarMensagem("Faça uma autoavaliação")};
 function atualizarMemoriaAvancada(){
   const r=resumoMemoriaAvancada(c);
   const montar=(id,titulo,itens)=>{const raiz=$(id);raiz.replaceChildren(elemento("h3",titulo));if(!itens.length)raiz.append(elemento("p","Nenhum registro."));for(const [k,v] of itens){const b=elemento("div",undefined,"registro");b.append(elemento("strong",k),elemento("p",v));raiz.append(b)}};
@@ -247,6 +264,7 @@ function validar(d){
   restaurarModular(d,novo);
   restaurarLinguagem(d,novo);
   restaurarMemoriaAvancada(d,novo);
+  restaurarNucleo(d,novo);
   return novo;
 }
 $("importar").addEventListener("click",()=>$("arquivo").click());
