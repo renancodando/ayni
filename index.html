@@ -668,6 +668,8 @@
             ><svg class="icone" aria-hidden="true"><use href="#i-lab" /></svg
             ><span>Laboratório</span></a
           >
+          <a href="#habilidades" data-painel="habilidades"><svg class="icone" aria-hidden="true"><use href="#i-ensino" /></svg><span>Habilidades</span></a>
+          <a href="#mundo-virtual" data-painel="mundo-virtual"><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg><span>Mundo virtual</span></a>
           <a href="#investigacao" data-painel="investigacao"><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg><span>Investigação</span></a>
           <a href="#cognicao" data-painel="cognicao"
             ><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg
@@ -790,6 +792,11 @@
             <label for="modelo-perfil">Perfil do modelo híbrido</label>
             <select id="modelo-perfil"></select>
             <p id="modelo-requisitos"></p>
+            <div class="modelo-decodificacao">
+              <label>Limite de tokens <input id="modelo-tokens" type="number" min="8" max="128" value="96"></label>
+              <label>Temperatura <input id="modelo-temperatura" type="number" min="0" max="1.5" step="0.05" value="0.55"></label>
+              <label>Top-p <input id="modelo-top-p" type="number" min="0.05" max="1" step="0.05" value="0.9"></label>
+            </div>
             <p><a id="modelo-origem" target="_blank" rel="noopener noreferrer">Pesos MLC</a> ·
               <a id="modelo-licenca" target="_blank" rel="noopener noreferrer">Licença Apache 2.0</a></p>
             <div class="acoes">
@@ -800,6 +807,63 @@
             </div>
             <progress id="modelo-progresso" max="1" aria-label="Carregamento do modelo" hidden></progress>
             <p id="modelo-estado" role="status">Modo próprio ativo.</p>
+          </article>
+        </section>
+        <section id="habilidades" class="painel" hidden aria-labelledby="titulo-habilidades">
+          <div class="titulo"><h2 id="titulo-habilidades">Habilidades</h2>
+            <p>Ensine uma transformação de uma lista numérica em um valor. Use uma entrada distinta em cada exemplo e escreva uma linha por caso, como 1 3 = 2.</p>
+          </div>
+          <article class="superficie">
+            <form id="skill-sintese">
+              <label>Nome <input id="skill-nome" maxlength="60" required></label>
+              <div class="skill-exemplos">
+                <label>Treino · mínimo de 3<textarea id="skill-treino" rows="4" maxlength="16384" required></textarea></label>
+                <label>Validação · mínimo de 2<textarea id="skill-validacao" rows="4" maxlength="16384" required></textarea></label>
+                <label>Teste final · mínimo de 2<textarea id="skill-teste" rows="4" maxlength="16384" required></textarea></label>
+              </div>
+              <div class="acoes">
+                <button id="skill-sintetizar" class="primario" type="submit">Sintetizar habilidade</button>
+                <button id="skill-cancelar" type="button" hidden>Interromper</button>
+              </div>
+            </form>
+            <p id="skill-estado" role="status"></p>
+          </article>
+          <article class="superficie">
+            <label for="skill-lista">Procedimentos aprovados</label>
+            <select id="skill-lista"></select>
+            <p><code id="skill-procedimento"></code></p>
+            <form id="skill-aplicar">
+              <label>Lista de números <input id="skill-entrada" maxlength="400" required></label>
+              <button id="skill-executar" type="submit">Executar</button>
+            </form>
+            <p id="skill-saida" role="status"></p>
+          </article>
+        </section>
+        <section id="mundo-virtual" class="painel" hidden aria-labelledby="titulo-mundo">
+          <div class="titulo">
+            <h2 id="titulo-mundo">Mundo virtual</h2>
+            <p>No GridWorld, o agente aprende a chegar à meta. Obstáculos bloqueiam o movimento e reduzem a recompensa.</p>
+          </div>
+          <article class="superficie">
+            <form id="grid-form">
+              <label>Semente <input id="grid-semente" type="number" min="0" max="4294967295" value="1729" required></label>
+              <label>Episódios de treino <input id="grid-episodios" type="number" min="1" max="5000" value="800" required></label>
+              <div class="acoes">
+                <button id="grid-executar" class="primario" type="submit">Executar experimento</button>
+                <button id="grid-cancelar" type="button" hidden>Interromper</button>
+              </div>
+            </form>
+            <p id="grid-estado" role="status"></p>
+            <label for="grid-historico">Experimentos salvos</label>
+            <select id="grid-historico"></select>
+            <div class="acoes">
+              <button id="grid-reproduzir" type="button">Reexecutar configuração</button>
+              <button id="grid-json" type="button">Exportar JSON</button>
+              <button id="grid-csv" type="button">Exportar CSV</button>
+            </div>
+            <table id="grid-mapa"><caption>Mapa simulado e trajeto aprendido</caption></table>
+            <div id="grid-resultado"></div>
+            <p>As políticas são avaliadas no mesmo mapa, a partir de posições que o treino não usa como partida. O agente pode passar por essas posições durante o treino.</p>
           </article>
         </section>
         <section id="linguagem" class="painel" hidden aria-labelledby="titulo-linguagem">

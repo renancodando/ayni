@@ -118,30 +118,65 @@ try{
   await pagina.goto(url+"/#conversa");
   await enviar("O que é Arpoador?","Uma formação rochosa.");
   await enviar("Thor é um animal?","Sim.");
+  await enviar("Quanto é 1/3 + 1/6?","0,5");
+  await salva();
+  await pagina.goto(url+"/#mundo-virtual");
+  await pagina.locator("#grid-executar").click();
+  await pagina.getByText("Experimento concluído.").waitFor();
+  await pagina.getByText("Plano aprendido verificado em 11 passos",{exact:false}).waitFor();
+  await salva();
+  await pagina.reload();
+  await pagina.getByText("Plano aprendido verificado em 11 passos",{exact:false}).waitFor();
+  const [csv]=await Promise.all([pagina.waitForEvent("download"),pagina.locator("#grid-csv").click()]);
+  assert.equal(csv.suggestedFilename(),"ayni-gridworld.csv");
+
+  await pagina.goto(url+"/#habilidades");
+  await pagina.locator("#skill-nome").fill("Média nova");
+  await pagina.locator("#skill-treino").fill("2 4 9 = 5\n1 3 = 2\n6 12 15 3 = 9");
+  await pagina.locator("#skill-validacao").fill("8 5 = 6,5\n1 2 9 = 4");
+  await pagina.locator("#skill-teste").fill("-5 10 4 = 3\n10 15 20 40 = 21,25");
+  await pagina.locator("#skill-sintetizar").click();
+  await pagina.getByText("Média nova v1 aprovada",{exact:false}).waitFor();
+  await salva();
+  await pagina.goto(url+"/#conversa");
+  await enviar("Use Média nova em 10 11 12 13 14","Média nova → 12");
   await salva();
 
   assert.deepEqual(pedidosExternos,[],"requisições externas no modo próprio");
   assert.deepEqual(erros,[],"erros de console ou da página");
-  console.log("Chromium "+browser.version()+": migração IndexedDB, conversa, dedução, Worker GRU, 8 larguras, backup, exclusão, importação e recarga offline passaram.");
+  console.log("Chromium "+browser.version()+": migração IndexedDB, conversa, dedução, Workers GRU, GridWorld e síntese, cálculo, 8 larguras, backup, exclusão, importação e recarga offline passaram.");
 
   if(testarModelo){
     await contexto.setOffline(false);
     await pagina.goto(url+"/#modelos-locais");
+    await pagina.locator("#modelo-tokens").fill("8");
     await pagina.locator("#modelo-baixar").click({timeout:10_000});
     await pagina.waitForFunction(()=>!document.getElementById("modelo-baixar").disabled,null,{timeout:900_000});
     assert.match(await pagina.locator("#modelo-estado").textContent(),/Modo híbrido ativo/);
+    console.log("Qwen2.5 0.5B carregado com WebGPU.");
     await pagina.goto(url+"/#conversa");
     await texto.fill("Invente um nome para uma cidade no fundo do mar.");
     await texto.press("Enter");
-    await res.getByText("Geração experimental",{exact:false}).waitFor({timeout:100_000});
+    try{await res.getByText("Geração experimental",{exact:false}).waitFor({timeout:100_000})}
+    catch(e){
+      console.error(await pagina.locator("#ayni-estado-conversa").textContent(),
+        await res.textContent(),await pagina.locator("#modelo-estado").textContent(),erros);
+      throw e;
+    }
     await contexto.setOffline(true);
     await pagina.goto(url+"/#modelos-locais");
+    await pagina.locator("#modelo-tokens").fill("8");
     await pagina.locator("#modelo-baixar").click();
     await pagina.getByText("Modo híbrido ativo",{exact:false}).waitFor({timeout:90_000});
     await pagina.goto(url+"/#conversa");
     await texto.fill("Escreva uma metáfora sobre um rio.");
     await texto.press("Enter");
-    await res.getByText("Geração experimental",{exact:false}).waitFor({timeout:100_000});
+    try{await res.getByText("Geração experimental",{exact:false}).waitFor({timeout:100_000})}
+    catch(e){
+      console.error(await pagina.locator("#ayni-estado-conversa").textContent(),
+        await res.textContent(),await pagina.locator("#modelo-estado").textContent(),erros);
+      throw e;
+    }
     assert.deepEqual(erros,[]);
     console.log("Qwen2.5 0.5B: download explícito, geração local e nova carga e inferência offline passaram.");
   }

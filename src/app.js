@@ -6,6 +6,8 @@ import {migrarMemoria} from "./migration/memoria.js";
 import {lerBackup,criarBackup} from "./migration/backup.js";
 import {criarGenese,LIMITE_ENTRADA} from "./core/genese.js";
 import {modelos} from "./language/modelos.js";
+import {montarHabilidades} from "./skills/interface.js";
+import {montarGrade} from "./experiments/grid-ui.js";
 import {criarModeloLocal} from "./language/modelo-local.js";
 
 import { DEMO_LAB, laboratorio } from "./laboratorio.js";
@@ -20,11 +22,13 @@ import {dadosDialogo,ensinarDialogo,resumoDialogo,aceitarTreino,gerarDialogo,con
 import {resumoMemoriaAvancada,buscarEpisodios} from "./memoria-avancada.js";
 
 const $=id=>document.getElementById(id);
-let c=cerebroNovo(),disponivel=false,fila=Promise.resolve(),atual,substituindo=false;
+let c=cerebroNovo(),bancoAberto=false,disponivel=false,fila=Promise.resolve(),atual,substituindo=false;
 c.cognicao=cognicaoNova();
 const genese=criarGenese(),motorLocal=criarModeloLocal();
 let turno=null,cargaModelo=null;
 const lab=laboratorio(()=>c,persistir);
+const grade=montarGrade({obter:()=>c,salvar:persistir,baixar});
+const habilidades=montarHabilidades({obter:()=>c,salvar:persistir});
 const observatorio=montarObservatorio(),tipoPrevia=montarPrevia();
 const paineis=[...document.querySelectorAll(".painel")],painelPorId=new Map(paineis.map(p=>[p.id,p]));
 const linksInicio=[...document.querySelectorAll("[data-secao]")],linksEstudio=[...document.querySelectorAll("[data-painel]")];
@@ -151,6 +155,8 @@ const grafoResponsivo=new ResizeObserver(entradas=>{
 for(const id of ["cog-grafo","mod-grafo"])grafoResponsivo.observe($(id));
 function atualizar({pulso=false}={}){
   lab.atualizar();
+  if(atual==="mundo-virtual")grade.atualizar();
+  if(atual==="habilidades")habilidades.atualizar();
   observatorio.atualizar(c,atual,{pulso});
   $("nops").textContent=Object.values(c.operacoes).filter(o=>hipoteses(o.exemplos).length).length;
   $("nfatos").textContent=c.fatos.length+(c.cognicao?.relacoes.length||0);
@@ -267,7 +273,14 @@ async function enviarMensagem(t){
   let box;
   try{
     const res=hibrido?await genese.responderHibrido(origem,t,{
-      motor:motorLocal,sinal:controle.signal,trecho:texto=>{
+      motor:{
+        modelo:motorLocal.modelo,
+        gerar:(mensagens,opcoes)=>motorLocal.gerar(mensagens,{...opcoes,decodificacao:{
+          tokens:$("modelo-tokens").valueAsNumber,
+          temperatura:$("modelo-temperatura").valueAsNumber,
+          topP:$("modelo-top-p").valueAsNumber,
+        }}),
+      },sinal:controle.signal,trecho:texto=>{
         if(!box){
           box=mensagem("Ayni","");box.setAttribute("aria-busy","true");
         }
@@ -329,6 +342,7 @@ function atualizarModelos(){
   $("modelo-remover").disabled=!globalThis.caches||motorLocal.ocupado||!!turno;
   $("modelo-proprio").disabled=!motorLocal.modelo||motorLocal.ocupado||!!turno;
   $("modelo-perfil").disabled=motorLocal.ocupado;
+  $("modelo-tokens").max=String(motorLocal.modelo?.tokens||m.tokens);
   $("modelo-cancelar").hidden=!cargaModelo;
 }
 function mensagemModelo(texto){$("modelo-estado").textContent=texto}
@@ -377,17 +391,20 @@ $("validacao").addEventListener("submit",e=>{e.preventDefault();try{const final=
 $("fato").addEventListener("submit",e=>{
   e.preventDefault();try{ensinarFato(c,$("chave").value,$("valor").value);persistir();e.target.reset();mensagem("Ayni","Guardei essa informação na memória.")}catch(err){alert(err.message)}
 });
+function baixar(texto,nome,tipo){
+  const url=URL.createObjectURL(new Blob([texto],{type:tipo}));
+  const a=elemento("a");a.href=url;a.download=nome;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 $("exportar").addEventListener("click",async()=>{
-  try{
-    const backup=await criarBackup(c);
-    const url=URL.createObjectURL(new Blob([backup],{type:"application/json"}));
-    const a=elemento("a");a.href=url;a.download="ayni-backup-v2.json";a.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-  }catch(e){alert(e.message)}
+  try{baixar(await criarBackup(c),"ayni-backup-v2.json","application/json")}
+  catch(e){alert(e.message)}
 });
 async function substituirMemoria(novo,texto,{apagar=false}={}){
-  if(substituindo||!disponivel)throw Error("A memória local está indisponível para esta operação.");
+  if(substituindo||!bancoAberto)throw Error("A memória local está indisponível para esta operação.");
   turno?.abort();
+  grade.interromper();
+  habilidades.interromper();
   lab.interromper();
   pararMotor("Treino interrompido pela operação de memória.");
   substituindo=true;
@@ -396,6 +413,7 @@ async function substituirMemoria(novo,texto,{apagar=false}={}){
     await fila;
     await salvar(novo,{checkpoint:!apagar,apagarCopias:apagar});
     c=novo;
+    disponivel=true;
     $("lista-copias").replaceChildren();
     $("lista-copias").hidden=true;
     $("mensagens").replaceChildren();
@@ -445,7 +463,7 @@ $("limpar").addEventListener("click",async()=>{
 });
 async function iniciar(){
   const controles=[...$("estudio").querySelectorAll("button,input,textarea,select")];controles.forEach(e=>e.disabled=true);
-  try{await abrir();const resultado=await carregarSeguro(migrarMemoria),dados=resultado.dados;if(dados)c=dados;disponivel=true;estado(resultado.recuperado?"Memória recuperada da cópia local":"Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni",resultado.recuperado?"Recuperei uma cópia anterior após detectar uma memória inválida. Exporte uma cópia para garantir a recuperação.":"Bem-vindo de volta. Meus conhecimentos foram restaurados.");for(const e of (c.cognicao?.episodios||[]).slice(0,20).reverse()){const data=new Date(e.data);mensagem("Você",e.pergunta,data);mensagem("Ayni",e.resposta,data,e.tipo)}}}
+  try{await abrir();bancoAberto=true;const resultado=await carregarSeguro(migrarMemoria),dados=resultado.dados;if(dados)c=dados;disponivel=true;estado(resultado.recuperado?"Memória recuperada da cópia local":"Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni",resultado.recuperado?"Recuperei uma cópia anterior após detectar uma memória inválida. Exporte uma cópia para garantir a recuperação.":"Bem-vindo de volta. Meus conhecimentos foram restaurados.");for(const e of (c.cognicao?.episodios||[]).slice(0,20).reverse()){const data=new Date(e.data);mensagem("Você",e.pergunta,data);mensagem("Ayni",e.resposta,data,e.tipo)}}}
   catch(e){estado("Memória indisponível",true)}
   finally{controles.forEach(e=>e.disabled=false);atualizar();atualizarModelos()}
 }

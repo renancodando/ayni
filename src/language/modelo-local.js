@@ -55,9 +55,9 @@ export function criarModeloLocal(){
       modelo=null;
       await iniciar("remover",{modelo:m.id},{limiteMs:30_000});
     },
-    async gerar(mensagens,{sinal,breve,trecho}={}){
+    async gerar(mensagens,{sinal,breve,trecho,decodificacao}={}){
       let texto="";
-      const r=await iniciar("gerar",{mensagens,breve},{
+      const r=await iniciar("gerar",{mensagens,breve,decodificacao},{
         sinal,limiteMs:90_000,
         atualizar:e=>{
           const parte=typeof e.texto==="string"?e.texto.slice(0,2000-texto.length):"";

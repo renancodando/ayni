@@ -1,4 +1,5 @@
 import {prepararResposta,concluirResposta} from "../cognicao.js";
+import {usarHabilidade} from "../skills/registro.js";
 import {verificarMatematica} from "../cognition/matematica.js";
 import {criarBarramento} from "./eventos.js";
 import {recuperarEvidencias} from "../language/atencao.js";
@@ -40,7 +41,11 @@ export function criarGenese(){
   function preparar(c,texto,ciclo){
     const resposta=prepararResposta(c,texto,ciclo);
     const r=resposta.resultado;
-    if(["desconhecido","inferencia","memoria","contradicao"].includes(r.tipo)){
+    if(r.tipo==="desconhecido"&&/^(?:use|aplique|execute)\s/iu.test(texto)){
+      const habilidade=ciclo.executar("biblioteca de habilidades",()=>usarHabilidade(c,texto));
+      if(habilidade)resposta.resultado=habilidade;
+    }
+    if(["desconhecido","inferencia","memoria","contradicao"].includes(resposta.resultado.tipo)){
       const verificado=ciclo.executar("verificação matemática",()=>verificarMatematica(texto,r));
       if(verificado)resposta.resultado=verificado;
     }

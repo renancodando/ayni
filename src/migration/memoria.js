@@ -1,3 +1,5 @@
+import {restaurarHabilidades} from "../skills/registro.js";
+import {restaurarGrid} from "../experiments/grid-registro.js";
 import {cerebroNovo,ensinar,ensinarFato,ensinarValidacao,ensinarTesteFinal} from "../cerebro.js";
 import {restaurarRedes} from "../laboratorio.js";
 import {restaurarCognicao} from "../cognicao.js";
@@ -28,5 +30,7 @@ export function migrarMemoria(d){
   restaurarNucleo(d,novo);
   restaurarDialogo(d,novo);
   if(d.conversaNeural?.modelo && !novo.conversaNeural.modelo)throw Error("Modelo de diálogo inválido.");
+  novo.gridWorld=restaurarGrid(d.gridWorld);
+  novo.habilidades=restaurarHabilidades(d.habilidades);
   return novo;
 }

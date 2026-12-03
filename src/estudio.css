@@ -159,3 +159,46 @@ body[data-vista="estudio"] #conversa .chat{height:calc(100dvh - var(--topo) - 1p
 .origem-geracao { display: block; margin-top: .5rem; color: #a9c6bd; }
 #modelos-locais .superficie { max-width: 48rem; }
 #modelos-locais progress { width: 100%; }
+
+#grid-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+}
+#grid-form label { flex: 0 1 11rem; }
+#grid-form label input { width: 100%; }
+#grid-mapa, #grid-resultado table {
+  border-collapse: collapse;
+  max-width: 100%;
+  margin-block: 1.25rem;
+}
+#grid-mapa caption { text-align: left; margin-bottom: .5rem; }
+#grid-mapa td {
+  text-align: center;
+  width: clamp(23px, 6vw, 37px);
+  height: clamp(23px, 6vw, 37px);
+  border: 1px solid #324346;
+}
+#grid-mapa td[data-tipo="Obstáculo"] { background: #293637; }
+#grid-mapa td[data-tipo="Trajeto verificado"] { color: #98d6b6; }
+#grid-resultado td, #grid-resultado th {
+  text-align: left;
+  padding: .45rem clamp(.3rem, 1.5vw, 1rem);
+  border-bottom: 1px solid #324346;
+}
+.modelo-decodificacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-block: 1rem;
+}
+.modelo-decodificacao label { flex: 0 1 9rem; }
+.modelo-decodificacao input { width: 100%; }
+.skill-exemplos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr));
+  gap: .75rem;
+  margin-block: .75rem;
+}
+.skill-exemplos textarea { width: 100%; }

@@ -10,7 +10,7 @@ const config={
 };
 let engine,selecionado,ocupado=false;
 
-self.onmessage=async ({data:{id,tipo,modelo,mensagens,breve}})=>{
+self.onmessage=async ({data:{id,tipo,modelo,mensagens,breve,decodificacao}})=>{
   const enviar=(evento,campos={})=>self.postMessage({id,evento,...campos});
   if(ocupado){enviar("erro",{mensagem:"O motor local está ocupado."});return}
   ocupado=true;
@@ -38,9 +38,13 @@ self.onmessage=async ({data:{id,tipo,modelo,mensagens,breve}})=>{
       }
       enviar("concluido");
     }else if(tipo==="gerar"&&selecionado){
+      const limite=breve?Math.min(84,selecionado.tokens):selecionado.tokens;
+      const limitar=(n,min,max,valor)=>Number.isFinite(n)?Math.min(max,Math.max(min,n)):valor;
+      const tokens=Math.round(limitar(decodificacao?.tokens,8,limite,limite));
       const stream=await engine.chat.completions.create({
-        messages:mensagens,stream:true,max_tokens:breve?Math.min(84,selecionado.tokens):selecionado.tokens,
-        temperature:.55,top_p:.9,repetition_penalty:1.1,
+        messages:mensagens,stream:true,max_tokens:tokens,
+        temperature:limitar(decodificacao?.temperatura,0,1.5,.55),
+        top_p:limitar(decodificacao?.topP,.05,1,.9),repetition_penalty:1.1,
         stream_options:{include_usage:true},
       });
       let uso;
