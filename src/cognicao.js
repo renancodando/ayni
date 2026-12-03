@@ -170,9 +170,13 @@ export function resolver(c,t,{aprender=false}={}){
   }
   return {...base,nivel:base.tipo==="memoria"?"Memória textual":"Conhecimento insuficiente"};
 }
-export function conversar(c,t){
+export function prepararResposta(c,t,{executar=(_nome,acao)=>acao()}={}){
   const anterior=c.modular?.contexto,q=limpo(t),antes=instantaneoMemoria(c),svc={resolver,ensinarRelacao,deduzir,dialogar,curiosidade,consultarIntegrado};
-  let r=dialogarV1(c,t,svc)||dialogarNucleo(c,t,svc)||dialogarMemoria(c,t,svc)||dialogar(c,t,svc),contextoUsado=false;
+  let r=executar("diálogo neural",()=>dialogarV1(c,t,svc))||
+    executar("investigação",()=>dialogarNucleo(c,t,svc))||
+    executar("memória episódica",()=>dialogarMemoria(c,t,svc))||
+    executar("linguagem própria",()=>dialogar(c,t,svc));
+  let contextoUsado=false;
   if(r){contextoUsado=r.detalhes?.some(e=>e.startsWith("Contexto:"))||false;}
   else if(/^(ultimo resultado|qual foi o ultimo resultado|repita o ultimo resultado)$/.test(q)){
     r=anterior?{tipo:"contexto",valor:anterior.valor,texto:"O último resultado foi "+anterior.valor+".",nivel:"Memória temporal",detalhes:[anterior.texto]}:{tipo:"desconhecido",texto:"Ainda não tenho um resultado numérico anterior."};contextoUsado=!!anterior;
@@ -182,11 +186,16 @@ export function conversar(c,t){
       const valor=anterior.valor.toFixed(12).replace(/\.?0+$/,"")||"0";
       entrada=t.replace(/(?:último|ultimo) resultado/giu,valor);contextoUsado=true;
     }
-    r=resolver(c,entrada,{aprender:true});
+    r=executar("raciocínio e consulta",()=>resolver(c,entrada,{aprender:true}));
     if(r.tipo==="desconhecido"&&r.texto.startsWith("Ainda não sei responder."))r={...r,texto:"Ainda não sei responder a isso. Pode me explicar de outra maneira?"};
     if(contextoUsado)r={...r,detalhes:["Memória temporal: reutilizei "+anterior.valor+".",...(r.detalhes||[])]};
   }
-  r=respostaAprendida(c,t,r);
+  r=executar("resposta aprendida",()=>respostaAprendida(c,t,r));
+  return {resultado:r,contextoUsado,antes,svc};
+}
+
+export function concluirResposta(c,t,{resultado:r,contextoUsado,antes,svc}){
+
   registrarExperiencia(c,t,r,antes);
   registrarFluxo(c,t,r,contextoUsado);
   const d=dados(c);
@@ -196,6 +205,10 @@ export function conversar(c,t){
   registrarCiclo(c,t,r,svc);
   return r;
 }
+export function conversar(c,t){
+  return concluirResposta(c,t,prepararResposta(c,t));
+}
+
 export function curiosidade(c){
   const d=dados(c),itens=[];
   for(const q of d.duvidas){if(definicaoConfirmada(c,q))continue;const r=resolver(c,q);if(r.tipo==="desconhecido"||r.tipo==="contradicao")itens.push({tipo:"Pergunta pendente",texto:q,acao:r.tipo==="contradicao"?"revisar":"pergunta"})}

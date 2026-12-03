@@ -2,21 +2,25 @@
 // Identidade de origem: 82.78.67.87.69.66
 import {cerebroNovo,ensinar,ensinarFato,registrar,hipoteses,ensinarValidacao,ensinarTesteFinal} from "./cerebro.js";
 import {abrir,carregarSeguro,salvar,listarCopias} from "./memoria.js";
+import {migrarMemoria} from "./migration/memoria.js";
+import {lerBackup,criarBackup} from "./migration/backup.js";
+import {criarGenese} from "./core/genese.js";
 
-import { DEMO_LAB, laboratorio, restaurarRedes } from "./laboratorio.js";
-import {conversar,ensinarRelacao,restaurarCognicao,cognicaoNova,curiosidade,deduzir,resolver,consultarIntegrado} from "./cognicao.js";
+import { DEMO_LAB, laboratorio } from "./laboratorio.js";
+import {ensinarRelacao,cognicaoNova,curiosidade,deduzir,resolver,consultarIntegrado} from "./cognicao.js";
 import {renderCognicao,renderMemorias} from "./cognicao-ui.js";
-import {restaurarModular,aprenderPontes} from "./modular.js";
+import {aprenderPontes} from "./modular.js";
 import {renderModular} from "./modular-ui.js";
-import {restaurarLinguagem,resumoLinguagem,ensinarIntencao} from "./linguagem.js";
+import {resumoLinguagem,ensinarIntencao} from "./linguagem.js";
 import {montarObservatorio,montarPrevia} from "./observatorio.js";
-import {resumoNucleo,restaurarNucleo} from "./nucleo.js";
-import {dadosDialogo,ensinarDialogo,resumoDialogo,restaurarDialogo,aceitarTreino,gerarDialogo,configurarGeracao} from "./dialogo-neural.js";
-import {restaurarMemoriaAvancada,resumoMemoriaAvancada,buscarEpisodios} from "./memoria-avancada.js";
+import {resumoNucleo} from "./nucleo.js";
+import {dadosDialogo,ensinarDialogo,resumoDialogo,aceitarTreino,gerarDialogo,configurarGeracao} from "./dialogo-neural.js";
+import {resumoMemoriaAvancada,buscarEpisodios} from "./memoria-avancada.js";
 
 const $=id=>document.getElementById(id);
-let c=cerebroNovo(),disponivel=false,fila=Promise.resolve(),atual;
+let c=cerebroNovo(),disponivel=false,fila=Promise.resolve(),atual,substituindo=false;
 c.cognicao=cognicaoNova();
+const genese=criarGenese();
 const lab=laboratorio(()=>c,persistir);
 const observatorio=montarObservatorio(),tipoPrevia=montarPrevia();
 const paineis=[...document.querySelectorAll(".painel")],painelPorId=new Map(paineis.map(p=>[p.id,p]));
@@ -27,6 +31,7 @@ const NS="http://www.w3.org/2000/svg";
 function estado(t,erro=false){$("estado").textContent=t;$("estado").dataset.estado=erro?"erro":"pronto"}
 function elemento(tag,texto,classe){const e=document.createElement(tag);if(texto!==undefined)e.textContent=texto;if(classe)e.className=classe;return e}
 function persistir({checkpoint=false,pulso=false}={}){
+  if(substituindo)return;
   atualizar({pulso});
   if(!disponivel){estado("Memória indisponível",true);return}
   const copia=structuredClone(c);
@@ -237,7 +242,7 @@ function enviarMensagem(t){
   const status=$("ayni-estado-conversa");
   status.textContent="Processando sua mensagem";status.dataset.reacao="processando";
   let res;
-  try{res=conversar(c,t)}catch(err){res={texto:"Não consegui processar: "+err.message,tipo:"desconhecido"}}
+  try{res=genese.responder(c,t)}catch(err){res={texto:"Não consegui processar: "+err.message,tipo:"desconhecido"}}
   const box=mensagem("Ayni",res.texto);
   if(res.tipo==="inferencia")feedback(box,res);
   const reacao=res.tipo==="ensino"?"aprendizado":res.tipo==="proposta"?"confirmacao":res.tipo==="desconhecido"?"duvida":"pronta";
@@ -263,51 +268,74 @@ $("validacao").addEventListener("submit",e=>{e.preventDefault();try{const final=
 $("fato").addEventListener("submit",e=>{
   e.preventDefault();try{ensinarFato(c,$("chave").value,$("valor").value);persistir();e.target.reset();mensagem("Ayni","Guardei essa informação na memória.")}catch(err){alert(err.message)}
 });
-$("exportar").addEventListener("click",()=>{
-  const url=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:"application/json"}));
-  const a=elemento("a");a.href=url;a.download="ayni-cerebro.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+$("exportar").addEventListener("click",async()=>{
+  try{
+    const backup=await criarBackup(c);
+    const url=URL.createObjectURL(new Blob([backup],{type:"application/json"}));
+    const a=elemento("a");a.href=url;a.download="ayni-backup-v2.json";a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(e){alert(e.message)}
 });
-function validar(d){
-  if(d?.versao!==1||!d.operacoes||typeof d.operacoes!=="object"||Array.isArray(d.operacoes)||!Array.isArray(d.fatos)||d.fatos.length>1000||Object.keys(d.operacoes).length>1000)throw Error("Arquivo incompatível.");
-  const novo=cerebroNovo();
-  for(const [nome,op] of Object.entries(d.operacoes)){
-    if(!op||!Array.isArray(op.exemplos)||!op.exemplos.length||op.exemplos.length>200)throw Error("Operação inválida.");
-    for(const e of op.exemplos)ensinar(novo,nome,e.a,e.b,e.r,{restaurando:true});
-    if(op.validacao!==undefined){if(!Array.isArray(op.validacao)||op.validacao.length>50)throw Error("Validação inválida.");for(const e of op.validacao)ensinarValidacao(novo,nome,e.a,e.b,e.r)}
-    if(op.testeFinal!==undefined){if(!Array.isArray(op.testeFinal)||op.testeFinal.length>50)throw Error("Teste final inválido.");for(const e of op.testeFinal)ensinarTesteFinal(novo,nome,e.a,e.b,e.r)}
+async function substituirMemoria(novo,texto,{apagar=false}={}){
+  if(substituindo||!disponivel)throw Error("A memória local está indisponível para esta operação.");
+  lab.interromper();
+  pararMotor("Treino interrompido pela operação de memória.");
+  substituindo=true;
+  $("estudio").inert=true;
+  try{
+    await fila;
+    await salvar(novo,{checkpoint:!apagar,apagarCopias:apagar});
+    c=novo;
+    $("lista-copias").replaceChildren();
+    $("lista-copias").hidden=true;
+    $("mensagens").replaceChildren();
+    mensagem("Ayni",texto);
+    estado("Memória local salva");
+  }finally{
+    substituindo=false;
+    $("estudio").inert=false;
+    atualizar();
   }
-  for(const f of d.fatos)ensinarFato(novo,f.pergunta,f.resposta);
-  if(Number.isSafeInteger(d.testes?.total)&&Number.isSafeInteger(d.testes?.acertos)&&d.testes.total>=d.testes.acertos&&d.testes.acertos>=0)novo.testes=d.testes;
-  if(Array.isArray(d.historico))novo.historico=d.historico.filter(h=>typeof h?.tipo==="string"&&typeof h.texto==="string"&&typeof h.data==="string"&&Number.isFinite(Date.parse(h.data))).slice(0,200).map(h=>({tipo:h.tipo.slice(0,80),texto:h.texto.slice(0,2000),data:h.data}));
-  restaurarRedes(d,novo);
-  if(d.redes&&Object.keys(d.redes).length!==Object.keys(novo.redes).length)throw Error("Há redes inválidas no arquivo. A memória original foi mantida.");
-  restaurarCognicao(d,novo);
-  restaurarModular(d,novo);
-  restaurarLinguagem(d,novo);
-  restaurarMemoriaAvancada(d,novo);
-  restaurarNucleo(d,novo);
-  restaurarDialogo(d,novo);
-  return novo;
 }
 $("importar").addEventListener("click",()=>$("arquivo").click());
 $("arquivo").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{if(f.size>25e6)throw Error("Arquivo muito grande.");const novo=validar(JSON.parse(await f.text()));if(confirm("Substituir a memória atual pelo arquivo importado?")){lab.interromper();c=novo;$("mensagens").replaceChildren();mensagem("Ayni","Cérebro restaurado.");persistir({checkpoint:true})}}catch(err){alert(err.message)}finally{e.target.value=""}
+  try{
+    const novo=await lerBackup(f);
+    if(confirm("Substituir a memória atual pelo arquivo importado?")){
+      await substituirMemoria(novo,"Cérebro restaurado.");
+    }
+  }catch(err){alert(err.message)}finally{e.target.value=""}
 });
 $("copias").addEventListener("click",async()=>{
   try{
-    await fila.catch(()=>{});const copias=await listarCopias(),root=$("lista-copias");root.replaceChildren();root.hidden=false;
+    await fila;
+    const copias=await listarCopias(),root=$("lista-copias");root.replaceChildren();root.hidden=false;
     if(!copias.length){root.append(elemento("p","Ainda não há cópias anteriores."));return}
-    for(const copia of copias){const d=elemento("div",undefined,"registro");d.append(elemento("strong",new Date(copia.data).toLocaleString("pt-BR")));const b=elemento("button","Restaurar esta cópia");b.onclick=()=>{try{const novo=validar(copia.dados);if(!confirm("Restaurar este estado? A versão atual será mantida em uma cópia local."))return;lab.interromper();c=novo;root.hidden=true;$("mensagens").replaceChildren();mensagem("Ayni","Estado anterior restaurado.");persistir({checkpoint:true})}catch(err){alert(err.message)}};d.append(b);root.append(d)}
+    for(const copia of copias){
+      const d=elemento("div",undefined,"registro");
+      d.append(elemento("strong",new Date(copia.data).toLocaleString("pt-BR")));
+      const b=elemento("button","Restaurar esta cópia");
+      b.onclick=async()=>{
+        try{
+          const novo=migrarMemoria(copia.dados);
+          if(confirm("Restaurar este estado? A versão atual será mantida em uma cópia local.")){
+            await substituirMemoria(novo,"Estado anterior restaurado.");
+          }
+        }catch(err){alert(err.message)}
+      };
+      d.append(b);root.append(d);
+    }
   }catch(e){alert(e.message)}
 });
-$("limpar").addEventListener("click",()=>{
-  if(!confirm("Apagar todos os ensinamentos? Exporte uma cópia antes."))return;
-  lab.interromper();c=cerebroNovo();c.cognicao=cognicaoNova();$("mensagens").replaceChildren();mensagem("Ayni","Começando novamente.");persistir({checkpoint:true});
+$("limpar").addEventListener("click",async()=>{
+  if(!confirm("Apagar ensinamentos, conversas, pesos e cópias de recuperação deste navegador? Exporte antes se quiser guardar os dados."))return;
+  try{await substituirMemoria(migrarMemoria(cerebroNovo()),"Começando novamente.",{apagar:true})}
+  catch(e){alert(e.message)}
 });
 async function iniciar(){
   const controles=[...$("estudio").querySelectorAll("button,input,textarea,select")];controles.forEach(e=>e.disabled=true);
-  try{await abrir();const resultado=await carregarSeguro(validar),dados=resultado.dados;if(dados)c=dados;disponivel=true;estado(resultado.recuperado?"Memória recuperada da cópia local":"Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni",resultado.recuperado?"Recuperei uma cópia anterior após detectar uma memória inválida. Exporte uma cópia para garantir a recuperação.":"Bem-vindo de volta. Meus conhecimentos foram restaurados.");for(const e of (c.cognicao?.episodios||[]).slice(0,20).reverse()){const data=new Date(e.data);mensagem("Você",e.pergunta,data);mensagem("Ayni",e.resposta,data)}}}
+  try{await abrir();const resultado=await carregarSeguro(migrarMemoria),dados=resultado.dados;if(dados)c=dados;disponivel=true;estado(resultado.recuperado?"Memória recuperada da cópia local":"Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni",resultado.recuperado?"Recuperei uma cópia anterior após detectar uma memória inválida. Exporte uma cópia para garantir a recuperação.":"Bem-vindo de volta. Meus conhecimentos foram restaurados.");for(const e of (c.cognicao?.episodios||[]).slice(0,20).reverse()){const data=new Date(e.data);mensagem("Você",e.pergunta,data);mensagem("Ayni",e.resposta,data)}}}
   catch(e){estado("Memória indisponível",true)}
   finally{controles.forEach(e=>e.disabled=false);atualizar()}
 }

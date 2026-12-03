@@ -32,7 +32,7 @@ export async function carregarSeguro(validar){
 }
 export async function carregar(){const r=await ler();revisao=r.revisao;return r.principal}
 export async function listarCopias(){const r=await ler();return r.copias}
-export function salvar(c,{checkpoint=false}={}){
+export function salvar(c,{checkpoint=false,apagarCopias=false}={}){
   return new Promise((resolve,reject)=>{
     const t=banco.transaction("cerebro","readwrite"),s=t.objectStore("cerebro"),p=s.get("principal"),h=s.get("copias-seguras"),r=s.get("revisao");
     let proxima=null,falha=null,prontos=0;
@@ -42,7 +42,8 @@ export function salvar(c,{checkpoint=false}={}){
         const atual=Number.isSafeInteger(r.result)?r.result:0;
         if(atual!==revisao)throw Error("Conflito entre abas: exporte esta memória e recarregue antes de salvar.");
         proxima=atual+1;
-        s.put(atualizarCopias(p.result,h.result,Date.now(),checkpoint),"copias-seguras");
+        if(apagarCopias)s.delete("copias-seguras");
+        else s.put(atualizarCopias(p.result,h.result,Date.now(),checkpoint),"copias-seguras");
         s.put(c,"principal");s.put(proxima,"revisao");
       }catch(e){falha=e;t.abort()}
     };
