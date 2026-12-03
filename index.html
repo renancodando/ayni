@@ -98,6 +98,65 @@
         #conversa .mensagem.voce .mensagem-corpo{padding:10px}
       }
       @media(max-height:480px){body[data-vista="estudio"] #conversa .chat{height:auto;min-height:300px}#conversa #mensagens{min-height:150px;max-height:52dvh}}
+    
+      /* RNCWEB | Interface concentrada em uma única superfície. */
+      body[data-vista="estudio"]{background:#141b1d;--topo:60px}
+      body[data-vista="estudio"] .topo{background:#141b1d;border-bottom:1px solid #252f31;backdrop-filter:none}
+      body[data-vista="estudio"] .topo-conteudo{width:min(100%,1440px);padding-block:6px;gap:12px}
+      body[data-vista="estudio"] .marca{font-size:1.45rem;gap:7px}
+      body[data-vista="estudio"] .selo-marca{background:none;box-shadow:none;width:29px;height:29px}
+      body[data-vista="estudio"] .selo-marca .icone{width:25px;height:25px;filter:none}
+      body[data-vista="estudio"] .topo-estudio{border:0;padding:0;justify-content:flex-end;gap:12px;min-width:0}
+      body[data-vista="estudio"] .status-local{font-size:.72rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width: min(45vw,360px);color:#a2b4ae}
+      body[data-vista="estudio"] .status-local::before{display:inline-block;margin-right:7px;width:6px;height:6px;background:#99c7af}
+      body[data-vista="estudio"] .status-local[data-estado="erro"]{color:#f1ce9a}
+      body[data-vista="estudio"] .status-local[data-estado="erro"]::before{background:#f1ce9a}
+      .menu-estudio-acionador{background:transparent;border:1px solid transparent;color:#d3ded9;flex:none}
+      .menu-estudio-acionador:hover:not(:disabled){background:#253031;border-color:#344144}
+      body[data-vista="estudio"] .estudio{display:block;min-height:calc(100dvh - var(--topo));padding:0 clamp(12px,3vw,34px)}
+      body[data-vista="estudio"] .barra-estudio#menu-estudio{position:fixed;inset:calc(var(--topo) + 8px) max(12px,calc((100vw - 1440px)/2 + 20px)) auto auto;margin:0;box-sizing:border-box;width:min(340px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - var(--topo) - 20px);padding:10px;border:1px solid #39474a;border-radius:14px;background:#1b2527;color:#e5efeb;box-shadow:0 16px 50px #0006;overflow:auto;overscroll-behavior:contain;grid-template-columns:minmax(0,1fr);gap:7px}
+      #menu-estudio:not(:popover-open){display:none!important}
+      #menu-estudio:popover-open{display:grid}
+      #menu-estudio::backdrop{background:#0b101239}
+      .menu-estudio-cab{display:flex;align-items:center;gap:10px;padding-left:10px}
+      .menu-estudio-cab strong{font-size:.95rem;font-weight:650}
+      .menu-estudio-cab small{color:#a1b4b0;font-size:.7rem;margin-left:auto}
+      .menu-estudio-fechar{background:transparent;border:0}
+      #menu-estudio .navegacao{display:grid;grid-template-columns:minmax(0,1fr);padding:0;margin:0;border:0;gap:1px;background:none}
+      #menu-estudio .navegacao .rotulo{display:block;margin:8px 0 2px;color:#a1b4b0}
+      #menu-estudio .navegacao a{justify-content:flex-start;font-size:.85rem;min-height:44px;padding:8px 10px;gap:10px}
+      #menu-estudio .navegacao-avancada{border-top:1px solid #344144;padding-top:5px}
+      #menu-estudio .arquivos{width:100%;max-width:none;border-top:1px solid #344144;border-radius:0}
+      #menu-estudio .arquivos>summary{padding:10px;font-size:.8rem}
+      #menu-estudio .topo-voltar{justify-content:flex-start;border:0;padding:10px;font-weight:600;color:#aebfba}
+      body[data-vista="estudio"] .trabalho:has(>section:not(#conversa):not([hidden])){padding-block:clamp(20px,4vw,48px)}
+      body[data-vista="estudio"] #conversa:not([hidden]){max-width:880px;margin:auto;padding:0}
+      body[data-vista="estudio"] #conversa .chat{height:calc(100dvh - var(--topo) - 1px);min-height:300px;max-height:none;border:0;border-radius:0;background:transparent;box-shadow:none}
+      #conversa .chat>.cab-instrumento{padding:16px clamp(4px,2vw,20px) 6px;border:0;gap:0}
+      #conversa .chat>.cab-instrumento>.selo-instrumento{display:none}
+      #conversa .cab-instrumento h1{font-size:1.02rem;font-weight:600;color:#dce8e3}
+      #conversa .cab-instrumento p{font-size:.72rem;color:#95aaa2}
+      #conversa #mensagens{padding:clamp(20px,4vw,40px) clamp(4px,2vw,20px);gap:24px}
+      #conversa .mensagem.ayni .avatar{background:transparent;border:0;width:29px;height:29px}
+      #conversa .mensagem.voce .avatar{display:none}
+      #conversa .mensagem.ayni .mensagem-corpo{max-width:min(86%,720px)}
+      #conversa .mensagem.voce .mensagem-corpo{background:#263234;border:0;border-radius:16px;max-width:min(88%,680px)}
+      #conversa .mensagem-corpo>small:first-child{color:#a0b6ad;font-size:.71rem}
+      #conversa .mensagem-corpo time{color:#96a7a3;font-size:.65rem}
+      #conversa .chat-escrever{background:transparent;padding:8px clamp(4px,2vw,20px) max(18px,env(safe-area-inset-bottom))}
+      #conversa #pergunta{background:#232e30;border:1px solid #3b484b;border-radius:19px;padding:5px 6px;gap:6px}
+      #conversa #pergunta button{border-radius:13px;background:#a5cfb7;color:#193028}
+      #conversa .ling-confirmacao{margin-inline:clamp(4px,2vw,20px)}
+      @media(max-width:850px){
+        body[data-vista="estudio"]{--topo:58px}
+        body[data-vista="estudio"] .estudio{padding-inline:12px}
+        body[data-vista="estudio"] .topo-conteudo{padding-inline:12px}
+        #conversa .chat>.cab-instrumento{padding-top:14px}
+        #conversa #mensagens{gap:21px}
+        #conversa .mensagem.ayni .mensagem-corpo{max-width:calc(100% - 38px)}
+        #conversa .mensagem.voce .mensagem-corpo{max-width:90%}
+      }
+      @media(max-height:480px){body[data-vista="estudio"] #conversa .chat{height:auto;min-height:300px}#conversa #mensagens{min-height:150px;max-height:52dvh}}
     </style>
     <script type="module" src="src/app.js"></script>
   </head>
@@ -266,13 +325,10 @@
           </button>
         </div>
         <div class="topo-estudio" id="topo-estudio" hidden>
-          <span class="edicao">Estúdio neural <small>v1.0.0</small></span
-          ><span id="estado" class="status-local" role="status"
+          <span id="estado" class="status-local" role="status"
             >Abrindo memória…</span
-          ><a class="botao topo-voltar" href="#inicio"
-            ><svg class="icone" aria-hidden="true"><use href="#i-voltar" /></svg
-            ><span>Visão geral</span></a
           >
+          <button type="button" class="menu-estudio-acionador botao-icone" popovertarget="menu-estudio" aria-label="Abrir menu do Ayni" title="Menu do Ayni"><svg class="icone" aria-hidden="true"><use href="#i-menu" /></svg></button>
         </div>
       </div>
     </header>
@@ -717,9 +773,9 @@
     </main>
 
     <main class="estudio" id="estudio" hidden tabindex="-1">
-      <aside class="barra-estudio">
-        <nav class="navegacao navegacao-principal" aria-label="Áreas principais do Ayni">
-          <p class="rotulo">Seu espaço</p>
+      <aside class="barra-estudio" id="menu-estudio" popover="auto" aria-label="Menu do Ayni">
+        <div class="menu-estudio-cab"><strong>Menu</strong><small>v1.0.0</small><button class="botao-icone menu-estudio-fechar" type="button" popovertarget="menu-estudio" popovertargetaction="hide" aria-label="Fechar menu"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+        <nav class="navegacao navegacao-principal" aria-label="Áreas principais">
           <a href="#conversa" data-painel="conversa"
             ><svg class="icone" aria-hidden="true">
               <use href="#i-conversa" /></svg
@@ -735,27 +791,25 @@
             ><span>Memória</span></a
           >
         </nav>
-        <details class="ferramentas-estudio">
-          <summary><svg class="icone" aria-hidden="true"><use href="#i-lab" /></svg><span>Laboratório e ferramentas</span></summary>
-          <nav class="navegacao navegacao-avancada" aria-label="Ferramentas avançadas">
-            <a href="#modular" data-painel="modular"
+        <nav class="navegacao navegacao-avancada" aria-label="Ferramentas avançadas">
+          <p class="rotulo">Ferramentas</p>
+          <a href="#modular" data-painel="modular"
             ><svg class="icone" aria-hidden="true">
               <use href="#i-cerebro" /></svg
             ><span>Cérebro global</span></a
           >
-            <a href="#linguagem" data-painel="linguagem"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Linguagem</span></a>
-            <a href="#motor" data-painel="motor"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Motor neural</span></a>
-            <a href="#laboratorio" data-painel="laboratorio"
+          <a href="#linguagem" data-painel="linguagem"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Linguagem</span></a>
+          <a href="#motor" data-painel="motor"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Motor neural</span></a>
+          <a href="#laboratorio" data-painel="laboratorio"
             ><svg class="icone" aria-hidden="true"><use href="#i-lab" /></svg
             ><span>Laboratório</span></a
           >
-            <a href="#investigacao" data-painel="investigacao"><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg><span>Investigação</span></a>
-            <a href="#cognicao" data-painel="cognicao"
+          <a href="#investigacao" data-painel="investigacao"><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg><span>Investigação</span></a>
+          <a href="#cognicao" data-painel="cognicao"
             ><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg
             ><span>Cognição</span></a
           >
-          </nav>
-        </details>
+        </nav>
         <details class="arquivos">
           <summary>
             <svg class="icone" aria-hidden="true"><use href="#i-local" /></svg>
@@ -787,6 +841,10 @@
             />
           </div>
         </details>
+        <a class="botao topo-voltar" href="#inicio"
+            ><svg class="icone" aria-hidden="true"><use href="#i-voltar" /></svg
+            ><span>Visão geral</span></a
+          >
       </aside>
 
       <div class="trabalho" id="trabalho">
@@ -803,7 +861,7 @@
                   <use href="#i-pulso" /></svg
               ></span>
               <div>
-                <h1 id="titulo-conversa" tabindex="-1">Conversa com Ayni</h1>
+                <h1 id="titulo-conversa" tabindex="-1">Conversa</h1>
                 <p id="ayni-estado-conversa" aria-live="polite">Pronta para conversar</p>
               </div>
             </div>
@@ -1701,5 +1759,15 @@
         ></a>
       </div>
     </footer>
+    <script type="module">
+      const menuEstudio = document.getElementById("menu-estudio");
+      const fecharMenuEstudio = () => { if (menuEstudio.matches(":popover-open")) menuEstudio.hidePopover(); };
+      document.addEventListener("click", e => {
+        const link = e.target.closest?.('a[href^="#"]');
+        if (link && menuEstudio.matches(":popover-open")) fecharMenuEstudio();
+      });
+      window.addEventListener("hashchange", fecharMenuEstudio);
+      window.addEventListener("popstate", fecharMenuEstudio);
+    </script>
   </body>
 </html>
