@@ -1,5 +1,7 @@
 import {prepararResposta,concluirResposta} from "../cognicao.js";
 import {criarBarramento} from "./eventos.js";
+import {recuperarEvidencias} from "../language/atencao.js";
+import {montarContexto} from "../language/contexto.js";
 
 export const LIMITE_ENTRADA=300;
 
@@ -28,14 +30,64 @@ export function criarGenese(){
     return {id,etapas,executar};
   }
 
-  function responder(c,entrada,{sinal}={}){
-    const ciclo=iniciar(entrada,sinal);
-    const texto=entrada.trim();
-    const resposta=prepararResposta(c,texto,ciclo);
+  function finalizar(c,texto,ciclo,resposta){
     const resultado=ciclo.executar("registro de experiência",()=>concluirResposta(c,texto,resposta));
     eventos.publicar("resposta",{id:ciclo.id,resultado:resultado.tipo});
     return {...resultado,execucao:Object.freeze({versao:1,id:ciclo.id,etapas:Object.freeze(ciclo.etapas)})};
   }
 
-  return {ouvir:eventos.ouvir,responder};
+  function responder(c,entrada,{sinal}={}){
+    const ciclo=iniciar(entrada,sinal);
+    const texto=entrada.trim();
+    return finalizar(c,texto,ciclo,prepararResposta(c,texto,ciclo));
+  }
+
+  async function responderHibrido(c,entrada,{motor,sinal,trecho}={}){
+    const ciclo=iniciar(entrada,sinal);
+    const texto=entrada.trim();
+    const resposta=prepararResposta(c,texto,ciclo);
+    const r=resposta.resultado;
+    const modelo=motor?.modelo;
+    const protegido=r.nome||r.detalhes?.length&&r.nivel!=="Curiosidade contextual"||
+      c.nucleo?.pendente||c.memoriaAvancada?.pendente||c.conversaNeural?.pendente||
+      (c.linguagem?.pendente&&c.linguagem.pendente.tipo!=="pergunta");
+    if(!modelo||r.tipo!=="desconhecido"||protegido){
+      return finalizar(c,texto,ciclo,resposta);
+    }
+
+    const evidencias=ciclo.executar("atenção contextual",()=>recuperarEvidencias(c,texto));
+    const contexto=montarContexto(c,texto,evidencias);
+    const inicio=performance.now();
+    let resultado="erro";
+    let geracao;
+    try{
+      geracao=await motor.gerar(contexto,{sinal,trecho,breve:c.linguagem?.estilo==="breve"});
+      sinal?.throwIfAborted();
+      resultado=geracao.texto?"concluído":"sem resposta";
+    }catch(e){
+      if(sinal?.aborted)throw e;
+      resposta.resultado={...r,detalhes:[...(r.detalhes||[]),"Falha na geração local: "+String(e.message).slice(0,300)]};
+    }finally{
+      ciclo.etapas.push(eventos.publicar("modulo",{
+        id:ciclo.id,modulo:"geração local",duracaoMs:performance.now()-inicio,resultado,
+      }));
+    }
+
+    if(geracao?.texto){
+      if(c.linguagem?.pendente?.tipo==="pergunta")c.linguagem.pendente=null;
+      const detalhes=["Geração experimental de "+modelo.id+". Afirmações sem verificação independente."];
+      if(Number.isFinite(geracao.uso?.tokens))detalhes.push("Tokens gerados: "+geracao.uso.tokens);
+      if(Number.isFinite(geracao.uso?.porSegundo))detalhes.push("Decodificação: "+geracao.uso.porSegundo.toFixed(1)+" tokens/s.");
+      for(const e of evidencias){
+        const s=e.sinais;
+        detalhes.push(e.origem+" · "+e.titulo+" · lexical "+s.lexical.toFixed(2)+
+          " · trigramas "+s.caracteres.toFixed(2)+" · recência "+s.recencia.toFixed(2)+
+          " · origem "+s.prioridade+" · relevância "+s.pontuacao.toFixed(2));
+      }
+      resposta.resultado={tipo:"geracao",texto:geracao.texto,nivel:"Modelo generativo local",detalhes};
+    }
+    return finalizar(c,texto,ciclo,resposta);
+  }
+
+  return {ouvir:eventos.ouvir,responder,responderHibrido};
 }

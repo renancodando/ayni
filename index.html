@@ -7,7 +7,7 @@
     <meta name="author" content="RNCWEB — Renan Pereira Fabres" />
     <meta name="copyright" content="2026 RNCWEB" />
     <meta name="application-name" content="Ayni" />
-    <meta name="version" content="1.0.0" />
+    <meta name="version" content="2.0.0-alpha.1" />
     <meta name="date" content="2026-11-28" />
     <meta
       name="description"
@@ -20,144 +20,7 @@
     <link rel="stylesheet" href="src/laboratorio.css" />
     <link rel="stylesheet" href="src/interface.css" />
 
-    <style>
-      /* RNCWEB | Estúdio: foco na conversa e divulgação progressiva. */
-      body[data-vista="estudio"]{background:#101719;--topo:64px}
-      body[data-vista="estudio"] .topo{background:#121b1e;box-shadow:none;border-bottom:1px solid #283438}
-      body[data-vista="estudio"] .rodape{display:none}
-      body[data-vista="estudio"] .estudio{width:min(100%,1680px);min-height:calc(100dvh - var(--topo));grid-template-columns:minmax(190px,224px) minmax(0,1fr);padding:18px clamp(12px,2vw,30px);gap:clamp(16px,3vw,42px);align-items:start}
-      body[data-vista="estudio"] .barra-estudio{top:calc(var(--topo) + 18px);gap:9px;align-content:start;min-width:0}
-      .barra-estudio .navegacao{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;background:none;border:0;padding:0}
-      .barra-estudio .navegacao .rotulo{font:600 .68rem/1.4 var(--fonte-titulo);letter-spacing:.035em;text-transform:none;color:#a8b7b9;margin:0 0 5px;padding:0 10px}
-      .barra-estudio .navegacao a{min-height:44px;justify-content:flex-start;gap:10px;border:1px solid transparent;border-radius:8px;font-size:.84rem;font-weight:600;color:#b9c7ca;padding:9px 10px}
-      .barra-estudio .navegacao a .icone{width:18px;height:18px;color:#9aafb1;flex:none}
-      .barra-estudio .navegacao a:hover{background:#1a282b;color:#f2f7f5}
-      .barra-estudio .navegacao a[aria-current]{background:#203632;color:#e9fff4;border-color:#38584e;box-shadow:inset 2px 0 #8bd3b2}
-      .barra-estudio .navegacao a[aria-current] .icone{color:#9be2bf}
-      .ferramentas-estudio,.barra-estudio .arquivos{min-width:0;border:0;border-radius:8px;padding:0;background:transparent}
-      .ferramentas-estudio>summary,.barra-estudio .arquivos>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px;color:#adbec0;font-size:.77rem;font-weight:600;cursor:pointer;list-style:none;border-radius:8px;line-height:1.35}
-      .ferramentas-estudio>summary::-webkit-details-marker,.barra-estudio .arquivos>summary::-webkit-details-marker{display:none}
-      .ferramentas-estudio>summary::after,.barra-estudio .arquivos>summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin-left:auto;flex:none}
-      .ferramentas-estudio[open]>summary::after,.barra-estudio .arquivos[open]>summary::after{transform:rotate(225deg)}
-      .ferramentas-estudio>summary:hover,.barra-estudio .arquivos>summary:hover,.ferramentas-estudio:has(a[aria-current])>summary{background:#1a282b;color:#d9f3e6}
-      .ferramentas-estudio>summary .icone,.barra-estudio .arquivos>summary .icone{width:16px;height:16px;flex:none;margin:0;color:inherit}
-      .barra-estudio .navegacao-avancada{margin:4px 0 6px;padding-left:9px;border-left:1px solid #344347}
-      .barra-estudio .arquivos .numeros,.barra-estudio .arquivos .acoes{padding-inline:10px}
-      body[data-vista="estudio"] .edicao{color:#a8b9bb;font-weight:500}
-      body[data-vista="estudio"] .status-local::before{box-shadow:none}
-      body[data-vista="estudio"] .topo-voltar{background:transparent;border-color:#344346}
-      body[data-vista="estudio"] .trabalho{width:100%;min-width:0}
-      body[data-vista="estudio"] .trabalho:has(>section:not(#conversa):not([hidden])){max-width:1320px;padding-inline:0}
-      body[data-vista="estudio"] .painel>.titulo{margin-bottom:clamp(14px,2vw,24px)}
-      body[data-vista="estudio"] .painel>.titulo h2{letter-spacing:-.035em}
-      body[data-vista="estudio"] .instrumento,body[data-vista="estudio"] .superficie{border-color:#344246;box-shadow:none}
-      body[data-vista="estudio"] #conversa:not([hidden]){max-width:1020px;padding:0}
-      body[data-vista="estudio"] #conversa .chat{height:calc(100dvh - var(--topo) - 36px);min-height:400px;max-height:none;background:#141e21;border:1px solid #2c3a3d;border-radius:14px;box-shadow:none}
-      #conversa .chat>.cab-instrumento{padding:16px clamp(14px,3vw,32px);border-bottom:1px solid #2b393d}
-      #conversa .selo-instrumento{background:#213a34;border-color:#35564b;box-shadow:none;color:#a0ddbe;width:38px;height:38px;border-radius:12px}
-      #conversa .cab-instrumento h1{font-size:1.06rem}
-      #conversa .cab-instrumento p{font-size:.75rem;color:#a7b8b9}
-      #conversa #mensagens{padding:clamp(18px,4vw,44px) clamp(14px,5vw,56px);gap:26px;overflow-x:hidden}
-      #conversa .mensagem{gap:12px}
-      #conversa .avatar{width:32px;height:32px;border:0;background:#263b35;color:#a8e0c1}
-      #conversa .mensagem.ayni .mensagem-corpo{background:none;border:0;padding:3px 0;max-width:min(84%,680px)}
-      #conversa .mensagem.voce .avatar{background:#303b3e;color:#c5d1d1}
-      #conversa .mensagem.voce .mensagem-corpo{background:#263437;border:1px solid #384749;border-radius:13px;padding:12px 16px;max-width:min(82%,680px)}
-      #conversa .mensagem-corpo>small:first-child{font-size:.72rem;color:#a9d1c0;font-weight:600}
-      #conversa .mensagem.voce .mensagem-corpo>small:first-child{color:#c5d1d1}
-      #conversa .mensagem-corpo>p{font-size:clamp(.93rem,1.2vw,1rem);line-height:1.72;color:#e2eae8}
-      #conversa .chat-escrever{padding:12px clamp(14px,5vw,56px) 22px;background:#141e21}
-      #conversa #pergunta{background:#202d30;border-color:#415052;border-radius:13px;padding:6px;gap:8px}
-      #conversa #pergunta:focus-within{border-color:#80bca5}
-      #conversa #pergunta input{font-size:16px;color:#f0f7f3;padding-inline:12px}
-      #conversa #pergunta button{background:#9ed5b6;color:#10291f;border-color:transparent;border-radius:10px;box-shadow:none}
-      #conversa #pergunta button:hover{background:#b8e7cc}
-      #conversa .ling-confirmacao{margin-inline:clamp(14px,5vw,56px)}
-      @media(max-width:850px){
-        body[data-vista="estudio"]{--topo:58px}
-        body[data-vista="estudio"] .estudio{grid-template-columns:minmax(0,1fr);padding:8px 12px 12px;gap:10px}
-        body[data-vista="estudio"] .barra-estudio{position:relative;top:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 6px}
-        .barra-estudio .navegacao-principal{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-        .barra-estudio .navegacao-principal .rotulo{display:none}
-        .barra-estudio .navegacao-principal a{justify-content:center;gap:6px;min-height:44px;padding-inline:5px;font-size:.78rem}
-        .ferramentas-estudio,.barra-estudio .arquivos{width:100%;max-width:none}
-        .ferramentas-estudio>summary,.barra-estudio .arquivos>summary{padding-inline:6px;font-size:.72rem;gap:6px}
-        .ferramentas-estudio[open],.barra-estudio .arquivos[open]{grid-column:1/-1}
-        .barra-estudio .navegacao-avancada{grid-template-columns:repeat(2,minmax(0,1fr));padding-left:0;border:0}
-        .barra-estudio .navegacao-avancada a{font-size:.78rem}
-        body[data-vista="estudio"] #conversa .chat{height:calc(100dvh - var(--topo) - 114px);min-height:340px;border-radius:12px}
-        #conversa #mensagens{padding:18px 13px;gap:22px}
-        #conversa .mensagem{gap:8px}
-        #conversa .mensagem.ayni .mensagem-corpo,#conversa .mensagem.voce .mensagem-corpo{max-width:calc(100% - 40px)}
-        #conversa .chat-escrever{padding:9px 12px 12px}
-        #conversa .chat>.cab-instrumento{padding:12px 14px}
-      }
-      @media(max-width:380px){
-        .barra-estudio .navegacao-principal a{font-size:.72rem;gap:4px}
-        .ferramentas-estudio>summary,.barra-estudio .arquivos>summary{font-size:.68rem}
-        #conversa .mensagem.voce .mensagem-corpo{padding:10px}
-      }
-      @media(max-height:480px){body[data-vista="estudio"] #conversa .chat{height:auto;min-height:300px}#conversa #mensagens{min-height:150px;max-height:52dvh}}
-    
-      /* RNCWEB | Interface concentrada em uma única superfície. */
-      body[data-vista="estudio"]{background:#141b1d;--topo:60px}
-      body[data-vista="estudio"] .topo{background:#141b1d;border-bottom:1px solid #252f31;backdrop-filter:none}
-      body[data-vista="estudio"] .topo-conteudo{width:min(100%,1440px);padding-block:6px;gap:12px}
-      body[data-vista="estudio"] .marca{font-size:1.45rem;gap:7px}
-      body[data-vista="estudio"] .selo-marca{background:none;box-shadow:none;width:29px;height:29px}
-      body[data-vista="estudio"] .selo-marca .icone{width:25px;height:25px;filter:none}
-      body[data-vista="estudio"] .topo-estudio{border:0;padding:0;justify-content:flex-end;gap:12px;min-width:0}
-      body[data-vista="estudio"] .status-local{font-size:.72rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width: min(45vw,360px);color:#a2b4ae}
-      body[data-vista="estudio"] .status-local::before{display:inline-block;margin-right:7px;width:6px;height:6px;background:#99c7af}
-      body[data-vista="estudio"] .status-local[data-estado="erro"]{color:#f1ce9a}
-      body[data-vista="estudio"] .status-local[data-estado="erro"]::before{background:#f1ce9a}
-      .menu-estudio-acionador{background:transparent;border:1px solid transparent;color:#d3ded9;flex:none}
-      .menu-estudio-acionador:hover:not(:disabled){background:#253031;border-color:#344144}
-      body[data-vista="estudio"] .estudio{display:block;min-height:calc(100dvh - var(--topo));padding:0 clamp(12px,3vw,34px)}
-      body[data-vista="estudio"] .barra-estudio#menu-estudio{position:fixed;inset:calc(var(--topo) + 8px) max(12px,calc((100vw - 1440px)/2 + 20px)) auto auto;margin:0;box-sizing:border-box;width:min(340px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - var(--topo) - 20px);padding:10px;border:1px solid #39474a;border-radius:14px;background:#1b2527;color:#e5efeb;box-shadow:0 16px 50px #0006;overflow:auto;overscroll-behavior:contain;grid-template-columns:minmax(0,1fr);gap:7px}
-      #menu-estudio:not(:popover-open){display:none!important}
-      #menu-estudio:popover-open{display:grid}
-      #menu-estudio::backdrop{background:#0b101239}
-      .menu-estudio-cab{display:flex;align-items:center;gap:10px;padding-left:10px}
-      .menu-estudio-cab strong{font-size:.95rem;font-weight:650}
-      .menu-estudio-cab small{color:#a1b4b0;font-size:.7rem;margin-left:auto}
-      .menu-estudio-fechar{background:transparent;border:0}
-      #menu-estudio .navegacao{display:grid;grid-template-columns:minmax(0,1fr);padding:0;margin:0;border:0;gap:1px;background:none}
-      #menu-estudio .navegacao .rotulo{display:block;margin:8px 0 2px;color:#a1b4b0}
-      #menu-estudio .navegacao a{justify-content:flex-start;font-size:.85rem;min-height:44px;padding:8px 10px;gap:10px}
-      #menu-estudio .navegacao-avancada{border-top:1px solid #344144;padding-top:5px}
-      #menu-estudio .arquivos{width:100%;max-width:none;border-top:1px solid #344144;border-radius:0}
-      #menu-estudio .arquivos>summary{padding:10px;font-size:.8rem}
-      #menu-estudio .topo-voltar{justify-content:flex-start;border:0;padding:10px;font-weight:600;color:#aebfba}
-      body[data-vista="estudio"] .trabalho:has(>section:not(#conversa):not([hidden])){padding-block:clamp(20px,4vw,48px)}
-      body[data-vista="estudio"] #conversa:not([hidden]){max-width:880px;margin:auto;padding:0}
-      body[data-vista="estudio"] #conversa .chat{height:calc(100dvh - var(--topo) - 1px);min-height:300px;max-height:none;border:0;border-radius:0;background:transparent;box-shadow:none}
-      #conversa .chat>.cab-instrumento{padding:16px clamp(4px,2vw,20px) 6px;border:0;gap:0}
-      #conversa .chat>.cab-instrumento>.selo-instrumento{display:none}
-      #conversa .cab-instrumento h1{font-size:1.02rem;font-weight:600;color:#dce8e3}
-      #conversa .cab-instrumento p{font-size:.72rem;color:#95aaa2}
-      #conversa #mensagens{padding:clamp(20px,4vw,40px) clamp(4px,2vw,20px);gap:24px}
-      #conversa .mensagem.ayni .avatar{background:transparent;border:0;width:29px;height:29px}
-      #conversa .mensagem.voce .avatar{display:none}
-      #conversa .mensagem.ayni .mensagem-corpo{max-width:min(86%,720px)}
-      #conversa .mensagem.voce .mensagem-corpo{background:#263234;border:0;border-radius:16px;max-width:min(88%,680px)}
-      #conversa .mensagem-corpo>small:first-child{color:#a0b6ad;font-size:.71rem}
-      #conversa .mensagem-corpo time{color:#96a7a3;font-size:.65rem}
-      #conversa .chat-escrever{background:transparent;padding:8px clamp(4px,2vw,20px) max(18px,env(safe-area-inset-bottom))}
-      #conversa #pergunta{background:#232e30;border:1px solid #3b484b;border-radius:19px;padding:5px 6px;gap:6px}
-      #conversa #pergunta button{border-radius:13px;background:#a5cfb7;color:#193028}
-      #conversa .ling-confirmacao{margin-inline:clamp(4px,2vw,20px)}
-      @media(max-width:850px){
-        body[data-vista="estudio"]{--topo:58px}
-        body[data-vista="estudio"] .estudio{padding-inline:12px}
-        body[data-vista="estudio"] .topo-conteudo{padding-inline:12px}
-        #conversa .chat>.cab-instrumento{padding-top:14px}
-        #conversa #mensagens{gap:21px}
-        #conversa .mensagem.ayni .mensagem-corpo{max-width:calc(100% - 38px)}
-        #conversa .mensagem.voce .mensagem-corpo{max-width:90%}
-      }
-      @media(max-height:480px){body[data-vista="estudio"] #conversa .chat{height:auto;min-height:300px}#conversa #mensagens{min-height:150px;max-height:52dvh}}
-    </style>
+    <link rel="stylesheet" href="src/estudio.css" />
     <script type="module" src="src/app.js"></script>
   </head>
 
@@ -774,7 +637,7 @@
 
     <main class="estudio" id="estudio" hidden tabindex="-1">
       <aside class="barra-estudio" id="menu-estudio" popover="auto" aria-label="Menu do Ayni">
-        <div class="menu-estudio-cab"><strong>Menu</strong><small>v1.0.0</small><button class="botao-icone menu-estudio-fechar" type="button" popovertarget="menu-estudio" popovertargetaction="hide" aria-label="Fechar menu"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+        <div class="menu-estudio-cab"><strong>Menu</strong><small>v2.0.0-alpha.1</small><button class="botao-icone menu-estudio-fechar" type="button" popovertarget="menu-estudio" popovertargetaction="hide" aria-label="Fechar menu"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
         <nav class="navegacao navegacao-principal" aria-label="Áreas principais">
           <a href="#conversa" data-painel="conversa"
             ><svg class="icone" aria-hidden="true">
@@ -798,6 +661,7 @@
               <use href="#i-cerebro" /></svg
             ><span>Cérebro global</span></a
           >
+          <a href="#modelos-locais" data-painel="modelos-locais"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Modelos locais</span></a>
           <a href="#linguagem" data-painel="linguagem"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Linguagem</span></a>
           <a href="#motor" data-painel="motor"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Motor neural</span></a>
           <a href="#laboratorio" data-painel="laboratorio"
@@ -896,13 +760,14 @@
             <div class="chat-escrever">
               <form id="pergunta">
                 <label class="sr" for="texto">Sua mensagem</label
-                ><input
+                ><textarea
                   id="texto"
+                  rows="1"
                   placeholder="Escreva para Ayni…"
                   maxlength="300"
                   autocomplete="off"
                   required
-                /><button
+                ></textarea><button id="texto-enviar"
                   class="primario"
                   type="submit"
                   aria-label="Enviar mensagem"
@@ -911,8 +776,30 @@
                     <use href="#i-enviar" />
                   </svg>
                 </button>
+                <button id="texto-interromper" type="button" hidden>Interromper</button>
               </form>
             </div>
+          </article>
+        </section>
+        <section id="modelos-locais" class="painel" hidden aria-labelledby="titulo-modelos">
+          <div class="titulo">
+            <h2 id="titulo-modelos">Modelos locais</h2>
+            <p>O modo próprio funciona sem download. O modo híbrido baixa pesos da Hugging Face e o binário WebAssembly do GitHub para executar o modelo neste navegador.</p>
+          </div>
+          <article class="superficie">
+            <label for="modelo-perfil">Perfil do modelo híbrido</label>
+            <select id="modelo-perfil"></select>
+            <p id="modelo-requisitos"></p>
+            <p><a id="modelo-origem" target="_blank" rel="noopener noreferrer">Pesos MLC</a> ·
+              <a id="modelo-licenca" target="_blank" rel="noopener noreferrer">Licença Apache 2.0</a></p>
+            <div class="acoes">
+              <button id="modelo-baixar" class="primario" type="button">Baixar ou carregar do cache</button>
+              <button id="modelo-cancelar" type="button" hidden>Cancelar carregamento</button>
+              <button id="modelo-proprio" type="button">Usar modo próprio</button>
+              <button id="modelo-remover" type="button">Remover arquivos do perfil</button>
+            </div>
+            <progress id="modelo-progresso" max="1" aria-label="Carregamento do modelo" hidden></progress>
+            <p id="modelo-estado" role="status">Modo próprio ativo.</p>
           </article>
         </section>
         <section id="linguagem" class="painel" hidden aria-labelledby="titulo-linguagem">
@@ -1759,15 +1646,6 @@
         ></a>
       </div>
     </footer>
-    <script type="module">
-      const menuEstudio = document.getElementById("menu-estudio");
-      const fecharMenuEstudio = () => { if (menuEstudio.matches(":popover-open")) menuEstudio.hidePopover(); };
-      document.addEventListener("click", e => {
-        const link = e.target.closest?.('a[href^="#"]');
-        if (link && menuEstudio.matches(":popover-open")) fecharMenuEstudio();
-      });
-      window.addEventListener("hashchange", fecharMenuEstudio);
-      window.addEventListener("popstate", fecharMenuEstudio);
-    </script>
+
   </body>
 </html>

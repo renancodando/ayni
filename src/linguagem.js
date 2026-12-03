@@ -1,5 +1,6 @@
 /** @author RNCWEB — Renan Pereira Fabres | @version 0.8.0 | @copyright 2026 RNCWEB */
 import {normalizar,ensinarFato,ensinar,registrar} from "./cerebro.js";
+import {expandirInformal,interpretarCotidiano} from "./language/informal.js";
 const limpa=t=>normalizar(t).replace(/[?!.]+$/,"").trim();
 const semArtigo=t=>limpa(t).replace(/^(o|a|os|as|um|uma|uns|umas)\s+/,"");
 const palavras=t=>limpa(t).match(/[a-z0-9]+/g)||[];
@@ -169,7 +170,14 @@ export function dialogar(c,t,svc){
     return resposta("desconhecido","Ainda não sei se "+entrada.replace("?","")+".","Conhecimento insuficiente");
   }
   if(/^(?:oi|ola|e ai)(?: ayni)?[!,.? ]+(?:tudo bem|como voce esta|como vai)$/.test(q))return resposta("conversa","Oi! Estou funcionando e pronta para aprender. Como você está?","Saudação e conversa");
-  const intencao=classificar(c,t);d.ultima={frase:t.slice(0,300),scores:intencao.scores};
+  const informal=interpretarCotidiano(t,c.cognicao?.episodios?.[0]?.pergunta);
+  if(informal){
+    d.pendente=null;
+    return resposta("conversa",informal.texto,"Conversa cotidiana",[informal.sinal]);
+  }
+  const intencaoOriginal=classificar(c,t);
+  const expandida=expandirInformal(t);
+  const intencao=!intencaoOriginal.intencao&&expandida!==t?classificar(c,expandida):intencaoOriginal;d.ultima={frase:t.slice(0,300),scores:intencao.scores};
   if(intencao.intencao){
     d.pendente=null;
     const falas={saudacao:"Oi! O que vamos conversar ou aprender hoje?",agradecimento:"De nada! Gosto de poder ajudar no que aprendo.",despedida:"Até mais! Meus ensinamentos confirmados ficam guardados.", "bem-estar":"Estou funcionando e pronta para aprender. Como você está?"};

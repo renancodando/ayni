@@ -1152,7 +1152,7 @@ body[data-vista="estudio"] .topo-conteudo {
   border: 1px solid #35515a;
   border-radius: 10px;
 }
-#pergunta input {
+#pergunta textarea {
   border: 0;
   background: transparent;
   padding: 8px;

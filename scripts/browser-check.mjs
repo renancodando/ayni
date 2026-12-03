@@ -1,0 +1,151 @@
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {readFile} from "node:fs/promises";
+import {extname,resolve,sep} from "node:path";
+import {chromium} from "playwright-core";
+
+const versao=JSON.parse(await readFile("vercel.json","utf8"));
+const headers=Object.fromEntries(versao.headers[0].headers.map(h=>[h.key,h.value]));
+const tipos={".js":"text/javascript",".html":"text/html",".json":"application/json",".css":"text/css",
+  ".woff2":"font/woff2",".svg":"image/svg+xml",".txt":"text/plain"};
+const raiz=resolve("dist");
+const servidor=createServer(async(req,res)=>{
+  const url=new URL(req.url,"http://localhost");
+  const caminho=resolve(raiz,"."+url.pathname.replace(/\/$/,"/index.html"));
+  if(!caminho.startsWith(raiz+sep)){res.writeHead(404).end();return}
+  try{
+    const blob=await readFile(caminho);
+    res.writeHead(200,{...headers,"content-type":tipos[extname(caminho)]||"application/octet-stream"});
+    res.end(blob);
+  }catch{res.writeHead(404).end()}
+});
+await new Promise(resolve=>servidor.listen(0,"127.0.0.1",resolve));
+const url="http://127.0.0.1:"+servidor.address().port;
+let browser;
+try{
+  const testarModelo=process.env.AYNI_TESTAR_MODELO==="1";
+  browser=await chromium.launch({
+    executablePath:process.env.AYNI_CHROMIUM||"/usr/bin/chromium",
+    args:testarModelo?["--enable-unsafe-webgpu","--use-angle=swiftshader","--enable-unsafe-swiftshader"]:[],
+  });
+  const contexto=await browser.newContext({acceptDownloads:true,reducedMotion:"reduce"});
+  const pagina=await contexto.newPage();
+  const erros=[],pedidosExternos=[];
+  pagina.on("pageerror",e=>erros.push(e.message));
+  pagina.on("console",m=>{if(m.type()==="error")erros.push(m.location().url+" "+m.text())});
+  contexto.on("request",r=>{if(!r.url().startsWith(url)&&!r.url().startsWith("blob:"))pedidosExternos.push(r.url())});
+  pagina.on("dialog",d=>d.accept());
+
+  // Semeia um banco da versão anterior antes de carregar a aplicação.
+  await pagina.route(url+"/semeadura",r=>r.fulfill({
+    contentType:"text/html",body:'<!doctype html><link rel="icon" href="/src/ayni.svg">',
+  }));
+  await pagina.goto(url+"/semeadura");
+  await pagina.evaluate(()=>new Promise((resolve,reject)=>{
+    const p=indexedDB.open("ayni-local",1);
+    p.onupgradeneeded=()=>p.result.createObjectStore("cerebro");
+    p.onerror=()=>reject(p.error);
+    p.onsuccess=()=>{
+      const t=p.result.transaction("cerebro","readwrite");
+      t.objectStore("cerebro").put({
+        versao:1,operacoes:{},historico:[],testes:{total:0,acertos:0},
+        fatos:[{chave:"o que e arpoador",pergunta:"O que é Arpoador?",resposta:"Uma formação rochosa."}],
+      },"principal");
+      t.oncomplete=()=>{p.result.close();resolve()};
+      t.onabort=()=>reject(t.error);
+    };
+  }));
+
+  await pagina.goto(url+"/#conversa");
+  const texto=pagina.locator("#texto");
+  const res=pagina.locator("#mensagens .mensagem.ayni").last();
+  const enviar=async(input,esperado)=>{
+    await texto.fill(input);
+    await texto.press("Enter");
+    await res.locator(".mensagem-corpo > p").filter({hasText:esperado}).waitFor();
+  };
+  const salva=()=>pagina.waitForFunction(()=>document.getElementById("estado").textContent==="Memória local salva");
+  await enviar("oi ayni, td bm?","Como você está?");
+  await enviar("to cansado hj","O que mais te cansou?");
+  await enviar("trabalhei dms","Foi o trabalho");
+  await enviar("O que é Arpoador?","Uma formação rochosa.");
+  await enviar("Thor é um cachorro","Posso guardar");
+  await enviar("Sim","Aprendi");
+  await enviar("cachorro é um animal","Posso guardar");
+  await enviar("Sim","Aprendi");
+  await enviar("Thor é um animal?","Sim.");
+  await salva();
+
+  for(const width of [320,375,390,430,768,1024,1440,1920]){
+    await pagina.setViewportSize({width,height:800});
+    assert.ok(await pagina.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),"rolagem horizontal em "+width);
+    assert.ok(await texto.isVisible(),"campo de conversa em "+width);
+  }
+
+  await pagina.goto(url+"/#motor");
+  for(const [entrada,saida] of [["bom dia","olá"],["até amanhã","até logo"]]){
+    await pagina.locator("#motor-entrada").fill(entrada);
+    await pagina.locator("#motor-saida").fill(saida);
+    await pagina.locator("#motor-exemplo button").click();
+  }
+  await pagina.locator("#motor-epocas").fill("2");
+  await pagina.locator("#motor-treinar").click();
+  await pagina.getByText("Modelo aceito",{exact:false}).waitFor();
+  await salva();
+
+  await pagina.goto(url+"/#cerebro");
+  await pagina.locator("#topo-estudio button[popovertarget=menu-estudio]").click();
+  await pagina.locator("#menu-estudio details summary").click();
+  const [download]=await Promise.all([pagina.waitForEvent("download"),pagina.locator("#exportar").click()]);
+  assert.equal(download.suggestedFilename(),"ayni-backup-v2.json");
+  const arquivo=await download.path();
+  const pacote=JSON.parse(await readFile(arquivo,"utf8"));
+  assert.equal(pacote.versao,2);
+  assert.equal(pacote.dados.fatos[0].resposta,"Uma formação rochosa.");
+
+  await pagina.locator("#menu-estudio").press("Escape");
+  await pagina.locator("#limpar").click();
+  await salva();
+  await pagina.locator("#copias").click();
+  await pagina.getByText("Ainda não há cópias anteriores.").waitFor();
+  await pagina.locator("#arquivo").setInputFiles(arquivo);
+  await pagina.waitForFunction(()=>document.querySelector("#memorias").textContent.includes("Uma formação rochosa."));
+  await salva();
+
+  await pagina.evaluate(()=>navigator.serviceWorker.ready);
+  await pagina.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await contexto.setOffline(true);
+  await pagina.goto(url+"/#conversa");
+  await enviar("O que é Arpoador?","Uma formação rochosa.");
+  await enviar("Thor é um animal?","Sim.");
+  await salva();
+
+  assert.deepEqual(pedidosExternos,[],"requisições externas no modo próprio");
+  assert.deepEqual(erros,[],"erros de console ou da página");
+  console.log("Chromium "+browser.version()+": migração IndexedDB, conversa, dedução, Worker GRU, 8 larguras, backup, exclusão, importação e recarga offline passaram.");
+
+  if(testarModelo){
+    await contexto.setOffline(false);
+    await pagina.goto(url+"/#modelos-locais");
+    await pagina.locator("#modelo-baixar").click({timeout:10_000});
+    await pagina.waitForFunction(()=>!document.getElementById("modelo-baixar").disabled,null,{timeout:900_000});
+    assert.match(await pagina.locator("#modelo-estado").textContent(),/Modo híbrido ativo/);
+    await pagina.goto(url+"/#conversa");
+    await texto.fill("Invente um nome para uma cidade no fundo do mar.");
+    await texto.press("Enter");
+    await res.getByText("Geração experimental",{exact:false}).waitFor({timeout:100_000});
+    await contexto.setOffline(true);
+    await pagina.goto(url+"/#modelos-locais");
+    await pagina.locator("#modelo-baixar").click();
+    await pagina.getByText("Modo híbrido ativo",{exact:false}).waitFor({timeout:90_000});
+    await pagina.goto(url+"/#conversa");
+    await texto.fill("Escreva uma metáfora sobre um rio.");
+    await texto.press("Enter");
+    await res.getByText("Geração experimental",{exact:false}).waitFor({timeout:100_000});
+    assert.deepEqual(erros,[]);
+    console.log("Qwen2.5 0.5B: download explícito, geração local e nova carga e inferência offline passaram.");
+  }
+}finally{
+  await browser?.close();
+  servidor.close();
+}

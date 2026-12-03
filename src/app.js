@@ -4,7 +4,9 @@ import {cerebroNovo,ensinar,ensinarFato,registrar,hipoteses,ensinarValidacao,ens
 import {abrir,carregarSeguro,salvar,listarCopias} from "./memoria.js";
 import {migrarMemoria} from "./migration/memoria.js";
 import {lerBackup,criarBackup} from "./migration/backup.js";
-import {criarGenese} from "./core/genese.js";
+import {criarGenese,LIMITE_ENTRADA} from "./core/genese.js";
+import {modelos} from "./language/modelos.js";
+import {criarModeloLocal} from "./language/modelo-local.js";
 
 import { DEMO_LAB, laboratorio } from "./laboratorio.js";
 import {ensinarRelacao,cognicaoNova,curiosidade,deduzir,resolver,consultarIntegrado} from "./cognicao.js";
@@ -20,7 +22,8 @@ import {resumoMemoriaAvancada,buscarEpisodios} from "./memoria-avancada.js";
 const $=id=>document.getElementById(id);
 let c=cerebroNovo(),disponivel=false,fila=Promise.resolve(),atual,substituindo=false;
 c.cognicao=cognicaoNova();
-const genese=criarGenese();
+const genese=criarGenese(),motorLocal=criarModeloLocal();
+let turno=null,cargaModelo=null;
 const lab=laboratorio(()=>c,persistir);
 const observatorio=montarObservatorio(),tipoPrevia=montarPrevia();
 const paineis=[...document.querySelectorAll(".painel")],painelPorId=new Map(paineis.map(p=>[p.id,p]));
@@ -37,7 +40,7 @@ function persistir({checkpoint=false,pulso=false}={}){
   const copia=structuredClone(c);
   fila=fila.catch(()=>{}).then(()=>salvar(copia,{checkpoint})).then(()=>estado("Memória local salva")).catch(e=>estado(e?.message||"Erro ao salvar",true));
 }
-function mensagem(autor,texto,data=new Date()){
+function mensagem(autor,texto,data=new Date(),tipo){
   const pessoa=autor==="Você",box=elemento("div",undefined,"mensagem "+(pessoa?"voce":"ayni"));
   const avatar=elemento("span",undefined,"avatar"),icone=document.createElementNS(NS,"svg"),usar=document.createElementNS(NS,"use");
   icone.setAttribute("class","icone");icone.setAttribute("aria-hidden","true");usar.setAttribute("href",pessoa?"#i-pessoa":"#i-marca");icone.append(usar);avatar.append(icone);
@@ -46,6 +49,7 @@ function mensagem(autor,texto,data=new Date()){
   corpo.append(cab,elemento("p",texto));box.append(avatar,corpo);$("mensagens").append(box);
   while($("mensagens").children.length>80)$("mensagens").firstElementChild.remove();
   $("mensagens").scrollTop=$("mensagens").scrollHeight;
+  if(tipo==="geracao")marcarGeracao(corpo);
   return corpo;
 }
 
@@ -236,20 +240,125 @@ function feedback(box,res){
   });
   acoes.append(sim,nao);box.append(acoes);
 }
-function enviarMensagem(t){
-  t=String(t).trim().slice(0,300);if(!t)return;
+function marcarGeracao(box){
+  box.append(elemento("span","Geração experimental · sem verificação independente","origem-geracao"));
+}
+function mostrarEvidencias(box,res){
+  if(!res.execucao)return;
+  const detalhes=elemento("details",undefined,"evidencias-resposta"),lista=elemento("ul");
+  detalhes.append(elemento("summary","Evidências e execução"),elemento("p",res.nivel||res.tipo),lista);
+  for(const linha of res.detalhes||[])lista.append(elemento("li",linha));
+  for(const e of res.execucao.etapas){
+    lista.append(elemento("li",e.modulo+" · "+e.resultado+" · "+e.duracaoMs.toFixed(1)+" ms"));
+  }
+  box.append(detalhes);
+}
+async function enviarMensagem(t){
+  t=String(t).trim().slice(0,LIMITE_ENTRADA);if(!t||turno||substituindo)return;
+  const origem=c,controle=new AbortController();
+  turno=controle;
   mensagem("Você",t);
+  $("texto").value="";
   const status=$("ayni-estado-conversa");
   status.textContent="Processando sua mensagem";status.dataset.reacao="processando";
-  let res;
-  try{res=genese.responder(c,t)}catch(err){res={texto:"Não consegui processar: "+err.message,tipo:"desconhecido"}}
-  const box=mensagem("Ayni",res.texto);
-  if(res.tipo==="inferencia")feedback(box,res);
-  const reacao=res.tipo==="ensino"?"aprendizado":res.tipo==="proposta"?"confirmacao":res.tipo==="desconhecido"?"duvida":"pronta";
-  status.dataset.reacao=reacao;status.textContent={aprendizado:"Aprendi algo novo",confirmacao:"Aguardando sua confirmação",duvida:"Explorando o assunto",pronta:"Pronta para conversar"}[reacao];
-  $("texto").value="";$("mensagens").scrollTop=$("mensagens").scrollHeight;persistir({pulso:true});
+  const hibrido=motorLocal.modelo&&!motorLocal.ocupado;
+  $("texto-enviar").disabled=true;
+  $("texto-interromper").hidden=!hibrido;
+  let box;
+  try{
+    const res=hibrido?await genese.responderHibrido(origem,t,{
+      motor:motorLocal,sinal:controle.signal,trecho:texto=>{
+        if(!box){
+          box=mensagem("Ayni","");box.setAttribute("aria-busy","true");
+        }
+        box.querySelector("p").textContent=texto;
+        $("mensagens").scrollTop=$("mensagens").scrollHeight;
+      },
+    }):genese.responder(origem,t);
+    if(c!==origem)return;
+    box??=mensagem("Ayni",res.texto);
+    box.querySelector("p").textContent=res.texto;
+    box.removeAttribute("aria-busy");
+    if(res.tipo==="geracao")marcarGeracao(box);
+    if(hibrido&&!motorLocal.modelo)mensagemModelo("O modelo foi descarregado. Modo próprio ativo.");
+    mostrarEvidencias(box,res);
+    if(res.tipo==="inferencia")feedback(box,res);
+    const reacao=res.tipo==="ensino"?"aprendizado":res.tipo==="proposta"?"confirmacao":res.tipo==="desconhecido"?"duvida":"pronta";
+    status.dataset.reacao=reacao;
+    status.textContent={aprendizado:"Aprendi algo novo",confirmacao:"Aguardando sua confirmação",duvida:"Preciso de mais contexto",pronta:"Pronta para conversar"}[reacao];
+    persistir({pulso:true});
+  }catch(err){
+    box?.closest(".mensagem").remove();
+    if(hibrido&&!motorLocal.modelo)mensagemModelo("O modelo foi descarregado. Modo próprio ativo.");
+    if(c===origem){
+      status.dataset.reacao="pronta";
+      status.textContent=controle.signal.aborted?"Resposta interrompida":"Erro ao processar";
+      if(!controle.signal.aborted)mensagem("Ayni","Não consegui processar a mensagem: "+err.message);
+    }
+  }finally{
+    turno=null;
+    $("texto-enviar").disabled=false;
+    if(document.activeElement===$("texto-interromper"))$("texto").focus();
+    $("texto-interromper").hidden=true;
+    atualizarModelos();
+  }
 }
 $("pergunta").addEventListener("submit",e=>{e.preventDefault();enviarMensagem($("texto").value)});
+$("texto").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){
+    e.preventDefault();e.currentTarget.form.requestSubmit();
+  }
+});
+$("texto-interromper").onclick=()=>turno?.abort();
+
+const perfil=() => modelos.find(m=>m.id===$("modelo-perfil").value);
+const webGpu=!!(isSecureContext&&navigator.gpu&&globalThis.Worker);
+for(const m of modelos){
+  const opcao=elemento("option",m.perfil+" · Qwen2.5 "+m.tamanho+"B");
+  opcao.value=m.id;
+  $("modelo-perfil").append(opcao);
+}
+function atualizarModelos(){
+  const m=perfil();
+  $("modelo-origem").href=m.origem;
+  $("modelo-licenca").href=m.licenca;
+  $("modelo-requisitos").textContent="Download aproximado: "+m.downloadMB.toLocaleString("pt-BR")+
+    " MB. VRAM estimada pelo runtime: "+m.vramMB.toLocaleString("pt-BR")+
+    " MB. Requer WebGPU e Workers.";
+  $("modelo-baixar").disabled=!webGpu||motorLocal.ocupado||!!turno;
+  $("modelo-remover").disabled=!globalThis.caches||motorLocal.ocupado||!!turno;
+  $("modelo-proprio").disabled=!motorLocal.modelo||motorLocal.ocupado||!!turno;
+  $("modelo-perfil").disabled=motorLocal.ocupado;
+  $("modelo-cancelar").hidden=!cargaModelo;
+}
+function mensagemModelo(texto){$("modelo-estado").textContent=texto}
+$("modelo-perfil").onchange=atualizarModelos;
+$("modelo-baixar").onclick=async()=>{
+  const m=perfil(),controle=new AbortController(),progresso=$("modelo-progresso");
+  cargaModelo=controle;
+  progresso.hidden=false;progresso.value=0;
+  mensagemModelo("Verificando WebGPU, armazenamento e arquivos disponíveis…");
+  const tarefa=motorLocal.carregar(m,{sinal:controle.signal,atualizar:e=>{
+    progresso.value=Number.isFinite(e.progresso)?Math.max(0,Math.min(1,e.progresso)):0;
+    if(typeof e.texto==="string")mensagemModelo(e.texto);
+  }});
+  atualizarModelos();
+  try{await tarefa;mensagemModelo("Modo híbrido ativo · "+m.id)}
+  catch(e){mensagemModelo((controle.signal.aborted?"Carregamento cancelado.":e.message)+" Modo próprio ativo.")}
+  finally{cargaModelo=null;progresso.hidden=true;atualizarModelos()}
+};
+$("modelo-cancelar").onclick=()=>cargaModelo?.abort();
+$("modelo-proprio").onclick=()=>{motorLocal.fechar();mensagemModelo("Modo próprio ativo.");atualizarModelos()};
+$("modelo-remover").onclick=async()=>{
+  const m=perfil();
+  if(!confirm("Remover arquivos locais do perfil "+m.perfil+"?"))return;
+  const tarefa=motorLocal.remover(m);atualizarModelos();
+  try{await tarefa;mensagemModelo("Arquivos removidos. Modo próprio ativo.")}
+  catch(e){mensagemModelo(e.message)}
+  finally{atualizarModelos()}
+};
+if(!webGpu)mensagemModelo("WebGPU indisponível neste navegador. Modo próprio ativo.");
+atualizarModelos();
 $("ling-sim").onclick=()=>enviarMensagem("Sim");
 $("ling-nao").onclick=()=>enviarMensagem("Não");
 $("ling-treinar").addEventListener("submit",e=>{e.preventDefault();try{ensinarIntencao(c,$("ling-frase").value,$("ling-intencao").value);$("ling-frase").value="";mensagem("Ayni","Aprendi uma nova maneira de reconhecer essa intenção.");persistir()}catch(err){alert(err.message)}});
@@ -278,6 +387,7 @@ $("exportar").addEventListener("click",async()=>{
 });
 async function substituirMemoria(novo,texto,{apagar=false}={}){
   if(substituindo||!disponivel)throw Error("A memória local está indisponível para esta operação.");
+  turno?.abort();
   lab.interromper();
   pararMotor("Treino interrompido pela operação de memória.");
   substituindo=true;
@@ -335,9 +445,25 @@ $("limpar").addEventListener("click",async()=>{
 });
 async function iniciar(){
   const controles=[...$("estudio").querySelectorAll("button,input,textarea,select")];controles.forEach(e=>e.disabled=true);
-  try{await abrir();const resultado=await carregarSeguro(migrarMemoria),dados=resultado.dados;if(dados)c=dados;disponivel=true;estado(resultado.recuperado?"Memória recuperada da cópia local":"Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni",resultado.recuperado?"Recuperei uma cópia anterior após detectar uma memória inválida. Exporte uma cópia para garantir a recuperação.":"Bem-vindo de volta. Meus conhecimentos foram restaurados.");for(const e of (c.cognicao?.episodios||[]).slice(0,20).reverse()){const data=new Date(e.data);mensagem("Você",e.pergunta,data);mensagem("Ayni",e.resposta,data)}}}
+  try{await abrir();const resultado=await carregarSeguro(migrarMemoria),dados=resultado.dados;if(dados)c=dados;disponivel=true;estado(resultado.recuperado?"Memória recuperada da cópia local":"Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni",resultado.recuperado?"Recuperei uma cópia anterior após detectar uma memória inválida. Exporte uma cópia para garantir a recuperação.":"Bem-vindo de volta. Meus conhecimentos foram restaurados.");for(const e of (c.cognicao?.episodios||[]).slice(0,20).reverse()){const data=new Date(e.data);mensagem("Você",e.pergunta,data);mensagem("Ayni",e.resposta,data,e.tipo)}}}
   catch(e){estado("Memória indisponível",true)}
-  finally{controles.forEach(e=>e.disabled=false);atualizar()}
+  finally{controles.forEach(e=>e.disabled=false);atualizar();atualizarModelos()}
 }
 rota(location.hash.slice(1));
 iniciar();
+
+const menuEstudio = document.getElementById("menu-estudio");
+const fecharMenuEstudio = () => { if (menuEstudio.matches(":popover-open")) menuEstudio.hidePopover(); };
+document.addEventListener("click", e => {
+  const link = e.target.closest?.('a[href^="#"]');
+  if (link && menuEstudio.matches(":popover-open")) fecharMenuEstudio();
+});
+window.addEventListener("hashchange", fecharMenuEstudio);
+window.addEventListener("popstate", fecharMenuEstudio);
+
+
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./sw.js").catch(()=>{
+    // Na árvore fonte, o manifesto offline ainda não foi compilado.
+  });
+}
