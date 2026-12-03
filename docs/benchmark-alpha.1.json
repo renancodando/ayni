@@ -1,0 +1,131 @@
+{
+  "benchmark": "ayni-cognitivo/0.1",
+  "ambiente": {
+    "node": "v24.22.3",
+    "plataforma": "linux",
+    "arquitetura": "x64",
+    "paralelismo": 2
+  },
+  "metodologia": "Uma aprovação por cenário. Tempos decorridos no motor em três repetições após a primeira passagem, incluindo cérebros novos, sem navegador, atualização de DOM ou I/O.",
+  "alpha": {
+    "qualidade": {
+      "informal": {
+        "aprovados": 3,
+        "total": 3
+      },
+      "dedução": {
+        "aprovados": 1,
+        "total": 1
+      },
+      "memória": {
+        "aprovados": 1,
+        "total": 1
+      },
+      "matemática": {
+        "aprovados": 2,
+        "total": 2
+      },
+      "lacuna": {
+        "aprovados": 1,
+        "total": 1
+      }
+    },
+    "duracaoMotorMs": {
+      "amostras": 45,
+      "mediana": 0.10097200000001294,
+      "p95": 30.454924000000005
+    }
+  },
+  "baseline": {
+    "qualidade": {
+      "informal": {
+        "aprovados": 0,
+        "total": 3
+      },
+      "dedução": {
+        "aprovados": 1,
+        "total": 1
+      },
+      "memória": {
+        "aprovados": 1,
+        "total": 1
+      },
+      "matemática": {
+        "aprovados": 0,
+        "total": 2
+      },
+      "lacuna": {
+        "aprovados": 1,
+        "total": 1
+      }
+    },
+    "duracaoMotorMs": {
+      "amostras": 45,
+      "mediana": 0.09837900000002264,
+      "p95": 8.145882999999912
+    }
+  },
+  "gridWorld": {
+    "semente": 8161,
+    "episodios": 600,
+    "duracaoMs": 22.11720200000002,
+    "avaliacao": {
+      "aleatoria": {
+        "tentativas": 100,
+        "sucessos": 24,
+        "recompensaMedia": -109.68,
+        "passosMedios": 69.62
+      },
+      "treinada": {
+        "tentativas": 100,
+        "sucessos": 100,
+        "recompensaMedia": 14,
+        "passosMedios": 7
+      },
+      "partidas": [
+        0,
+        6,
+        35,
+        15,
+        26
+      ]
+    },
+    "previsao": {
+      "avaliadas": 136,
+      "cobertas": 136,
+      "acertos": 136
+    },
+    "planoVerificado": true,
+    "passos": 11
+  },
+  "rssNodeBytes": 56008704,
+  "habilidade": {
+    "estado": "aprovado",
+    "procedimento": [
+      "-",
+      [
+        "máximo"
+      ],
+      [
+        "mínimo"
+      ]
+    ],
+    "avaliados": 123,
+    "metricas": {
+      "treino": {
+        "acertos": 3,
+        "total": 3
+      },
+      "validacao": {
+        "acertos": 2,
+        "total": 2
+      },
+      "teste": {
+        "acertos": 2,
+        "total": 2
+      }
+    },
+    "duracaoMs": 1.002836000000002,
+    "entradaExtra": 98
+  }
+}
