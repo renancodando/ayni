@@ -1,4 +1,5 @@
 import {prepararResposta,concluirResposta} from "../cognicao.js";
+import {verificarMatematica} from "../cognition/matematica.js";
 import {criarBarramento} from "./eventos.js";
 import {recuperarEvidencias} from "../language/atencao.js";
 import {montarContexto} from "../language/contexto.js";
@@ -36,16 +37,26 @@ export function criarGenese(){
     return {...resultado,execucao:Object.freeze({versao:1,id:ciclo.id,etapas:Object.freeze(ciclo.etapas)})};
   }
 
+  function preparar(c,texto,ciclo){
+    const resposta=prepararResposta(c,texto,ciclo);
+    const r=resposta.resultado;
+    if(["desconhecido","inferencia","memoria","contradicao"].includes(r.tipo)){
+      const verificado=ciclo.executar("verificação matemática",()=>verificarMatematica(texto,r));
+      if(verificado)resposta.resultado=verificado;
+    }
+    return resposta;
+  }
+
   function responder(c,entrada,{sinal}={}){
     const ciclo=iniciar(entrada,sinal);
     const texto=entrada.trim();
-    return finalizar(c,texto,ciclo,prepararResposta(c,texto,ciclo));
+    return finalizar(c,texto,ciclo,preparar(c,texto,ciclo));
   }
 
   async function responderHibrido(c,entrada,{motor,sinal,trecho}={}){
     const ciclo=iniciar(entrada,sinal);
     const texto=entrada.trim();
-    const resposta=prepararResposta(c,texto,ciclo);
+    const resposta=preparar(c,texto,ciclo);
     const r=resposta.resultado;
     const modelo=motor?.modelo;
     const protegido=r.nome||r.detalhes?.length&&r.nivel!=="Curiosidade contextual"||
