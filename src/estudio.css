@@ -202,3 +202,7 @@ body[data-vista="estudio"] #conversa .chat{height:calc(100dvh - var(--topo) - 1p
   margin-block: .75rem;
 }
 .skill-exemplos textarea { width: 100%; }
+#documentos-lista li { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-block: .5rem; }
+#documentos-busca { display: grid; gap: .6rem; margin-block-start: 1.25rem; }
+#documentos-busca button { justify-self: start; }
+#documentos-resultados blockquote { margin-inline: .3rem; overflow-wrap: anywhere; white-space: pre-wrap; }

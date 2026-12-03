@@ -5,7 +5,9 @@ import {abrir,carregarSeguro,salvar,listarCopias} from "./memoria.js";
 import {migrarMemoria} from "./migration/memoria.js";
 import {lerBackup,criarBackup} from "./migration/backup.js";
 import {criarGenese,LIMITE_ENTRADA} from "./core/genese.js";
+import {montarConsolidacao} from "./core/consolidacao/interface.js";
 import {modelos} from "./language/modelos.js";
+import {montarDocumentos} from "./multimodal/documentos-ui.js";
 import {montarHabilidades} from "./skills/interface.js";
 import {montarGrade} from "./experiments/grid-ui.js";
 import {criarModeloLocal} from "./language/modelo-local.js";
@@ -29,6 +31,10 @@ let turno=null,cargaModelo=null;
 const lab=laboratorio(()=>c,persistir);
 const grade=montarGrade({obter:()=>c,salvar:persistir,baixar});
 const habilidades=montarHabilidades({obter:()=>c,salvar:persistir});
+const documentos=montarDocumentos();
+const consolidacao=montarConsolidacao({
+  obter:()=>c,salvar:persistir,ocupado:()=>!disponivel||!!turno||!!motorWorker||substituindo||motorLocal.ocupado||lab.ocupado||grade.ocupado||habilidades.ocupado||documentos.ocupado,
+});
 const observatorio=montarObservatorio(),tipoPrevia=montarPrevia();
 const paineis=[...document.querySelectorAll(".painel")],painelPorId=new Map(paineis.map(p=>[p.id,p]));
 const linksInicio=[...document.querySelectorAll("[data-secao]")],linksEstudio=[...document.querySelectorAll("[data-painel]")];
@@ -157,6 +163,7 @@ function atualizar({pulso=false}={}){
   lab.atualizar();
   if(atual==="mundo-virtual")grade.atualizar();
   if(atual==="habilidades")habilidades.atualizar();
+  if(atual==="consolidacao")consolidacao.atualizar();
   observatorio.atualizar(c,atual,{pulso});
   $("nops").textContent=Object.values(c.operacoes).filter(o=>hipoteses(o.exemplos).length).length;
   $("nfatos").textContent=c.fatos.length+(c.cognicao?.relacoes.length||0);
@@ -261,6 +268,7 @@ function mostrarEvidencias(box,res){
 }
 async function enviarMensagem(t){
   t=String(t).trim().slice(0,LIMITE_ENTRADA);if(!t||turno||substituindo)return;
+  consolidacao.atividade();
   const origem=c,controle=new AbortController();
   turno=controle;
   mensagem("Você",t);
@@ -270,6 +278,7 @@ async function enviarMensagem(t){
   const hibrido=motorLocal.modelo&&!motorLocal.ocupado;
   $("texto-enviar").disabled=true;
   $("texto-interromper").hidden=!hibrido;
+  atualizarModelos();
   let box;
   try{
     const res=hibrido?await genese.responderHibrido(origem,t,{
@@ -298,7 +307,7 @@ async function enviarMensagem(t){
     if(res.tipo==="inferencia")feedback(box,res);
     const reacao=res.tipo==="ensino"?"aprendizado":res.tipo==="proposta"?"confirmacao":res.tipo==="desconhecido"?"duvida":"pronta";
     status.dataset.reacao=reacao;
-    status.textContent={aprendizado:"Aprendi algo novo",confirmacao:"Aguardando sua confirmação",duvida:"Preciso de mais contexto",pronta:"Pronta para conversar"}[reacao];
+    status.textContent=res.falhaGeracao?"Modelo local indisponível · modo próprio":{aprendizado:"Aprendi algo novo",confirmacao:"Aguardando sua confirmação",duvida:"Preciso de mais contexto",pronta:"Pronta para conversar"}[reacao];
     persistir({pulso:true});
   }catch(err){
     box?.closest(".mensagem").remove();
@@ -405,6 +414,8 @@ async function substituirMemoria(novo,texto,{apagar=false}={}){
   turno?.abort();
   grade.interromper();
   habilidades.interromper();
+  consolidacao.interromper();
+  documentos.fechar();
   lab.interromper();
   pararMotor("Treino interrompido pela operação de memória.");
   substituindo=true;
@@ -422,6 +433,7 @@ async function substituirMemoria(novo,texto,{apagar=false}={}){
   }finally{
     substituindo=false;
     $("estudio").inert=false;
+    consolidacao.iniciar();
     atualizar();
   }
 }
@@ -465,7 +477,7 @@ async function iniciar(){
   const controles=[...$("estudio").querySelectorAll("button,input,textarea,select")];controles.forEach(e=>e.disabled=true);
   try{await abrir();bancoAberto=true;const resultado=await carregarSeguro(migrarMemoria),dados=resultado.dados;if(dados)c=dados;disponivel=true;estado(resultado.recuperado?"Memória recuperada da cópia local":"Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni",resultado.recuperado?"Recuperei uma cópia anterior após detectar uma memória inválida. Exporte uma cópia para garantir a recuperação.":"Bem-vindo de volta. Meus conhecimentos foram restaurados.");for(const e of (c.cognicao?.episodios||[]).slice(0,20).reverse()){const data=new Date(e.data);mensagem("Você",e.pergunta,data);mensagem("Ayni",e.resposta,data,e.tipo)}}}
   catch(e){estado("Memória indisponível",true)}
-  finally{controles.forEach(e=>e.disabled=false);atualizar();atualizarModelos()}
+  finally{controles.forEach(e=>e.disabled=false);atualizar();atualizarModelos();consolidacao.iniciar()}
 }
 rota(location.hash.slice(1));
 iniciar();

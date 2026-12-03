@@ -1,6 +1,8 @@
+import {restaurarCheckpointRede} from "../neural-checkpoint.js";
+import {restaurarConsolidacao} from "../core/consolidacao/revisar.js";
 import {restaurarHabilidades} from "../skills/registro.js";
 import {restaurarGrid} from "../experiments/grid-registro.js";
-import {cerebroNovo,ensinar,ensinarFato,ensinarValidacao,ensinarTesteFinal} from "../cerebro.js";
+import {cerebroNovo,restaurarExemplos,ensinarFato,ensinarValidacao,ensinarTesteFinal} from "../cerebro.js";
 import {restaurarRedes} from "../laboratorio.js";
 import {restaurarCognicao} from "../cognicao.js";
 import {restaurarModular} from "../modular.js";
@@ -14,7 +16,7 @@ export function migrarMemoria(d){
   const novo=cerebroNovo();
   for(const [nome,op] of Object.entries(d.operacoes)){
     if(!op||!Array.isArray(op.exemplos)||!op.exemplos.length||op.exemplos.length>200)throw Error("Operação inválida.");
-    for(const e of op.exemplos)ensinar(novo,nome,e.a,e.b,e.r,{restaurando:true});
+    restaurarExemplos(novo,nome,op.exemplos);
     if(op.validacao!==undefined){if(!Array.isArray(op.validacao)||op.validacao.length>50)throw Error("Validação inválida.");for(const e of op.validacao)ensinarValidacao(novo,nome,e.a,e.b,e.r)}
     if(op.testeFinal!==undefined){if(!Array.isArray(op.testeFinal)||op.testeFinal.length>50)throw Error("Teste final inválido.");for(const e of op.testeFinal)ensinarTesteFinal(novo,nome,e.a,e.b,e.r)}
   }
@@ -32,5 +34,7 @@ export function migrarMemoria(d){
   if(d.conversaNeural?.modelo && !novo.conversaNeural.modelo)throw Error("Modelo de diálogo inválido.");
   novo.gridWorld=restaurarGrid(d.gridWorld);
   novo.habilidades=restaurarHabilidades(d.habilidades);
+  novo.checkpointRede=restaurarCheckpointRede(d.checkpointRede,novo);
+  novo.consolidacao=restaurarConsolidacao(d.consolidacao);
   return novo;
 }

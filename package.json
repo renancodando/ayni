@@ -9,7 +9,9 @@
   "scripts": {
     "test": "node --test",
     "build": "node scripts/build.mjs",
-    "test:e2e": "node scripts/browser-check.mjs"
+    "test:e2e": "node scripts/browser-check.mjs",
+    "preview": "node scripts/servidor.mjs",
+    "benchmark": "node scripts/benchmark.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {

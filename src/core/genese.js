@@ -82,7 +82,7 @@ export function criarGenese(){
       resultado=geracao.texto?"concluído":"sem resposta";
     }catch(e){
       if(sinal?.aborted)throw e;
-      resposta.resultado={...r,detalhes:[...(r.detalhes||[]),"Falha na geração local: "+String(e.message).slice(0,300)]};
+      resposta.resultado={...r,falhaGeracao:true,detalhes:[...(r.detalhes||[]),"Falha na geração local: "+String(e.message).slice(0,300)]};
     }finally{
       ciclo.etapas.push(eventos.publicar("modulo",{
         id:ciclo.id,modulo:"geração local",duracaoMs:performance.now()-inicio,resultado,

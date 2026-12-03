@@ -22,14 +22,21 @@ function prever(pesos,a,b){const r=entradas(a,b,pesos.length).reduce((s,x,i)=>s+
 
 function registrar(c,tipo,texto){c.historico.unshift({tipo,texto,data:new Date().toISOString()});c.historico=c.historico.slice(0,200)}
 
-function ensinar(c,nome,a,b,r,{restaurando=false}={}){
+function ensinar(c,nome,a,b,r,{restaurando=false,adiarAjuste=false}={}){
   nome=normalizar(nome);if(!/^[a-z][a-z0-9 -]{0,39}$/.test(nome)||["__proto__","constructor","prototype"].includes(nome)||![a,b,r].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))throw Error("Nome ou números inválidos (limite: 1 milhão).");
   if(!Object.hasOwn(c.operacoes,nome)){if(Object.keys(c.operacoes).length>=(restaurando?1000:100))throw Error("Limite de 100 operações. Exporte antes de reorganizar.");c.operacoes[nome]={exemplos:[],pesos:null};}
   const op=c.operacoes[nome];if([...op.validacao||[],...op.testeFinal||[]].some(e=>e.a===a&&e.b===b))throw Error("Este par está reservado para avaliação. Use outro exemplo.");const anterior=op.exemplos.find(e=>e.a===a&&e.b===b);
   if(anterior)anterior.r=r;else {if(op.exemplos.length>=200)throw Error("Limite de 200 exemplos por operação.");op.exemplos.push({a,b,r})}
+  if(adiarAjuste)return;
   op.pesos=ajustar(op.exemplos,3)||ajustar(op.exemplos,4);
   registrar(c,"Ensino",nome+": "+a+", "+b+" → "+r);
   return op.pesos||hipoteses(op.exemplos)[0]||null
+}
+
+function restaurarExemplos(c,nome,exemplos){
+  for(const {a,b,r} of exemplos)ensinar(c,nome,a,b,r,{restaurando:true,adiarAjuste:true});
+  const op=c.operacoes[normalizar(nome)];
+  op.pesos=ajustar(op.exemplos,3)||ajustar(op.exemplos,4);
 }
 
 function consultar(c,nome,a,b){
@@ -84,4 +91,4 @@ function ensinarTesteFinal(c,nome,a,b,r){
   return op.testeFinal.length;
 }
 
-export { ensinarTesteFinal, hipoteses, avaliarHipotese, ensinarValidacao, normalizar, cerebroNovo, entradas, ajustar, prever, registrar, ensinar, consultar, ensinarFato, perguntar };
+export { restaurarExemplos, ensinarTesteFinal, hipoteses, avaliarHipotese, ensinarValidacao, normalizar, cerebroNovo, entradas, ajustar, prever, registrar, ensinar, consultar, ensinarFato, perguntar };

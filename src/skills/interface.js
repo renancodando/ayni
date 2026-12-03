@@ -77,5 +77,5 @@ export function montarHabilidades({obter,salvar}){
       $("saida").textContent=valor.toLocaleString("pt-BR",{maximumSignificantDigits:12});
     }catch(err){$("saida").textContent=err.message}
   };
-  return {atualizar,interromper:()=>{if(worker){parar();status("Síntese interrompida.")}}};
+  return {get ocupado(){return !!worker},atualizar,interromper:()=>{if(worker){parar();status("Síntese interrompida.")}}};
 }

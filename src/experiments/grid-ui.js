@@ -122,5 +122,5 @@ export function montarGrade({obter,salvar,baixar}){
     const item=obter().gridWorld?.[indice];
     if(item)baixar(gridCsv(item),"ayni-gridworld.csv","text/csv");
   };
-  return {atualizar,interromper:()=>{if(worker)parar("Experimento interrompido.");indice=0}};
+  return {get ocupado(){return !!worker},atualizar,interromper:()=>{if(worker)parar("Experimento interrompido.");indice=0}};
 }

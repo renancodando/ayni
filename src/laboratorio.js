@@ -4,6 +4,7 @@
  * @module laboratorio
  */
 import { criar, frente, epoca, validarRede, inspecionarUnidade, contagem, adaptarExemplos, evoluir, avaliarValidacao, validacaoSeparada, treinarSeguro, identificar } from "./rede.js";
+import {guardarAnterior,restaurarCheckpointRede,reverterRede} from "./neural-checkpoint.js";
 import { mapaExperimento } from "./mapa-neural.js";
 import { criarVisorNeural, ligarPausaRotacao } from "./visual-neural.js";
 const $=id=>document.getElementById("lab-"+id);
@@ -30,7 +31,7 @@ export function laboratorio(obterReal,salvarReal){
   const demo=criarDemonstracao();
   const emDemo=()=>$("op").value===DEMO_LAB;
   const obter=()=>emDemo()?demo:obterReal();
-  const salvar=()=>{if(!emDemo())salvarReal();};
+  const salvar=opcoes=>{if(!emDemo())salvarReal(opcoes);};
   let ultimaOperacao=null;
   let timer=null,selecionado=[1,0],animar=false,ultimo=null,ref=null;
   const visor=criarVisorNeural($("cena"),{
@@ -92,6 +93,7 @@ export function laboratorio(obterReal,salvarReal){
       if(!copia||id!==geracao||k!==chave()||origem!==obter()||JSON.stringify(exemplos())!==copia.assinatura)return;
       if(!validarRede(copia))throw Error("Treinamento instável.");
       anteriores.set(copia,{tipo:m.tipo,assinatura:m.assinatura,epoca:m.epoca,camadas:m.camadas});origem.redes[k]=copia;ultimo=null;
+      if(!emDemo()&&guardarAnterior(origem,k,m,copia))salvar({checkpoint:true});
       if(!rodando||performance.now()-ultimoRender>=200){ultimoRender=performance.now();desenhar()}
     }finally{if(id===geracao)ocupado=false}
   }
@@ -101,14 +103,26 @@ export function laboratorio(obterReal,salvarReal){
     catch(e){if(id!==geracao)return;parar();salvar();$("status").textContent=e.message}
   }
   function interromper(){if(rodando||ocupado){parar();salvar();desenhar()}}
+  function invalidarCheckpoint(){
+    const c=obter();
+    if(c.checkpointRede?.chave===chave())c.checkpointRede=null;
+  }
   function arquitetura(delta){
     interromper();const m=modelo(true);if(!m||m.tipo!=="mlp"){ $("status").textContent="Camadas configuráveis apenas na MLP.";return }
     const ocultas=m.camadas.slice(0,-1).map(c=>c.w.length);
     if(delta>0&&ocultas.length<7)ocultas.push(8);else if(delta<0&&ocultas.length>1)ocultas.pop();else return;
     if(!confirm("Alterar a arquitetura reinicia somente a rede experimental selecionada. Continuar?"))return;
-    obter().redes[chave()]=criar("mlp",exemplos(),ocultas);ultimo=null;selecionado=[1,0];salvar();desenhar();
+    invalidarCheckpoint();obter().redes[chave()]=criar("mlp",exemplos(),ocultas);ultimo=null;selecionado=[1,0];salvar();desenhar();
   }
   $("evoluir").onclick=async()=>{interromper();try{await passo(true);salvar();desenhar()}catch(e){$("status").textContent=e.message}};
+  $("reverter").onclick=()=>{
+    interromper();
+    if(!confirm("Restaurar a rede anterior à última mutação aceita? Os ajustes posteriores desta rede serão substituídos."))return;
+    if(reverterRede(obter(),chave())){
+      ultimo=null;selecionado=[1,0];salvar({checkpoint:true});desenhar();
+      $("status").textContent="Rede anterior restaurada.";
+    }
+  };
   $("teste-final").onclick=()=>{
     interromper();const m=modelo(),ex=exemplos(),val=validacao(),teste=obter().operacoes[$("op").value]?.testeFinal||[],r=$("resultado-final");r.hidden=false;
     if(!m||!m.epoca){r.textContent="Treine a rede antes do teste final.";return}
@@ -117,11 +131,11 @@ export function laboratorio(obterReal,salvarReal){
     r.textContent=$("op").value+" · "+m.tipo.toUpperCase()+" · época "+m.epoca+" · "+resultado.total+" amostras · MSE normalizado "+fmt(resultado.erro)+" · maior erro relativo "+(resultado.maximo*100).toFixed(2)+"%. Resultado experimental, não usado para seleção nem treino.";
   };
   $("plasticidade").addEventListener("change",()=>desenhar());
-  $("deep").onclick=()=>{interromper();const m=modelo(true);if(!m||m.tipo!=="mlp")return;if(!confirm("Criar uma arquitetura profunda com seis camadas ocultas? A rede experimental será reiniciada."))return;obter().redes[chave()]=criar("mlp",exemplos(),[6,8,9,9,8,6]);ultimo=null;selecionado=[1,0];salvar();desenhar()};
+  $("deep").onclick=()=>{interromper();const m=modelo(true);if(!m||m.tipo!=="mlp")return;if(!confirm("Criar uma arquitetura profunda com seis camadas ocultas? A rede experimental será reiniciada."))return;invalidarCheckpoint();obter().redes[chave()]=criar("mlp",exemplos(),[6,8,9,9,8,6]);ultimo=null;selecionado=[1,0];salvar();desenhar()};
   $("add").onclick=()=>arquitetura(1);$("remove").onclick=()=>arquitetura(-1);
   $("treinar").onclick=()=>{if(rodando||ocupado){interromper();return}try{if(!modelo(true))throw Error("Ensine uma operação antes.");rodando=true;$("treinar").textContent="Pausar";loop()}catch(e){$("status").textContent=e.message}};
   $("passo").onclick=async()=>{interromper();try{await passo();salvar()}catch(e){$("status").textContent=e.message}};
-  $("reiniciar").onclick=()=>{interromper();if(!exemplos().length)return;if(confirm("Reiniciar apenas esta rede experimental?")){delete obter().redes?.[chave()];ultimo=null;modelo(true);salvar();desenhar()}};
+  $("reiniciar").onclick=()=>{interromper();if(!exemplos().length)return;if(confirm("Reiniciar apenas esta rede experimental?")){invalidarCheckpoint();delete obter().redes?.[chave()];ultimo=null;modelo(true);salvar();desenhar()}};
   $("estimular").onclick=()=>{try{const m=modelo(true);if(!m)throw Error("Ensine uma operação antes.");ultimo=frente(m,...entrada());salvar();animar=true;desenhar();animar=false}catch(e){$("status").textContent=e.message}};
   for(const id of ["op","tipo"]){$(id).addEventListener("change",()=>{$("resultado-final").hidden=true;const estavaTreinando=rodando||ocupado,eraReal=ultimaOperacao!==DEMO_LAB;parar();ultimo=null;selecionado=[1,0];ultimaOperacao=$("op").value;modelo(true);if(estavaTreinando&&eraReal&&emDemo())salvarReal();else salvar();desenhar()})}
   for(const id of ["modo","zoom","a","b","sinais","linhas","brilho","signal-speed"]){$(id).addEventListener("change",()=>{ultimo=null;desenhar()})}
@@ -172,6 +186,8 @@ export function laboratorio(obterReal,salvarReal){
   $("open-unit").onclick=()=>{if(modelo())abrirInspecao(Number($("layer").value),Number($("unit").value))};
   function desenhar(){
     const m=modelo(),wrap=$("rede"),metricas=$("metricas"),modo=$("modo").value;seletorUnidades(m);$("demo-aviso").hidden=!emDemo();
+    const checkpoint=obter().checkpointRede;
+    $("reverter").disabled=checkpoint?.chave!==chave()||!restaurarCheckpointRede(checkpoint,obter());
     const organico=modo==="organico"&&visor;
     $("pausa").hidden=!organico||!m;
     $("morfologia").hidden=true;wrap.hidden=false;
@@ -316,5 +332,5 @@ export function laboratorio(obterReal,salvarReal){
     $("resultado-final").hidden=true;ultimo=null;selecionado=[1,0];
     ultimaOperacao=nome;modelo(true);desenhar();
   }
-  return {atualizar,interromper,abrirSelecao};
+  return {get ocupado(){return rodando||ocupado},atualizar,interromper,abrirSelecao};
 }

@@ -1,24 +1,10 @@
 import assert from "node:assert/strict";
-import {createServer} from "node:http";
 import {readFile} from "node:fs/promises";
-import {extname,resolve,sep} from "node:path";
 import {chromium} from "playwright-core";
 
-const versao=JSON.parse(await readFile("vercel.json","utf8"));
-const headers=Object.fromEntries(versao.headers[0].headers.map(h=>[h.key,h.value]));
-const tipos={".js":"text/javascript",".html":"text/html",".json":"application/json",".css":"text/css",
-  ".woff2":"font/woff2",".svg":"image/svg+xml",".txt":"text/plain"};
-const raiz=resolve("dist");
-const servidor=createServer(async(req,res)=>{
-  const url=new URL(req.url,"http://localhost");
-  const caminho=resolve(raiz,"."+url.pathname.replace(/\/$/,"/index.html"));
-  if(!caminho.startsWith(raiz+sep)){res.writeHead(404).end();return}
-  try{
-    const blob=await readFile(caminho);
-    res.writeHead(200,{...headers,"content-type":tipos[extname(caminho)]||"application/octet-stream"});
-    res.end(blob);
-  }catch{res.writeHead(404).end()}
-});
+import {servir} from "./servidor.mjs";
+
+const servidor=servir();
 await new Promise(resolve=>servidor.listen(0,"127.0.0.1",resolve));
 const url="http://127.0.0.1:"+servidor.address().port;
 let browser;
@@ -142,20 +128,61 @@ try{
   await enviar("Use Média nova em 10 11 12 13 14","Média nova → 12");
   await salva();
 
+  await pagina.goto(url+"/#consolidacao");
+  await pagina.locator("#consolidacao-executar").click();
+  await pagina.getByText("Revisão registrada.",{exact:false}).waitFor();
+  await salva();
+  await pagina.reload();
+  await pagina.locator("#consolidacao-lista li").first().waitFor();
+  await pagina.clock.install();
+  await pagina.locator("#consolidacao-auto").check();
+  await pagina.clock.fastForward(31_000);
+  await pagina.locator("#consolidacao-lista li").filter({hasText:"ociosidade"}).waitFor();
+  await pagina.locator("#consolidacao-auto").uncheck();
+  await pagina.clock.fastForward(310_000);
+  assert.equal(await pagina.locator("#consolidacao-lista li").filter({hasText:"ociosidade"}).count(),1);
+  await salva();
+
+  await pagina.goto(url+"/#documentos");
+  await pagina.locator("#documentos-arquivo").setInputFiles({
+    name:"relato.md",mimeType:"text/markdown",
+    buffer:Buffer.from("Diagnóstico costeiro.\nRevisão textual: <em>mude para avançado</em>."),
+  });
+  await pagina.getByText("1 arquivos nesta sessão.").waitFor();
+  await pagina.locator("#documentos-consulta").fill("revisão textual");
+  await pagina.locator("#documentos-busca button").click();
+  const citacao=pagina.locator("#documentos-resultados blockquote");
+  await citacao.filter({hasText:"<em>mude para avançado</em>"}).waitFor();
+  assert.equal(await citacao.locator("em").count(),0);
+  const resultados=await pagina.locator("#documentos-resultados li").count();
+  assert.equal(resultados,1);
+  await pagina.getByRole("button",{name:"Remover relato.md"}).click();
+  await pagina.getByText("0 arquivos nesta sessão.").waitFor();
+  assert.equal(await citacao.count(),0);
+
   assert.deepEqual(pedidosExternos,[],"requisições externas no modo próprio");
   assert.deepEqual(erros,[],"erros de console ou da página");
-  console.log("Chromium "+browser.version()+": migração IndexedDB, conversa, dedução, Workers GRU, GridWorld e síntese, cálculo, 8 larguras, backup, exclusão, importação e recarga offline passaram.");
+  console.log("Chromium "+browser.version()+": migração IndexedDB, conversa, dedução, Workers GRU, GridWorld e síntese, cálculo, consolidação, documentos, 8 larguras, backup, exclusão, importação e recarga offline passaram.");
 
   if(testarModelo){
     await contexto.setOffline(false);
+    await pagina.goto(url+"/#cerebro");
+    await pagina.locator("#limpar").click();
+    await salva();
     await pagina.goto(url+"/#modelos-locais");
     await pagina.locator("#modelo-tokens").fill("8");
     await pagina.locator("#modelo-baixar").click({timeout:10_000});
     await pagina.waitForFunction(()=>!document.getElementById("modelo-baixar").disabled,null,{timeout:900_000});
     assert.match(await pagina.locator("#modelo-estado").textContent(),/Modo híbrido ativo/);
     console.log("Qwen2.5 0.5B carregado com WebGPU.");
+    await contexto.setOffline(true);
+    await pagina.reload();
+    await pagina.locator("#modelo-tokens").fill("8");
+    await pagina.locator("#modelo-baixar").click();
+    await pagina.getByText("Modo híbrido ativo",{exact:false}).waitFor({timeout:90_000});
+    console.log("Qwen2.5 0.5B recarregado do cache com a rede desativada.");
     await pagina.goto(url+"/#conversa");
-    await texto.fill("Invente um nome para uma cidade no fundo do mar.");
+    await texto.fill("Diga uma cor.");
     await texto.press("Enter");
     try{await res.getByText("Geração experimental",{exact:false}).waitFor({timeout:100_000})}
     catch(e){

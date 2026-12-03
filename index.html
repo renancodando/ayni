@@ -668,6 +668,8 @@
             ><svg class="icone" aria-hidden="true"><use href="#i-lab" /></svg
             ><span>Laboratório</span></a
           >
+          <a href="#documentos" data-painel="documentos"><svg class="icone" aria-hidden="true"><use href="#i-local" /></svg><span>Documentos</span></a>
+          <a href="#consolidacao" data-painel="consolidacao"><svg class="icone" aria-hidden="true"><use href="#i-memoria" /></svg><span>Consolidação</span></a>
           <a href="#habilidades" data-painel="habilidades"><svg class="icone" aria-hidden="true"><use href="#i-ensino" /></svg><span>Habilidades</span></a>
           <a href="#mundo-virtual" data-painel="mundo-virtual"><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg><span>Mundo virtual</span></a>
           <a href="#investigacao" data-painel="investigacao"><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg><span>Investigação</span></a>
@@ -807,6 +809,39 @@
             </div>
             <progress id="modelo-progresso" max="1" aria-label="Carregamento do modelo" hidden></progress>
             <p id="modelo-estado" role="status">Modo próprio ativo.</p>
+          </article>
+        </section>
+        <section id="documentos" class="painel" hidden aria-labelledby="titulo-documentos">
+          <div class="titulo"><h2 id="titulo-documentos">Documentos</h2>
+            <p>Busque trechos em arquivos UTF-8 desta sessão. O Ayni cita o arquivo e a linha. Os arquivos saem da memória ao recarregar a página.</p>
+          </div>
+          <article class="superficie">
+            <label for="documentos-arquivo">Adicionar TXT, Markdown, CSV, JSON, log, JS ou Python (até 128 kB)</label>
+            <input id="documentos-arquivo" type="file" accept=".txt,.md,.csv,.json,.log,.js,.py">
+            <ul id="documentos-lista"></ul>
+            <button id="documentos-limpar" type="button">Limpar arquivos da sessão</button>
+            <form id="documentos-busca">
+              <label for="documentos-consulta">Buscar palavras nos arquivos</label>
+              <input id="documentos-consulta" type="search" maxlength="180" required>
+              <button type="submit" class="primario">Buscar</button>
+            </form>
+            <p id="documentos-status" role="status"></p>
+            <ol id="documentos-resultados"></ol>
+          </article>
+          <p>Áudio, voz, imagens e PDFs ainda estão indisponíveis.</p>
+        </section>
+        <section id="consolidacao" class="painel" hidden aria-labelledby="titulo-consolidacao">
+          <div class="titulo"><h2 id="titulo-consolidacao">Consolidação</h2>
+            <p>Revise repetições e contradições e avalie duas épocas de replay da GRU em uma cópia do modelo, quando houver exemplos reservados. Cada revisão guarda um relatório local.</p>
+          </div>
+          <article class="superficie">
+            <label class="motor-check"><input type="checkbox" id="consolidacao-auto"> Revisar durante a ociosidade com esta página aberta</label>
+            <div class="acoes">
+              <button id="consolidacao-executar" class="primario" type="button">Revisar agora</button>
+              <button id="consolidacao-cancelar" type="button" hidden>Interromper</button>
+            </div>
+            <p id="consolidacao-estado" role="status"></p>
+            <ol id="consolidacao-lista"></ol>
           </article>
         </section>
         <section id="habilidades" class="painel" hidden aria-labelledby="titulo-habilidades">
@@ -1504,6 +1539,7 @@
             </div>
             <div class="acoes lab-acoes">
               <button id="lab-evoluir">Avaliar evolução</button
+              ><button id="lab-reverter" type="button" disabled>Reverter última mutação aceita</button
               ><label class="lab-check"
                 ><input type="checkbox" id="lab-plasticidade" checked />
                 Plasticidade automática</label
