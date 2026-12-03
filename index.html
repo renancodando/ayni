@@ -19,6 +19,86 @@
     <link rel="stylesheet" href="src/estilo.css" />
     <link rel="stylesheet" href="src/laboratorio.css" />
     <link rel="stylesheet" href="src/interface.css" />
+
+    <style>
+      /* RNCWEB | Estúdio: foco na conversa e divulgação progressiva. */
+      body[data-vista="estudio"]{background:#101719;--topo:64px}
+      body[data-vista="estudio"] .topo{background:#121b1e;box-shadow:none;border-bottom:1px solid #283438}
+      body[data-vista="estudio"] .rodape{display:none}
+      body[data-vista="estudio"] .estudio{width:min(100%,1680px);min-height:calc(100dvh - var(--topo));grid-template-columns:minmax(190px,224px) minmax(0,1fr);padding:18px clamp(12px,2vw,30px);gap:clamp(16px,3vw,42px);align-items:start}
+      body[data-vista="estudio"] .barra-estudio{top:calc(var(--topo) + 18px);gap:9px;align-content:start;min-width:0}
+      .barra-estudio .navegacao{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;background:none;border:0;padding:0}
+      .barra-estudio .navegacao .rotulo{font:600 .68rem/1.4 var(--fonte-titulo);letter-spacing:.035em;text-transform:none;color:#a8b7b9;margin:0 0 5px;padding:0 10px}
+      .barra-estudio .navegacao a{min-height:44px;justify-content:flex-start;gap:10px;border:1px solid transparent;border-radius:8px;font-size:.84rem;font-weight:600;color:#b9c7ca;padding:9px 10px}
+      .barra-estudio .navegacao a .icone{width:18px;height:18px;color:#9aafb1;flex:none}
+      .barra-estudio .navegacao a:hover{background:#1a282b;color:#f2f7f5}
+      .barra-estudio .navegacao a[aria-current]{background:#203632;color:#e9fff4;border-color:#38584e;box-shadow:inset 2px 0 #8bd3b2}
+      .barra-estudio .navegacao a[aria-current] .icone{color:#9be2bf}
+      .ferramentas-estudio,.barra-estudio .arquivos{min-width:0;border:0;border-radius:8px;padding:0;background:transparent}
+      .ferramentas-estudio>summary,.barra-estudio .arquivos>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px;color:#adbec0;font-size:.77rem;font-weight:600;cursor:pointer;list-style:none;border-radius:8px;line-height:1.35}
+      .ferramentas-estudio>summary::-webkit-details-marker,.barra-estudio .arquivos>summary::-webkit-details-marker{display:none}
+      .ferramentas-estudio>summary::after,.barra-estudio .arquivos>summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin-left:auto;flex:none}
+      .ferramentas-estudio[open]>summary::after,.barra-estudio .arquivos[open]>summary::after{transform:rotate(225deg)}
+      .ferramentas-estudio>summary:hover,.barra-estudio .arquivos>summary:hover,.ferramentas-estudio:has(a[aria-current])>summary{background:#1a282b;color:#d9f3e6}
+      .ferramentas-estudio>summary .icone,.barra-estudio .arquivos>summary .icone{width:16px;height:16px;flex:none;margin:0;color:inherit}
+      .barra-estudio .navegacao-avancada{margin:4px 0 6px;padding-left:9px;border-left:1px solid #344347}
+      .barra-estudio .arquivos .numeros,.barra-estudio .arquivos .acoes{padding-inline:10px}
+      body[data-vista="estudio"] .edicao{color:#a8b9bb;font-weight:500}
+      body[data-vista="estudio"] .status-local::before{box-shadow:none}
+      body[data-vista="estudio"] .topo-voltar{background:transparent;border-color:#344346}
+      body[data-vista="estudio"] .trabalho{width:100%;min-width:0}
+      body[data-vista="estudio"] .trabalho:has(>section:not(#conversa):not([hidden])){max-width:1320px;padding-inline:0}
+      body[data-vista="estudio"] .painel>.titulo{margin-bottom:clamp(14px,2vw,24px)}
+      body[data-vista="estudio"] .painel>.titulo h2{letter-spacing:-.035em}
+      body[data-vista="estudio"] .instrumento,body[data-vista="estudio"] .superficie{border-color:#344246;box-shadow:none}
+      body[data-vista="estudio"] #conversa:not([hidden]){max-width:1020px;padding:0}
+      body[data-vista="estudio"] #conversa .chat{height:calc(100dvh - var(--topo) - 36px);min-height:400px;max-height:none;background:#141e21;border:1px solid #2c3a3d;border-radius:14px;box-shadow:none}
+      #conversa .chat>.cab-instrumento{padding:16px clamp(14px,3vw,32px);border-bottom:1px solid #2b393d}
+      #conversa .selo-instrumento{background:#213a34;border-color:#35564b;box-shadow:none;color:#a0ddbe;width:38px;height:38px;border-radius:12px}
+      #conversa .cab-instrumento h1{font-size:1.06rem}
+      #conversa .cab-instrumento p{font-size:.75rem;color:#a7b8b9}
+      #conversa #mensagens{padding:clamp(18px,4vw,44px) clamp(14px,5vw,56px);gap:26px;overflow-x:hidden}
+      #conversa .mensagem{gap:12px}
+      #conversa .avatar{width:32px;height:32px;border:0;background:#263b35;color:#a8e0c1}
+      #conversa .mensagem.ayni .mensagem-corpo{background:none;border:0;padding:3px 0;max-width:min(84%,680px)}
+      #conversa .mensagem.voce .avatar{background:#303b3e;color:#c5d1d1}
+      #conversa .mensagem.voce .mensagem-corpo{background:#263437;border:1px solid #384749;border-radius:13px;padding:12px 16px;max-width:min(82%,680px)}
+      #conversa .mensagem-corpo>small:first-child{font-size:.72rem;color:#a9d1c0;font-weight:600}
+      #conversa .mensagem.voce .mensagem-corpo>small:first-child{color:#c5d1d1}
+      #conversa .mensagem-corpo>p{font-size:clamp(.93rem,1.2vw,1rem);line-height:1.72;color:#e2eae8}
+      #conversa .chat-escrever{padding:12px clamp(14px,5vw,56px) 22px;background:#141e21}
+      #conversa #pergunta{background:#202d30;border-color:#415052;border-radius:13px;padding:6px;gap:8px}
+      #conversa #pergunta:focus-within{border-color:#80bca5}
+      #conversa #pergunta input{font-size:16px;color:#f0f7f3;padding-inline:12px}
+      #conversa #pergunta button{background:#9ed5b6;color:#10291f;border-color:transparent;border-radius:10px;box-shadow:none}
+      #conversa #pergunta button:hover{background:#b8e7cc}
+      #conversa .ling-confirmacao{margin-inline:clamp(14px,5vw,56px)}
+      @media(max-width:850px){
+        body[data-vista="estudio"]{--topo:58px}
+        body[data-vista="estudio"] .estudio{grid-template-columns:minmax(0,1fr);padding:8px 12px 12px;gap:10px}
+        body[data-vista="estudio"] .barra-estudio{position:relative;top:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 6px}
+        .barra-estudio .navegacao-principal{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+        .barra-estudio .navegacao-principal .rotulo{display:none}
+        .barra-estudio .navegacao-principal a{justify-content:center;gap:6px;min-height:44px;padding-inline:5px;font-size:.78rem}
+        .ferramentas-estudio,.barra-estudio .arquivos{width:100%;max-width:none}
+        .ferramentas-estudio>summary,.barra-estudio .arquivos>summary{padding-inline:6px;font-size:.72rem;gap:6px}
+        .ferramentas-estudio[open],.barra-estudio .arquivos[open]{grid-column:1/-1}
+        .barra-estudio .navegacao-avancada{grid-template-columns:repeat(2,minmax(0,1fr));padding-left:0;border:0}
+        .barra-estudio .navegacao-avancada a{font-size:.78rem}
+        body[data-vista="estudio"] #conversa .chat{height:calc(100dvh - var(--topo) - 114px);min-height:340px;border-radius:12px}
+        #conversa #mensagens{padding:18px 13px;gap:22px}
+        #conversa .mensagem{gap:8px}
+        #conversa .mensagem.ayni .mensagem-corpo,#conversa .mensagem.voce .mensagem-corpo{max-width:calc(100% - 40px)}
+        #conversa .chat-escrever{padding:9px 12px 12px}
+        #conversa .chat>.cab-instrumento{padding:12px 14px}
+      }
+      @media(max-width:380px){
+        .barra-estudio .navegacao-principal a{font-size:.72rem;gap:4px}
+        .ferramentas-estudio>summary,.barra-estudio .arquivos>summary{font-size:.68rem}
+        #conversa .mensagem.voce .mensagem-corpo{padding:10px}
+      }
+      @media(max-height:480px){body[data-vista="estudio"] #conversa .chat{height:auto;min-height:300px}#conversa #mensagens{min-height:150px;max-height:52dvh}}
+    </style>
     <script type="module" src="src/app.js"></script>
   </head>
 
@@ -638,40 +718,44 @@
 
     <main class="estudio" id="estudio" hidden tabindex="-1">
       <aside class="barra-estudio">
-        <nav class="navegacao" aria-label="Áreas do estúdio">
-          <p class="rotulo">Estúdio</p>
+        <nav class="navegacao navegacao-principal" aria-label="Áreas principais do Ayni">
+          <p class="rotulo">Seu espaço</p>
           <a href="#conversa" data-painel="conversa"
             ><svg class="icone" aria-hidden="true">
               <use href="#i-conversa" /></svg
             ><span>Conversar</span></a
           >
-          <a href="#modular" data-painel="modular"
-            ><svg class="icone" aria-hidden="true">
-              <use href="#i-cerebro" /></svg
-            ><span>Cérebro global</span></a
+          <a href="#ensino" data-painel="ensino"
+            ><svg class="icone" aria-hidden="true"><use href="#i-ensino" /></svg
+            ><span>Ensinar</span></a
           >
-          <a href="#linguagem" data-painel="linguagem"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Linguagem</span></a>
-          <a href="#motor" data-painel="motor"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Motor neural</span></a>
-          <a href="#laboratorio" data-painel="laboratorio"
-            ><svg class="icone" aria-hidden="true"><use href="#i-lab" /></svg
-            ><span>Laboratório</span></a
-          >
-          <p class="rotulo">Conhecimento</p>
           <a href="#cerebro" data-painel="cerebro"
             ><svg class="icone" aria-hidden="true">
               <use href="#i-memoria" /></svg
             ><span>Memória</span></a
           >
-          <a href="#investigacao" data-painel="investigacao"><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg><span>Investigação</span></a>
-          <a href="#cognicao" data-painel="cognicao"
+        </nav>
+        <details class="ferramentas-estudio">
+          <summary><svg class="icone" aria-hidden="true"><use href="#i-lab" /></svg><span>Laboratório e ferramentas</span></summary>
+          <nav class="navegacao navegacao-avancada" aria-label="Ferramentas avançadas">
+            <a href="#modular" data-painel="modular"
+            ><svg class="icone" aria-hidden="true">
+              <use href="#i-cerebro" /></svg
+            ><span>Cérebro global</span></a
+          >
+            <a href="#linguagem" data-painel="linguagem"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Linguagem</span></a>
+            <a href="#motor" data-painel="motor"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Motor neural</span></a>
+            <a href="#laboratorio" data-painel="laboratorio"
+            ><svg class="icone" aria-hidden="true"><use href="#i-lab" /></svg
+            ><span>Laboratório</span></a
+          >
+            <a href="#investigacao" data-painel="investigacao"><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg><span>Investigação</span></a>
+            <a href="#cognicao" data-painel="cognicao"
             ><svg class="icone" aria-hidden="true"><use href="#i-fluxo" /></svg
             ><span>Cognição</span></a
           >
-          <a href="#ensino" data-painel="ensino"
-            ><svg class="icone" aria-hidden="true"><use href="#i-ensino" /></svg
-            ><span>Ensinar</span></a
-          >
-        </nav>
+          </nav>
+        </details>
         <details class="arquivos">
           <summary>
             <svg class="icone" aria-hidden="true"><use href="#i-local" /></svg>
