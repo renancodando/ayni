@@ -21,6 +21,6 @@ test("entradas inválidas e ciclos cancelados antes da execução preservam o es
   const controle=new AbortController();
   controle.abort();
   assert.throws(()=>g.responder(c,"Oi",{sinal:controle.signal}),{name:"AbortError"});
-  assert.throws(()=>g.responder(c,"a".repeat(301)),/300 caracteres/);
+  assert.throws(()=>g.responder(c,"a".repeat(2401)),/2400 caracteres/);
   assert.deepEqual(c,anterior);
 });

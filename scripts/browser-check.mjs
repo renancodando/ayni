@@ -100,8 +100,21 @@ try{
 
   await pagina.evaluate(()=>navigator.serviceWorker.ready);
   await pagina.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  // Primeiro aquece o cache binário sem contato com modelos externos.
+  await pagina.goto(url+"/#ayni-lm");
+  await pagina.locator("#ayni-lm-carregar").click();
+  await pagina.getByText("SHA-256 verificado.",{exact:false}).waitFor();
+  await pagina.locator("#ayni-lm-mensagem").fill("Oi, tudo certo nessa tarde?");
+  await pagina.locator("#ayni-lm-executar").click();
+  await pagina.locator("#ayni-lm-atencao li").first().waitFor({state:"attached"});
+  assert.ok((await pagina.locator("#ayni-lm-saida").textContent()).length>5);
   await contexto.setOffline(true);
   await pagina.goto(url+"/#conversa");
+  await pagina.reload();
+  await texto.fill("Inventa um conto sobre um rio que muda de curso.");
+  await texto.press("Enter");
+  await res.getByText("AYNI-LM · geração experimental",{exact:true}).waitFor({timeout:35_000});
+  await salva();
   await enviar("O que é Arpoador?","Uma formação rochosa.");
   await enviar("Thor é um animal?","Sim.");
   await enviar("Quanto é 1/3 + 1/6?","0,5");
@@ -173,39 +186,24 @@ try{
     await pagina.locator("#modelo-tokens").fill("8");
     await pagina.locator("#modelo-baixar").click({timeout:10_000});
     await pagina.waitForFunction(()=>!document.getElementById("modelo-baixar").disabled,null,{timeout:900_000});
-    assert.match(await pagina.locator("#modelo-estado").textContent(),/Modo híbrido ativo/);
+    assert.match(await pagina.locator("#modelo-estado").textContent(),/Modelo legado carregado/);
     console.log("Qwen2.5 0.5B carregado com WebGPU.");
     await contexto.setOffline(true);
     await pagina.reload();
     await pagina.locator("#modelo-tokens").fill("8");
     await pagina.locator("#modelo-baixar").click();
-    await pagina.getByText("Modo híbrido ativo",{exact:false}).waitFor({timeout:90_000});
+    await pagina.getByText("Modelo legado carregado",{exact:false}).waitFor({timeout:90_000});
     console.log("Qwen2.5 0.5B recarregado do cache com a rede desativada.");
-    await pagina.goto(url+"/#conversa");
-    await texto.fill("Diga uma cor.");
-    await texto.press("Enter");
-    try{await res.getByText("Geração experimental",{exact:false}).waitFor({timeout:100_000})}
-    catch(e){
-      console.error(await pagina.locator("#ayni-estado-conversa").textContent(),
-        await res.textContent(),await pagina.locator("#modelo-estado").textContent(),erros);
-      throw e;
-    }
-    await contexto.setOffline(true);
-    await pagina.goto(url+"/#modelos-locais");
-    await pagina.locator("#modelo-tokens").fill("8");
-    await pagina.locator("#modelo-baixar").click();
-    await pagina.getByText("Modo híbrido ativo",{exact:false}).waitFor({timeout:90_000});
-    await pagina.goto(url+"/#conversa");
-    await texto.fill("Escreva uma metáfora sobre um rio.");
-    await texto.press("Enter");
-    try{await res.getByText("Geração experimental",{exact:false}).waitFor({timeout:100_000})}
-    catch(e){
-      console.error(await pagina.locator("#ayni-estado-conversa").textContent(),
-        await res.textContent(),await pagina.locator("#modelo-estado").textContent(),erros);
-      throw e;
-    }
-    assert.deepEqual(erros,[]);
-    console.log("Qwen2.5 0.5B: download explícito, geração local e nova carga e inferência offline passaram.");
+    await pagina.locator("#modelo-mensagem").fill("Diga uma cor.");
+    await pagina.locator("#modelo-gerar").click();
+    await pagina.waitForFunction(()=>{
+      const el=document.querySelector("#modelo-saida");
+      const acionador=document.querySelector("#modelo-gerar");
+      return (el.textContent.length>0&&!acionador.disabled)||/limite|falha/i.test(el.textContent);
+    },null,{timeout:100_000});
+    const saida=await pagina.locator("#modelo-saida").textContent();
+    assert.doesNotMatch(saida,/limite|falha/i);
+    console.log("Qwen legado avaliado em painel isolado.");
   }
 }finally{
   await browser?.close();

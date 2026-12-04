@@ -661,7 +661,7 @@
               <use href="#i-cerebro" /></svg
             ><span>Cérebro global</span></a
           >
-          <a href="#modelos-locais" data-painel="modelos-locais"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Modelos locais</span></a>
+          <a href="#ayni-lm" data-painel="ayni-lm"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>AYNI-LM</span></a>
           <a href="#linguagem" data-painel="linguagem"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Linguagem</span></a>
           <a href="#motor" data-painel="motor"><svg class="icone" aria-hidden="true"><use href="#i-vocabulario" /></svg><span>Motor neural</span></a>
           <a href="#laboratorio" data-painel="laboratorio"
@@ -768,7 +768,7 @@
                   id="texto"
                   rows="1"
                   placeholder="Escreva para Ayni…"
-                  maxlength="300"
+                  maxlength="2400"
                   autocomplete="off"
                   required
                 ></textarea><button id="texto-enviar"
@@ -785,10 +785,59 @@
             </div>
           </article>
         </section>
+        <section id="ayni-lm" class="painel" hidden aria-labelledby="ayni-lm-titulo">
+          <div class="titulo">
+            <h2 id="ayni-lm-titulo">AYNI-LM</h2>
+            <p>Transformer próprio treinado em português. A geração é experimental. Cálculos, fatos ensinados e confirmações passam pelos motores verificáveis.</p>
+          </div>
+          <article class="superficie">
+            <h3>Modelo de conversa</h3>
+            <form id="ayni-lm-config">
+              <div class="modelo-decodificacao">
+                <label>Perfil<select id="ayni-lm-perfil"><option value="leve">Leve</option><option value="micro">Micro</option></select></label>
+                <label>Geração<select id="ayni-lm-geracao"><option value="orientada">Diálogos e pedidos criativos</option><option value="aberta">Aberta · experimental</option><option value="desligada">Desligada</option></select></label>
+                <label>Saída máxima<input id="ayni-lm-tokens" type="number" min="8" max="96" required></label>
+                <label>Temperatura<input id="ayni-lm-temperatura" type="number" min="0" max="1.5" step="0.05" required></label>
+                <label>Top-k<input id="ayni-lm-top-k" type="number" min="1" max="100" required></label>
+                <label>Top-p<input id="ayni-lm-top-p" type="number" min="0.05" max="1" step="0.01" required></label>
+              </div>
+              <button type="submit" class="primario">Salvar preferências</button>
+            </form>
+            <div class="acoes">
+              <button id="ayni-lm-carregar" type="button">Carregar pesos</button>
+              <button id="ayni-lm-remover" type="button">Excluir pesos em cache</button>
+              <button id="ayni-lm-cancelar" type="button" hidden>Interromper</button>
+            </div>
+            <p id="ayni-lm-carregado"></p>
+            <progress id="ayni-lm-progresso" aria-label="Arquivos do AYNI-LM" hidden></progress>
+            <p id="ayni-lm-estado" role="status"></p>
+            <dl id="ayni-lm-medidas" class="ayni-lm-medidas"></dl>
+          </article>
+          <article class="superficie">
+            <h3>Teste isolado</h3>
+            <form id="ayni-lm-amostra">
+              <label for="ayni-lm-mensagem">Mensagem</label>
+              <textarea id="ayni-lm-mensagem" maxlength="2400" rows="3" required></textarea>
+              <button id="ayni-lm-executar" class="primario" type="submit">Gerar e inspecionar</button>
+            </form>
+            <p id="ayni-lm-saida" role="status"></p>
+            <details><summary>Atenção do último token do prompt</summary><ul id="ayni-lm-atencao"></ul></details>
+          </article>
+          <article class="superficie">
+            <h3>Arquiteturas</h3>
+            <div class="ayni-lm-tabela"><table>
+              <thead><tr><th scope="col">Perfil</th><th scope="col">Parâmetros</th><th scope="col">Contexto</th><th scope="col">Estado</th></tr></thead>
+              <tbody id="ayni-lm-arquiteturas"></tbody>
+            </table></div>
+            <p>Os pares confirmados na GRU podem ser exportados para um treino que você autorizar.</p>
+            <button id="ayni-lm-exportar-pares" type="button">Exportar pares da GRU</button>
+            <p><a href="#modelos-locais">Abrir experimento legado com WebLLM</a></p>
+          </article>
+        </section>
         <section id="modelos-locais" class="painel" hidden aria-labelledby="titulo-modelos">
           <div class="titulo">
-            <h2 id="titulo-modelos">Modelos locais</h2>
-            <p>O modo próprio funciona sem download. O modo híbrido baixa pesos da Hugging Face e o binário WebAssembly do GitHub para executar o modelo neste navegador.</p>
+            <h2 id="titulo-modelos">Experimento legado com WebLLM</h2>
+            <p>Este painel isolado baixa pesos da Hugging Face e WebAssembly do GitHub quando você solicita. Digite uma amostra abaixo para testar o modelo localmente.</p>
           </div>
           <article class="superficie">
             <label for="modelo-perfil">Perfil do modelo híbrido</label>
@@ -804,11 +853,16 @@
             <div class="acoes">
               <button id="modelo-baixar" class="primario" type="button">Baixar ou carregar do cache</button>
               <button id="modelo-cancelar" type="button" hidden>Cancelar carregamento</button>
-              <button id="modelo-proprio" type="button">Usar modo próprio</button>
+              <button id="modelo-proprio" type="button">Descarregar modelo</button>
               <button id="modelo-remover" type="button">Remover arquivos do perfil</button>
             </div>
             <progress id="modelo-progresso" max="1" aria-label="Carregamento do modelo" hidden></progress>
-            <p id="modelo-estado" role="status">Modo próprio ativo.</p>
+            <p id="modelo-estado" role="status">Experimento legado desativado.</p>
+            <form id="modelo-teste">
+              <label>Mensagem de teste<input id="modelo-mensagem" maxlength="300" required></label>
+              <button id="modelo-gerar" type="submit" disabled>Gerar no legado</button>
+            </form>
+            <p id="modelo-saida" role="status"></p>
           </article>
         </section>
         <section id="documentos" class="painel" hidden aria-labelledby="titulo-documentos">

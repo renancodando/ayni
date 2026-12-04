@@ -1,3 +1,4 @@
+import {validarPreferenciasNeurais} from "../language/ayni-lm/preferencias.js";
 import {restaurarCheckpointRede} from "../neural-checkpoint.js";
 import {restaurarConsolidacao} from "../core/consolidacao/revisar.js";
 import {restaurarHabilidades} from "../skills/registro.js";
@@ -36,5 +37,6 @@ export function migrarMemoria(d){
   novo.habilidades=restaurarHabilidades(d.habilidades);
   novo.checkpointRede=restaurarCheckpointRede(d.checkpointRede,novo);
   novo.consolidacao=restaurarConsolidacao(d.consolidacao);
+  novo.ayniLM=validarPreferenciasNeurais(d.ayniLM);
   return novo;
 }

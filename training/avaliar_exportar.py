@@ -43,9 +43,10 @@ def gerar(modelo, t, r, max_tokens=40):
     fim = "limite"
     for i in range(max_tokens):
         r = modelo(torch.tensor([ids+gerados]))[0,-1].clone()
+        eos = r[EOS].item()
         r[:6] = -torch.inf
         if i:
-            r[EOS] = modelo(torch.tensor([ids+gerados]))[0,-1,EOS]
+            r[EOS] = eos
         id_ = int(r.argmax())
         if id_==EOS:
             fim="eos"

@@ -6,7 +6,7 @@ import {fileURLToPath} from "node:url";
 const config=JSON.parse(await readFile(new URL("../vercel.json",import.meta.url),"utf8"));
 const headers=Object.fromEntries(config.headers[0].headers.map(h=>[h.key,h.value]));
 const tipos={".js":"text/javascript",".html":"text/html",".json":"application/json",".css":"text/css",
-  ".woff2":"font/woff2",".svg":"image/svg+xml",".txt":"text/plain"};
+  ".bin":"application/octet-stream",".woff2":"font/woff2",".svg":"image/svg+xml",".txt":"text/plain"};
 const raiz=fileURLToPath(new URL("../dist/",import.meta.url)).replace(/\/$/,"");
 
 export function servir(){

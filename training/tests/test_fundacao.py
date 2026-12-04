@@ -90,6 +90,7 @@ class Fundacao(unittest.TestCase):
         bpe = treinar([*entradas, "Olá! Tudo tranquilo?"]*8, self.config.vocab)
         ids = [BOS, USUARIO, *bpe.encode(entradas[0]).ids[:16], AYNI]
         self.assertTrue(all(i >= 6 for i in bpe.encode(entradas[2]).ids))
+        self.assertEqual(bpe.decode(bpe.encode(entradas[2]).ids), entradas[2])
         alvo = self.modelo(torch.tensor([ids]))[0].detach().tolist()
         with tempfile.TemporaryDirectory() as tmp:
             pasta = Path(tmp)

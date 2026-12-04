@@ -11,6 +11,8 @@ import {montarDocumentos} from "./multimodal/documentos-ui.js";
 import {montarHabilidades} from "./skills/interface.js";
 import {montarGrade} from "./experiments/grid-ui.js";
 import {criarModeloLocal} from "./language/modelo-local.js";
+import {criarClienteNeural} from "./language/ayni-lm/cliente.js";
+import {montarPainelNeural} from "./language/ayni-lm/painel.js";
 
 import { DEMO_LAB, laboratorio } from "./laboratorio.js";
 import {ensinarRelacao,cognicaoNova,curiosidade,deduzir,resolver,consultarIntegrado} from "./cognicao.js";
@@ -26,14 +28,17 @@ import {resumoMemoriaAvancada,buscarEpisodios} from "./memoria-avancada.js";
 const $=id=>document.getElementById(id);
 let c=cerebroNovo(),bancoAberto=false,disponivel=false,fila=Promise.resolve(),atual,substituindo=false;
 c.cognicao=cognicaoNova();
-const genese=criarGenese(),motorLocal=criarModeloLocal();
+const genese=criarGenese(),motorLocal=criarModeloLocal(),motorNeural=criarClienteNeural();
 let turno=null,cargaModelo=null;
+const painelNeural=montarPainelNeural({
+  motor:motorNeural,obter:()=>c,salvar:persistir,baixar,ocupado:()=>!!turno||substituindo||!disponivel,
+});
 const lab=laboratorio(()=>c,persistir);
 const grade=montarGrade({obter:()=>c,salvar:persistir,baixar});
 const habilidades=montarHabilidades({obter:()=>c,salvar:persistir});
 const documentos=montarDocumentos();
 const consolidacao=montarConsolidacao({
-  obter:()=>c,salvar:persistir,ocupado:()=>!disponivel||!!turno||!!motorWorker||substituindo||motorLocal.ocupado||lab.ocupado||grade.ocupado||habilidades.ocupado||documentos.ocupado,
+  obter:()=>c,salvar:persistir,ocupado:()=>!disponivel||!!turno||!!motorWorker||substituindo||motorLocal.ocupado||motorNeural.ocupado||lab.ocupado||grade.ocupado||habilidades.ocupado||documentos.ocupado,
 });
 const observatorio=montarObservatorio(),tipoPrevia=montarPrevia();
 const paineis=[...document.querySelectorAll(".painel")],painelPorId=new Map(paineis.map(p=>[p.id,p]));
@@ -50,7 +55,7 @@ function persistir({checkpoint=false,pulso=false}={}){
   const copia=structuredClone(c);
   fila=fila.catch(()=>{}).then(()=>salvar(copia,{checkpoint})).then(()=>estado("Memória local salva")).catch(e=>estado(e?.message||"Erro ao salvar",true));
 }
-function mensagem(autor,texto,data=new Date(),tipo){
+function mensagem(autor,texto,data=new Date(),tipo,origem){
   const pessoa=autor==="Você",box=elemento("div",undefined,"mensagem "+(pessoa?"voce":"ayni"));
   const avatar=elemento("span",undefined,"avatar"),icone=document.createElementNS(NS,"svg"),usar=document.createElementNS(NS,"use");
   icone.setAttribute("class","icone");icone.setAttribute("aria-hidden","true");usar.setAttribute("href",pessoa?"#i-pessoa":"#i-marca");icone.append(usar);avatar.append(icone);
@@ -59,7 +64,7 @@ function mensagem(autor,texto,data=new Date(),tipo){
   corpo.append(cab,elemento("p",texto));box.append(avatar,corpo);$("mensagens").append(box);
   while($("mensagens").children.length>80)$("mensagens").firstElementChild.remove();
   $("mensagens").scrollTop=$("mensagens").scrollHeight;
-  if(tipo==="geracao")marcarGeracao(corpo);
+  if(tipo==="geracao")marcarGeracao(corpo,origem);
   return corpo;
 }
 
@@ -163,6 +168,7 @@ function atualizar({pulso=false}={}){
   lab.atualizar();
   if(atual==="mundo-virtual")grade.atualizar();
   if(atual==="habilidades")habilidades.atualizar();
+  if(atual==="ayni-lm"){painelNeural.atualizar();painelNeural.tabela()}
   if(atual==="consolidacao")consolidacao.atualizar();
   observatorio.atualizar(c,atual,{pulso});
   $("nops").textContent=Object.values(c.operacoes).filter(o=>hipoteses(o.exemplos).length).length;
@@ -253,8 +259,9 @@ function feedback(box,res){
   });
   acoes.append(sim,nao);box.append(acoes);
 }
-function marcarGeracao(box){
-  box.append(elemento("span","Geração experimental · sem verificação independente","origem-geracao"));
+function marcarGeracao(box,origem){
+  const rotulo=origem==="ayni-lm"?"AYNI-LM · geração experimental":"Geração experimental";
+  box.append(elemento("span",rotulo,"origem-geracao"));
 }
 function mostrarEvidencias(box,res){
   if(!res.execucao)return;
@@ -275,21 +282,17 @@ async function enviarMensagem(t){
   $("texto").value="";
   const status=$("ayni-estado-conversa");
   status.textContent="Processando sua mensagem";status.dataset.reacao="processando";
-  const hibrido=motorLocal.modelo&&!motorLocal.ocupado;
+  const usarNeural=!!globalThis.Worker&&c.ayniLM?.geracao!=="desligada";
+  if(painelNeural.ocupado){
+    painelNeural.interromper();
+    motorNeural.fechar();
+  }
   $("texto-enviar").disabled=true;
-  $("texto-interromper").hidden=!hibrido;
-  atualizarModelos();
+  $("texto-interromper").hidden=!usarNeural;
   let box;
   try{
-    const res=hibrido?await genese.responderHibrido(origem,t,{
-      motor:{
-        modelo:motorLocal.modelo,
-        gerar:(mensagens,opcoes)=>motorLocal.gerar(mensagens,{...opcoes,decodificacao:{
-          tokens:$("modelo-tokens").valueAsNumber,
-          temperatura:$("modelo-temperatura").valueAsNumber,
-          topP:$("modelo-top-p").valueAsNumber,
-        }}),
-      },sinal:controle.signal,trecho:texto=>{
+    const res=usarNeural?await genese.responderNeural(origem,t,{
+      motor:motorNeural,sinal:controle.signal,trecho:texto=>{
         if(!box){
           box=mensagem("Ayni","");box.setAttribute("aria-busy","true");
         }
@@ -301,17 +304,15 @@ async function enviarMensagem(t){
     box??=mensagem("Ayni",res.texto);
     box.querySelector("p").textContent=res.texto;
     box.removeAttribute("aria-busy");
-    if(res.tipo==="geracao")marcarGeracao(box);
-    if(hibrido&&!motorLocal.modelo)mensagemModelo("O modelo foi descarregado. Modo próprio ativo.");
+    if(res.tipo==="geracao")marcarGeracao(box,res.origem);
     mostrarEvidencias(box,res);
     if(res.tipo==="inferencia")feedback(box,res);
     const reacao=res.tipo==="ensino"?"aprendizado":res.tipo==="proposta"?"confirmacao":res.tipo==="desconhecido"?"duvida":"pronta";
     status.dataset.reacao=reacao;
-    status.textContent=res.falhaGeracao?"Modelo local indisponível · modo próprio":{aprendizado:"Aprendi algo novo",confirmacao:"Aguardando sua confirmação",duvida:"Preciso de mais contexto",pronta:"Pronta para conversar"}[reacao];
+    status.textContent=res.falhaGeracao?"Geração indisponível · motores próprios ativos":{aprendizado:"Aprendi algo novo",confirmacao:"Aguardando sua confirmação",duvida:"Preciso de mais contexto",pronta:"Pronta para conversar"}[reacao];
     persistir({pulso:true});
   }catch(err){
     box?.closest(".mensagem").remove();
-    if(hibrido&&!motorLocal.modelo)mensagemModelo("O modelo foi descarregado. Modo próprio ativo.");
     if(c===origem){
       status.dataset.reacao="pronta";
       status.textContent=controle.signal.aborted?"Resposta interrompida":"Erro ao processar";
@@ -349,7 +350,8 @@ function atualizarModelos(){
     " MB. Requer WebGPU e Workers.";
   $("modelo-baixar").disabled=!webGpu||motorLocal.ocupado||!!turno;
   $("modelo-remover").disabled=!globalThis.caches||motorLocal.ocupado||!!turno;
-  $("modelo-proprio").disabled=!motorLocal.modelo||motorLocal.ocupado||!!turno;
+  $("modelo-proprio").disabled=!motorLocal.modelo||motorLocal.ocupado;
+  $("modelo-gerar").disabled=!motorLocal.modelo||motorLocal.ocupado;
   $("modelo-perfil").disabled=motorLocal.ocupado;
   $("modelo-tokens").max=String(motorLocal.modelo?.tokens||m.tokens);
   $("modelo-cancelar").hidden=!cargaModelo;
@@ -366,22 +368,38 @@ $("modelo-baixar").onclick=async()=>{
     if(typeof e.texto==="string")mensagemModelo(e.texto);
   }});
   atualizarModelos();
-  try{await tarefa;mensagemModelo("Modo híbrido ativo · "+m.id)}
-  catch(e){mensagemModelo((controle.signal.aborted?"Carregamento cancelado.":e.message)+" Modo próprio ativo.")}
+  try{await tarefa;mensagemModelo("Modelo legado carregado · "+m.id)}
+  catch(e){mensagemModelo((controle.signal.aborted?"Carregamento cancelado.":e.message)+" Experimento legado desativado.")}
   finally{cargaModelo=null;progresso.hidden=true;atualizarModelos()}
 };
 $("modelo-cancelar").onclick=()=>cargaModelo?.abort();
-$("modelo-proprio").onclick=()=>{motorLocal.fechar();mensagemModelo("Modo próprio ativo.");atualizarModelos()};
+$("modelo-proprio").onclick=()=>{motorLocal.fechar();mensagemModelo("Experimento legado desativado.");atualizarModelos()};
 $("modelo-remover").onclick=async()=>{
   const m=perfil();
   if(!confirm("Remover arquivos locais do perfil "+m.perfil+"?"))return;
   const tarefa=motorLocal.remover(m);atualizarModelos();
-  try{await tarefa;mensagemModelo("Arquivos removidos. Modo próprio ativo.")}
+  try{await tarefa;mensagemModelo("Arquivos legados removidos.")}
   catch(e){mensagemModelo(e.message)}
   finally{atualizarModelos()}
 };
-if(!webGpu)mensagemModelo("WebGPU indisponível neste navegador. Modo próprio ativo.");
+if(!webGpu)mensagemModelo("WebGPU indisponível para o experimento legado.");
 atualizarModelos();
+$("modelo-teste").onsubmit=async e=>{
+  e.preventDefault();
+  if(!motorLocal.modelo||motorLocal.ocupado)return;
+  const entrada=$("modelo-mensagem").value.trim();
+  if(!entrada)return;
+  const controle=new AbortController();
+  cargaModelo=controle;
+  const tarefa=motorLocal.gerar([{role:"user",content:entrada}],{
+    sinal:controle.signal,trecho:t=>{$("modelo-saida").textContent=t},
+    decodificacao:{tokens:$("modelo-tokens").valueAsNumber,temperatura:$("modelo-temperatura").valueAsNumber,topP:$("modelo-top-p").valueAsNumber},
+  });
+  atualizarModelos();
+  try{$("modelo-saida").textContent=(await tarefa).texto||"Geração sem texto."}
+  catch(err){$("modelo-saida").textContent=err.message}
+  finally{cargaModelo=null;atualizarModelos()}
+};
 $("ling-sim").onclick=()=>enviarMensagem("Sim");
 $("ling-nao").onclick=()=>enviarMensagem("Não");
 $("ling-treinar").addEventListener("submit",e=>{e.preventDefault();try{ensinarIntencao(c,$("ling-frase").value,$("ling-intencao").value);$("ling-frase").value="";mensagem("Ayni","Aprendi uma nova maneira de reconhecer essa intenção.");persistir()}catch(err){alert(err.message)}});
@@ -412,6 +430,8 @@ $("exportar").addEventListener("click",async()=>{
 async function substituirMemoria(novo,texto,{apagar=false}={}){
   if(substituindo||!bancoAberto)throw Error("A memória local está indisponível para esta operação.");
   turno?.abort();
+  painelNeural.interromper();
+  motorNeural.fechar();
   grade.interromper();
   habilidades.interromper();
   consolidacao.interromper();
@@ -475,7 +495,7 @@ $("limpar").addEventListener("click",async()=>{
 });
 async function iniciar(){
   const controles=[...$("estudio").querySelectorAll("button,input,textarea,select")];controles.forEach(e=>e.disabled=true);
-  try{await abrir();bancoAberto=true;const resultado=await carregarSeguro(migrarMemoria),dados=resultado.dados;if(dados)c=dados;disponivel=true;estado(resultado.recuperado?"Memória recuperada da cópia local":"Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni",resultado.recuperado?"Recuperei uma cópia anterior após detectar uma memória inválida. Exporte uma cópia para garantir a recuperação.":"Bem-vindo de volta. Meus conhecimentos foram restaurados.");for(const e of (c.cognicao?.episodios||[]).slice(0,20).reverse()){const data=new Date(e.data);mensagem("Você",e.pergunta,data);mensagem("Ayni",e.resposta,data,e.tipo)}}}
+  try{await abrir();bancoAberto=true;const resultado=await carregarSeguro(migrarMemoria),dados=resultado.dados;if(dados)c=dados;disponivel=true;estado(resultado.recuperado?"Memória recuperada da cópia local":"Memória local pronta");if(dados){$("mensagens").replaceChildren();mensagem("Ayni",resultado.recuperado?"Recuperei uma cópia anterior após detectar uma memória inválida. Exporte uma cópia para garantir a recuperação.":"Bem-vindo de volta. Meus conhecimentos foram restaurados.");for(const e of (c.cognicao?.episodios||[]).slice(0,20).reverse()){const data=new Date(e.data);mensagem("Você",e.pergunta,data);mensagem("Ayni",e.resposta,data,e.tipo,e.origem)}}}
   catch(e){estado("Memória indisponível",true)}
   finally{controles.forEach(e=>e.disabled=false);atualizar();atualizarModelos();consolidacao.iniciar()}
 }

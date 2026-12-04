@@ -200,8 +200,8 @@ export function concluirResposta(c,t,{resultado:r,contextoUsado,antes,svc}){
   registrarFluxo(c,t,r,contextoUsado);
   const d=dados(c);
   if(r.tipo==="contradicao"||(r.tipo==="desconhecido"&&(/\?$/.test(t.trim())||/^(calcule|quanto|qual|quem|como|onde|quando|por que|o que)\b/.test(limpo(t))||t.includes("("))))registrarDuvida(c,t);
-  d.ultima={pergunta:t.slice(0,300),texto:r.texto.slice(0,2000),tipo:r.tipo,nivel:r.nivel||"Registro",detalhes:(r.detalhes||[]).slice(0,40)};
-  d.episodios.unshift({pergunta:d.ultima.pergunta,resposta:d.ultima.texto,tipo:r.tipo,data:new Date().toISOString()});d.episodios=d.episodios.slice(0,100);
+  d.ultima={pergunta:t.slice(0,2400),texto:r.texto.slice(0,2000),tipo:r.tipo,nivel:r.nivel||"Registro",detalhes:(r.detalhes||[]).slice(0,40)};
+  d.episodios.unshift({pergunta:d.ultima.pergunta,resposta:d.ultima.texto,tipo:r.tipo,data:new Date().toISOString(),...(r.origem?{origem:r.origem}:{})});d.episodios=d.episodios.slice(0,100);
   registrarCiclo(c,t,r,svc);
   return r;
 }
@@ -222,7 +222,7 @@ export function restaurarCognicao(origem,novo){
   const vistos=new Set();
   for(const r of (Array.isArray(x.relacoes)?x.relacoes:[]).slice(0,1000))try{if(!r||typeof r.s!=="string"||typeof r.o!=="string"||!["isa","nao"].includes(r.tipo))continue;const s=conceito(r.s),o=conceito(r.o),k=JSON.stringify([s,r.tipo,o]);if(!vistos.has(k)&&!(s===o&&r.tipo==="isa")){vistos.add(k);d.relacoes.push({s,o,tipo:r.tipo})}}catch{}
   d.duvidas=(Array.isArray(x.duvidas)?x.duvidas:[]).filter(q=>typeof q==="string"&&q.length<=300).slice(0,100);
-  d.episodios=(Array.isArray(x.episodios)?x.episodios:[]).filter(e=>e&&typeof e.pergunta==="string"&&typeof e.resposta==="string"&&typeof e.tipo==="string"&&typeof e.data==="string"&&Number.isFinite(Date.parse(e.data))).slice(0,100).map(e=>({pergunta:e.pergunta.slice(0,300),resposta:e.resposta.slice(0,2000),tipo:e.tipo.slice(0,40),data:e.data}));
-  const u=x.ultima;if(u&&typeof u.pergunta==="string"&&typeof u.texto==="string")d.ultima={pergunta:u.pergunta.slice(0,300),texto:u.texto.slice(0,2000),tipo:String(u.tipo||"").slice(0,40),nivel:String(u.nivel||"").slice(0,100),detalhes:(Array.isArray(u.detalhes)?u.detalhes:[]).filter(s=>typeof s==="string").slice(0,40).map(s=>s.slice(0,1000))};
+  d.episodios=(Array.isArray(x.episodios)?x.episodios:[]).filter(e=>e&&typeof e.pergunta==="string"&&typeof e.resposta==="string"&&typeof e.tipo==="string"&&typeof e.data==="string"&&Number.isFinite(Date.parse(e.data))).slice(0,100).map(e=>({pergunta:e.pergunta.slice(0,2400),resposta:e.resposta.slice(0,2000),tipo:e.tipo.slice(0,40),data:e.data,...(["ayni-lm","webllm-legado"].includes(e.origem)?{origem:e.origem}:{})}));
+  const u=x.ultima;if(u&&typeof u.pergunta==="string"&&typeof u.texto==="string")d.ultima={pergunta:u.pergunta.slice(0,2400),texto:u.texto.slice(0,2000),tipo:String(u.tipo||"").slice(0,40),nivel:String(u.nivel||"").slice(0,100),detalhes:(Array.isArray(u.detalhes)?u.detalhes:[]).filter(s=>typeof s==="string").slice(0,40).map(s=>s.slice(0,1000))};
   novo.cognicao=d;
 }

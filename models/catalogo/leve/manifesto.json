@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "id": "ayni-lm-leve-pt-v1",
+  "label": "AYNI-LM Leve",
+  "profile": "leve",
+  "state": "experimental",
+  "architecture": "decoder-rope-rmsnorm-gelu",
+  "config": {
+    "dim": 96,
+    "heads": 4,
+    "layers": 3,
+    "ff": 384,
+    "vocab": 1536,
+    "context": 256
+  },
+  "precision": "int8",
+  "format": "AYNILM01",
+  "parameters": 479904,
+  "training": {
+    "provenance": "Machado de Assis (domínio público) e diálogos originais do Ayni",
+    "pretrainTokens": 3494400,
+    "dialogTokens": 144291,
+    "replayTokens": 873600,
+    "adjustedParameters": 479904,
+    "frozen": 0,
+    "optSteps": 650,
+    "pretrainStep": 2600,
+    "evaluated": "2026-12-04T04:41:40.182181+00:00",
+    "retentionLimit": 0.3,
+    "trainedSequence": 160,
+    "pretrainValidation": {
+      "perda": 3.947155543736049,
+      "perplexidade": 51.78784885899585,
+      "posicoes": 13440,
+      "acuraciaTop1": 0.2279017857142857,
+      "janelas": 120
+    },
+    "dialogValidation": {
+      "perda": 1.1602101867944659,
+      "perplexidade": 3.1906038284342038,
+      "posicoes": 1135,
+      "acuraciaTop1": 0.8211453744493392,
+      "janelas": 59
+    }
+  },
+  "evaluation": {
+    "dialog": {
+      "perda": 1.40890447568377,
+      "perplexidade": 4.091470642359118,
+      "posicoes": 1385,
+      "acuraciaTop1": 0.7942238267148014,
+      "janelas": 72
+    },
+    "retention": {
+      "perda": 3.993903532482329,
+      "perplexidade": 54.26630674864336,
+      "posicoes": 13440,
+      "acuraciaTop1": 0.2203125,
+      "janelas": 120
+    },
+    "fp32Dialog": {
+      "perda": 1.4095064955067549,
+      "perplexidade": 4.093934530371276,
+      "posicoes": 1385,
+      "acuraciaTop1": 0.7949458483754512,
+      "janelas": 72
+    },
+    "floatToInt8Delta": -0.0006020198229848006
+  },
+  "weights": {
+    "file": "pesos.bin",
+    "bytes": 498440,
+    "sha256": "34ebba4188837a4ba0af1a49b5b109888bf23d13f42ecfe15092a7db0f4c4472"
+  },
+  "tokenizer": {
+    "file": "tokenizador.json",
+    "bytes": 59550,
+    "sha256": "b1724becd15411d2e97669230b14645f80f5ca6f312e06cca8bf49a571c11f18"
+  },
+  "semantic": {
+    "version": 1,
+    "id": "ayni-semantic-leve-v1",
+    "dim": 48,
+    "vocab": 1536,
+    "classes": [
+      "agradecimento",
+      "animais",
+      "assunto",
+      "astronomia",
+      "cansaco",
+      "clareza",
+      "confirmacao",
+      "confusao",
+      "correcao",
+      "criatividade",
+      "culinaria",
+      "despedida",
+      "incerteza",
+      "musica",
+      "planejamento",
+      "plantas",
+      "saudacao",
+      "transporte"
+    ],
+    "precision": "fp32",
+    "parameters": 76944,
+    "weights": {
+      "file": "semantica.bin",
+      "bytes": 307784,
+      "sha256": "0f5a1a59afc3bab12933dcd2aaf9cea4d05512b92f69263f9ffa1a87c802c9c8"
+    },
+    "tokenizerSha256": "b1724becd15411d2e97669230b14645f80f5ca6f312e06cca8bf49a571c11f18",
+    "thresholds": {
+      "score": 0.38,
+      "margin": 0.1
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 import json
 
-from tokenizers import Tokenizer, models, pre_tokenizers, trainers
+from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 
 PAD, BOS, EOS, USUARIO, AYNI, CONTEXTO = range(6)
 ESPECIAIS = ["<pad>", "<bos>", "<eos>", "<usuario>", "<ayni>", "<contexto>"]
@@ -26,12 +26,14 @@ def treinar(textos, vocab):
     ))
     # Sequências de papéis vindas de texto são tratadas como bytes comuns.
     modelo.encode_special_tokens = True
+    modelo.decoder = decoders.ByteLevel()
     return modelo
 
 
 def carregar(caminho):
     modelo = Tokenizer.from_file(str(caminho))
     modelo.encode_special_tokens = True
+    modelo.decoder = decoders.ByteLevel()
     return modelo
 
 
