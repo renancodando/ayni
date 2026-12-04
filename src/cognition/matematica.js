@@ -83,7 +83,7 @@ function tokenizar(texto){
   return tokens;
 }
 
-function analisar(tokens){
+function analisar(tokens,variaveis=[]){
   let pos=0;
   function expressao(minimo,profundidade){
     if(profundidade>24)throw Error("A expressão tem parênteses ou operadores aninhados demais.");
@@ -94,7 +94,8 @@ function analisar(tokens){
       if(tokens[pos++]!==")")throw Error("Feche os parênteses da expressão.");
     }else if(["-","+","√","sqrt","raiz quadrada de"].includes(token)){
       esquerda={op:token,direita:expressao(3,profundidade+1)};
-    }else if(/^\d/.test(token||""))esquerda={literal:token};
+    }else if(variaveis.includes(token))esquerda={variavel:token};
+    else if(/^\d/.test(token||""))esquerda={literal:token};
     else throw Error("Use somente números e operadores matemáticos permitidos.");
 
     while(Object.hasOwn(precedencia,tokens[pos])&&precedencia[tokens[pos]]>=minimo){
@@ -146,7 +147,114 @@ export function calcular(expressao){
   return {texto:formatar(v),valor:aproximar(v),exato:v.aprox===undefined,passos};
 }
 
+const zero=fracao(0n),um=fracao(1n);
+const somar=(a,b)=>binaria("+",a,b),subtrair=(a,b)=>binaria("-",a,b);
+const mult=(a,b)=>binaria("*",a,b),div=(a,b)=>binaria("/",a,b);
+const escalar=(v,k)=>v.map(n=>mult(n,k));
+const constante=v=>v[0].n===0n&&v[1].n===0n;
+
+function formaLinear(no){
+  if(no.variavel)return [no.variavel==="x"?um:zero,no.variavel==="y"?um:zero,zero];
+  if(no.literal)return [zero,zero,numero(no.literal)];
+  const v=formaLinear(no.direita);
+  if(!no.esquerda){
+    if(no.op==="-")return escalar(v,fracao(-1n));
+    if(no.op==="+")return v;
+    throw Error("Use coeficientes racionais na equação.");
+  }
+  const u=formaLinear(no.esquerda);
+  if(no.op==="+"||no.op==="-")return u.map((n,i)=>binaria(no.op,n,v[i]));
+  if(no.op==="*"&&(constante(u)||constante(v)))return constante(u)?escalar(v,u[2]):escalar(u,v[2]);
+  if(no.op==="/"&&constante(v))return escalar(u,div(um,v[2]));
+  throw Error("A equação precisa ser linear em x e y.");
+}
+
+function equacao(texto){
+  const partes=texto.split("=");
+  if(partes.length!==2)throw Error("Use um sinal de igualdade por equação.");
+  const ler=t=>{
+    if(!/^[\dxy\s.,+*/()\-]+$/.test(t))throw Error("Use somente x, y e operações racionais.");
+    const tokens=tokenizar(t),explicitos=[];
+    for(const [i,atual] of tokens.entries()){
+      const anterior=tokens[i-1]||"";
+      if(/[\dxy)]$/.test(anterior)&&/^[xy(]/.test(atual))explicitos.push("*");
+      explicitos.push(atual);
+    }
+    return formaLinear(analisar(explicitos,["x","y"]));
+  };
+  const a=ler(partes[0]),b=ler(partes[1]);
+  return [subtrair(a[0],b[0]),subtrair(a[1],b[1]),subtrair(b[2],a[2])];
+}
+
+export function resolverSistema(texto){
+  const partes=texto.trim().toLowerCase().replace(/[×·]/g,"*").replace(/÷/g,"/").replace(/−/g,"-").split(/[;\n]+/).filter(s=>s.trim());
+  if(partes.length<1||partes.length>2)throw Error("Use uma equação ou duas equações separadas por ponto e vírgula.");
+  const formas=partes.map(equacao),[[a,b,c]]=formas;
+  const passos=formas.map(([u,v,w])=>formatar(u)+"·x + "+formatar(v)+"·y = "+formatar(w));
+  if(formas.some(([u,v,w])=>u.n===0n&&v.n===0n&&w.n!==0n)){
+    return {estado:"impossivel",passos};
+  }
+  const ativas=formas.filter(([u,v])=>u.n!==0n||v.n!==0n);
+  if(!ativas.length)return {estado:"indeterminado",passos};
+  if(ativas.length===1){
+    const [u,v,w]=ativas[0];
+    if(u.n!==0n&&v.n!==0n)return {estado:"indeterminado",passos};
+    const valor=div(w,u.n===0n?v:u),s=u.n===0n?"y":"x";
+    return {estado:"solucao",texto:s+" = "+formatar(valor),passos};
+  }
+  const [, [d,e,f]]=ativas;
+  const det=subtrair(mult(a,e),mult(b,d)),detX=subtrair(mult(c,e),mult(b,f)),detY=subtrair(mult(a,f),mult(c,d));
+  passos.push("Determinante = "+formatar(det));
+  if(det.n===0n)return {estado:detX.n===0n&&detY.n===0n?"indeterminado":"impossivel",passos};
+  const x=div(detX,det),y=div(detY,det);
+  if(formas.some(([u,v,w])=>subtrair(somar(mult(u,x),mult(v,y)),w).n!==0n)){
+    throw Error("A solução falhou na verificação por substituição.");
+  }
+  passos.push("Substituição validada nas duas equações.");
+  return {estado:"solucao",texto:"x = "+formatar(x)+" e y = "+formatar(y),passos};
+}
+
+const unidades=Object.freeze({
+  km:["comprimento",fracao(1000n)],m:["comprimento",um],cm:["comprimento",fracao(1n,100n)],
+  mm:["comprimento",fracao(1n,1000n)],kg:["massa",fracao(1000n)],g:["massa",um],
+  mg:["massa",fracao(1n,1000n)],h:["tempo",fracao(3600n)],min:["tempo",fracao(60n)],s:["tempo",um],
+  l:["volume",um],ml:["volume",fracao(1n,1000n)],
+});
+
+function verificarExtensoes(texto){
+  const t=texto.trim().toLowerCase().replace(/[?!]+$/,"");
+  const m=t.match(/^(?:resolva|solucione)(?: (?:a equa[cç][aã]o|o sistema))?\s*:?\s+(.+)$/s);
+  if(m&&m[1].includes("=")&&/[xy]/.test(m[1])){
+    const r=resolverSistema(m[1]);
+    const saida={impossivel:"O sistema é incompatível.",indeterminado:"O sistema tem infinitas soluções.",solucao:r.texto+"."};
+    return {tipo:"calculo",nivel:"Álgebra linear racional",texto:saida[r.estado],detalhes:r.passos};
+  }
+  const conv=t.match(/^(?:converta|quanto (?:é|são)) ([+-]?\d+(?:[.,]\d+)?) ?([a-z]{1,3}) (?:em|para) ([a-z]{1,3})$/u);
+  if(conv&&Object.hasOwn(unidades,conv[2])&&Object.hasOwn(unidades,conv[3])){
+    const [,s,a,b]=conv,u=unidades[a],v=unidades[b];
+    if(u[0]!==v[0])throw Error("As unidades têm dimensões incompatíveis.");
+    const n=s.startsWith("-")?mult(numero(s.slice(1)),fracao(-1n)):numero(s.replace(/^\+/,""));
+    return {tipo:"calculo",nivel:"Conversão racional",texto:formatar(div(mult(n,u[1]),v[1]))+" "+b+".",
+      detalhes:["Unidade-base: "+u[0],"Fatores exatos "+formatar(u[1])+" e "+formatar(v[1])+"."]};
+  }
+  const prob=t.match(/^(?:qual (?:é )?a )?probabilidade (?:de )?(\d+) (?:em|de) (\d+)$/u);
+  if(prob){
+    const a=numero(prob[1]),b=numero(prob[2]);
+    if(b.n===0n||a.n>b.n)throw Error("Informe entre zero e o total de resultados equiprováveis.");
+    const r=div(a,b);
+    return {tipo:"calculo",nivel:"Probabilidade em resultados equiprováveis",
+      texto:formatar(mult(r,fracao(100n)))+"%.",detalhes:["Resultados favoráveis divididos pelos resultados equiprováveis."]};
+  }
+  return null;
+}
+
 export function verificarMatematica(texto,proprio){
+  try{
+    const extensao=verificarExtensoes(texto);
+    if(extensao)return extensao;
+  }catch(e){
+    return {tipo:"limite-matematico",nivel:"Expressão sem resultado",texto:e.message,detalhes:[texto]};
+  }
   const expressao=texto.trim().replace(/^(?:quanto (?:é|da|dá)|calcule|calcular|qual (?:é )?o resultado de)\s+/iu,"")
     .replace(/[?!]+$/,"");
   if(!/^(?:[-+(√\d]|sqrt\b|raiz quadrada de\b)/iu.test(expressao)||

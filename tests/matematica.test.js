@@ -37,3 +37,17 @@ test("o chat preserva ensino e detecta conflito entre exemplo ensinado e cálcul
   const validado=g.responder(outro,"2 + 3");
   assert.ok(validado.detalhes.some(d=>d.includes("Verificação independente")));
 });
+
+test("álgebra preserva frações, verifica substituição e trata dependência e incompatibilidade",()=>{
+  const g=criarGenese(),c=cerebroNovo();
+  const r=g.responder(c,"Resolva o sistema: 2x + y = 7; x - y = 2");
+  assert.equal(r.texto,"x = 3 e y = 1.");
+  assert.ok(r.detalhes.some(t=>t.includes("Substituição validada")));
+  assert.equal(g.responder(c,"Resolva a equação: 3x - 1 = 0").texto,"x = 1/3.");
+  assert.match(g.responder(c,"Resolva x + y = 2; 2x + 2y = 4").texto,/infinitas/);
+  assert.match(g.responder(c,"Resolva x + y = 2; 2x + 2y = 5").texto,/incompatível/);
+  assert.match(g.responder(c,"Resolva x*x = 2").texto,/linear/);
+  assert.equal(g.responder(c,"Converta 2,5 kg em g").texto,"2500 g.");
+  assert.match(g.responder(c,"Converta 6 kg em m").texto,/incompatíveis/);
+  assert.equal(g.responder(c,"Qual é a probabilidade de 3 em 8?").texto,"37,5%.");
+});
