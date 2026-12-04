@@ -19,7 +19,7 @@ const recursos=[];
 for(const caminho of (await readdir(destino,{recursive:true,withFileTypes:true}))
   .filter(e=>e.isFile()).map(e=>join(e.parentPath,e.name).slice(destino.length+1)).sort()){
   // Pesos e o runtime legado só entram em cache após uso explícito/roteamento local.
-  if(caminho.endsWith(".bin")||caminho==="src/language/modelo-worker.js")continue;
+  if(caminho.startsWith("models/catalogo/")&&caminho.endsWith(".bin")||caminho==="src/language/modelo-worker.js")continue;
   const bytes=await readFile(join(destino,caminho));
   const integridade="sha256-"+createHash("sha256").update(bytes).digest("base64");
   recursos.push({caminho,integridade});

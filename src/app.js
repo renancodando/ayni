@@ -7,6 +7,7 @@ import {lerBackup,criarBackup} from "./migration/backup.js";
 import {criarGenese,LIMITE_ENTRADA} from "./core/genese.js";
 import {montarConsolidacao} from "./core/consolidacao/interface.js";
 import {modelos} from "./language/modelos.js";
+import {montarVisao} from "./multimodal/vision/interface.js";
 import {montarDocumentos} from "./multimodal/documentos-ui.js";
 import {montarHabilidades} from "./skills/interface.js";
 import {montarMundoNeural} from "./world/neural/interface.js";
@@ -39,8 +40,13 @@ const grade=montarGrade({obter:()=>c,salvar:persistir,baixar});
 const mundoNeural=montarMundoNeural({obter:()=>c,salvar:persistir,baixar});
 const habilidades=montarHabilidades({obter:()=>c,salvar:persistir});
 const documentos=montarDocumentos();
+const visao=montarVisao({guardar:(q,r)=>{
+  if(!disponivel||substituindo)throw Error("Memória local indisponível.");
+  ensinarFato(c,q,r);
+  persistir();
+}});
 const consolidacao=montarConsolidacao({
-  obter:()=>c,salvar:persistir,ocupado:()=>!disponivel||!!turno||!!motorWorker||substituindo||motorLocal.ocupado||motorNeural.ocupado||lab.ocupado||grade.ocupado||mundoNeural.ocupado||habilidades.ocupado||documentos.ocupado,
+  obter:()=>c,salvar:persistir,ocupado:()=>!disponivel||!!turno||!!motorWorker||substituindo||motorLocal.ocupado||motorNeural.ocupado||lab.ocupado||grade.ocupado||mundoNeural.ocupado||habilidades.ocupado||documentos.ocupado||visao.ocupado,
 });
 const observatorio=montarObservatorio(),tipoPrevia=montarPrevia();
 const paineis=[...document.querySelectorAll(".painel")],painelPorId=new Map(paineis.map(p=>[p.id,p]));
@@ -439,6 +445,7 @@ async function substituirMemoria(novo,texto,{apagar=false}={}){
   habilidades.interromper();
   consolidacao.interromper();
   documentos.fechar();
+  visao.limpar();
   lab.interromper();
   pararMotor("Treino interrompido pela operação de memória.");
   substituindo=true;

@@ -882,7 +882,18 @@
             <p id="documentos-status" role="status"></p>
             <ol id="documentos-resultados"></ol>
           </article>
-          <p>Áudio, voz, imagens e PDFs ainda estão indisponíveis.</p>
+          <article class="superficie">
+            <h3>AYNI-Vision</h3>
+            <p>Analise um círculo, quadrado ou triângulo escuro isolado em fundo claro. A rede foi treinada em formas procedurais e a análise ocorre no dispositivo.</p>
+            <label for="visao-arquivo">Imagem PNG de até 3 MB</label>
+            <input id="visao-arquivo" type="file" accept="image/png">
+            <div class="acoes">
+              <button id="visao-cancelar" type="button" hidden>Interromper</button>
+              <button id="visao-guardar" type="button" disabled>Confirmar e guardar observação</button>
+            </div>
+            <p id="visao-status" role="status"></p>
+          </article>
+          <p>Áudio, voz, leitura de PDF e reconhecimento de objetos em fotos estão pendentes.</p>
         </section>
         <section id="consolidacao" class="painel" hidden aria-labelledby="titulo-consolidacao">
           <div class="titulo"><h2 id="titulo-consolidacao">Consolidação</h2>
