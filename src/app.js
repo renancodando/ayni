@@ -9,6 +9,7 @@ import {montarConsolidacao} from "./core/consolidacao/interface.js";
 import {modelos} from "./language/modelos.js";
 import {montarDocumentos} from "./multimodal/documentos-ui.js";
 import {montarHabilidades} from "./skills/interface.js";
+import {montarMundoNeural} from "./world/neural/interface.js";
 import {montarGrade} from "./experiments/grid-ui.js";
 import {criarModeloLocal} from "./language/modelo-local.js";
 import {criarClienteNeural} from "./language/ayni-lm/cliente.js";
@@ -35,10 +36,11 @@ const painelNeural=montarPainelNeural({
 });
 const lab=laboratorio(()=>c,persistir);
 const grade=montarGrade({obter:()=>c,salvar:persistir,baixar});
+const mundoNeural=montarMundoNeural({obter:()=>c,salvar:persistir,baixar});
 const habilidades=montarHabilidades({obter:()=>c,salvar:persistir});
 const documentos=montarDocumentos();
 const consolidacao=montarConsolidacao({
-  obter:()=>c,salvar:persistir,ocupado:()=>!disponivel||!!turno||!!motorWorker||substituindo||motorLocal.ocupado||motorNeural.ocupado||lab.ocupado||grade.ocupado||habilidades.ocupado||documentos.ocupado,
+  obter:()=>c,salvar:persistir,ocupado:()=>!disponivel||!!turno||!!motorWorker||substituindo||motorLocal.ocupado||motorNeural.ocupado||lab.ocupado||grade.ocupado||mundoNeural.ocupado||habilidades.ocupado||documentos.ocupado,
 });
 const observatorio=montarObservatorio(),tipoPrevia=montarPrevia();
 const paineis=[...document.querySelectorAll(".painel")],painelPorId=new Map(paineis.map(p=>[p.id,p]));
@@ -166,7 +168,7 @@ const grafoResponsivo=new ResizeObserver(entradas=>{
 for(const id of ["cog-grafo","mod-grafo"])grafoResponsivo.observe($(id));
 function atualizar({pulso=false}={}){
   lab.atualizar();
-  if(atual==="mundo-virtual")grade.atualizar();
+  if(atual==="mundo-virtual"){grade.atualizar();mundoNeural.atualizar()}
   if(atual==="habilidades")habilidades.atualizar();
   if(atual==="ayni-lm"){painelNeural.atualizar();painelNeural.tabela()}
   if(atual==="consolidacao")consolidacao.atualizar();
@@ -433,6 +435,7 @@ async function substituirMemoria(novo,texto,{apagar=false}={}){
   painelNeural.interromper();
   motorNeural.fechar();
   grade.interromper();
+  mundoNeural.interromper();
   habilidades.interromper();
   consolidacao.interromper();
   documentos.fechar();

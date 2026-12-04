@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "id": "ayni-lm-micro-pt-v1",
+  "label": "AYNI-LM Micro",
+  "profile": "micro",
+  "state": "experimental",
+  "architecture": "decoder-rope-rmsnorm-gelu",
+  "config": {
+    "dim": 256,
+    "heads": 4,
+    "layers": 4,
+    "ff": 1024,
+    "vocab": 4096,
+    "context": 512
+  },
+  "precision": "int8",
+  "format": "AYNILM01",
+  "parameters": 4196608,
+  "training": {
+    "provenance": "Machado de Assis (domínio público) e diálogos originais do Ayni",
+    "pretrainTokens": 2048000,
+    "dialogTokens": 62745,
+    "replayTokens": 483840,
+    "adjustedParameters": 4196608,
+    "frozen": 0,
+    "optSteps": 540,
+    "pretrainStep": 2000,
+    "evaluated": "2026-12-04T04:46:35.596897+00:00",
+    "retentionLimit": 0.3,
+    "trainedSequence": 160,
+    "pretrainValidation": {
+      "perda": 4.437750116984049,
+      "perplexidade": 84.58442237581123,
+      "posicoes": 15360,
+      "acuraciaTop1": 0.21360677083333332,
+      "janelas": 120
+    },
+    "dialogValidation": {
+      "perda": 1.3052232420846317,
+      "perplexidade": 3.68851243300434,
+      "posicoes": 890,
+      "acuraciaTop1": 0.8112359550561797,
+      "janelas": 59
+    }
+  },
+  "evaluation": {
+    "dialog": {
+      "perda": 1.6349897410395335,
+      "perplexidade": 5.1294053743902825,
+      "posicoes": 1111,
+      "acuraciaTop1": 0.7443744374437443,
+      "janelas": 72
+    },
+    "retention": {
+      "perda": 4.428937112717401,
+      "perplexidade": 83.84225466772534,
+      "posicoes": 13440,
+      "acuraciaTop1": 0.21413690476190475,
+      "janelas": 120
+    },
+    "fp32Dialog": {
+      "perda": 1.6346945569495914,
+      "perplexidade": 5.12789147898281,
+      "posicoes": 1111,
+      "acuraciaTop1": 0.7434743474347435,
+      "janelas": 72
+    },
+    "floatToInt8Delta": 0.0002951840899421132
+  },
+  "weights": {
+    "file": "pesos.bin",
+    "bytes": 4256776,
+    "sha256": "6cafb3020c8675ad108b489ffb2ef9eba10b5ef17e4be853525c2475e6c8c283"
+  },
+  "tokenizer": {
+    "file": "tokenizador.json",
+    "bytes": 177744,
+    "sha256": "a340a61bed2acd94555ec864cc9f7083c9e0ea17230b25eafe5a6a7f3b0675bf"
+  }
+}

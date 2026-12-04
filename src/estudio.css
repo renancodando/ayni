@@ -225,3 +225,6 @@ body[data-vista="estudio"] #conversa .chat{height:calc(100dvh - var(--topo) - 1p
   text-align: left;
   border-bottom: 1px solid #324346;
 }
+.experimento-dados { display:flex;flex-wrap:wrap;align-items:end;gap:.75rem; }
+.experimento-dados label { flex:0 1 10rem; }
+.experimento-dados label input { width:100%; }

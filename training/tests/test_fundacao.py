@@ -8,6 +8,7 @@ import torch
 
 from artefato import aplicar_quantizacao, exportar_pesos, salvar_json
 from modelo import AyniLM, Config
+from plasticidade import expandir_ff
 from tokenizador import BOS, USUARIO, AYNI, exportar, treinar
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -81,6 +82,17 @@ class Fundacao(unittest.TestCase):
         self.assertLess(depois, .5*antes)
         self.assertFalse(torch.equal(w, self.modelo.emb.weight))
         self.assertEqual(self.modelo(teste)[:, -1].argmax(-1).tolist(), [81, 82])
+
+    def test_expansao_ff_preserva_funcao_e_altera_pesos_depois_do_gradiente(self):
+        ids = torch.tensor([[1, 6, 87, 120], [1, 6, 9, 240]])
+        novo = expandir_ff(self.modelo, 48, 23)
+        torch.testing.assert_close(self.modelo(ids), novo(ids), atol=2e-6, rtol=1e-5)
+        self.assertGreater(sum(p.numel() for p in novo.parameters()), sum(p.numel() for p in self.modelo.parameters()))
+        pesos = novo.blocks[0].up.weight.detach().clone()
+        opt = torch.optim.AdamW(novo.parameters(), lr=.002)
+        novo.perda(ids, torch.tensor([[6, 87, 120, 2], [6, 9, 240, 2]])).backward()
+        opt.step()
+        self.assertFalse(torch.equal(pesos, novo.blocks[0].up.weight))
 
     def test_paridade_tokenizador_e_dois_formatos_de_inferencia(self):
         entradas = [
