@@ -886,13 +886,15 @@
         </section>
         <section id="consolidacao" class="painel" hidden aria-labelledby="titulo-consolidacao">
           <div class="titulo"><h2 id="titulo-consolidacao">Consolidação</h2>
-            <p>Revise repetições e contradições e avalie duas épocas de replay da GRU em uma cópia do modelo, quando houver exemplos reservados. Cada revisão guarda um relatório local.</p>
+            <p>Revise repetições e contradições e avalie duas épocas de replay da GRU. A promoção exige autorização, validação e retenção em pares reservados distintos.</p>
           </div>
           <article class="superficie">
             <label class="motor-check"><input type="checkbox" id="consolidacao-auto"> Revisar durante a ociosidade com esta página aberta</label>
+            <label class="motor-check"><input type="checkbox" id="consolidacao-promover"> Autorizar promoção de candidatos da GRU que passem nos critérios</label>
             <div class="acoes">
               <button id="consolidacao-executar" class="primario" type="button">Revisar agora</button>
               <button id="consolidacao-cancelar" type="button" hidden>Interromper</button>
+              <button id="consolidacao-reverter" type="button" disabled>Reverter a última promoção</button>
             </div>
             <p id="consolidacao-estado" role="status"></p>
             <ol id="consolidacao-lista"></ol>

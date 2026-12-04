@@ -25,7 +25,7 @@ test("replay da GRU mede conjuntos separados em uma cópia e detecta pares confl
   assert.equal(d.replay.reservados,2);
   assert.deepEqual(dialogo.modelo,copia);
   const estado={versao:1,automatica:true,historico:[{...d,duracaoMs:1,data:new Date().toISOString(),origem:"manual"}]};
-  assert.deepEqual(restaurarConsolidacao(estado),estado);
+  assert.deepEqual(restaurarConsolidacao(estado),{...estado,versao:2,promover:false,checkpoint:null});
 });
 
 test("documentos retornam citações textuais locais por linha e rejeitam entradas inválidas",async()=>{

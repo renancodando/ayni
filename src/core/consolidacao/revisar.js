@@ -1,3 +1,4 @@
+import {restaurarCheckpointSono} from "./promocao.js";
 import {normalizar} from "../../cerebro.js";
 import {treinarCandidato} from "../../dialogo-neural.js";
 import {avaliarSequencia} from "../../sequencia.js";
@@ -35,12 +36,13 @@ export function revisarMemoria({fatos,relacoes,dialogo}){
 }
 
 export function restaurarConsolidacao(d){
-  if(d===undefined)return {versao:1,automatica:false,historico:[]};
+  if(d===undefined)return {versao:2,automatica:false,promover:false,checkpoint:null,historico:[]};
   const dentro=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
   const perda=n=>Number.isFinite(n)&&n>=0;
-  if(d?.versao!==1||typeof d.automatica!=="boolean"||!Array.isArray(d.historico)||d.historico.length>20){
+  if(![1,2].includes(d?.versao)||typeof d.automatica!=="boolean"||!Array.isArray(d.historico)||d.historico.length>20){
     throw Error("Configuração de consolidação inválida.");
   }
+  if(d.versao===2&&typeof d.promover!=="boolean")throw Error("Autorização de promoção inválida.");
   for(const e of d.historico){
     if(typeof e?.data!=="string"||!Number.isFinite(Date.parse(e.data))||
         !["manual","ociosidade"].includes(e.origem)||!perda(e.duracaoMs)||
@@ -48,11 +50,14 @@ export function restaurarConsolidacao(d){
         !dentro(e.contradicoes,e.relacoes))throw Error("Relatório de consolidação inválido.");
     if(e.replay!==null){
       const r=e.replay;
-      if(!r||!["avaliado","rejeitado"].includes(r.estado)||!dentro(r.exemplos,64)||!dentro(r.reservados,16)||
-          ![r.treino,r.validacao].every(m=>m&&perda(m.antes)&&(r.estado==="avaliado"?perda(m.depois):m.depois===null))){
+      if(!r||!["avaliado","elegivel","promovido","rejeitado"].includes(r.estado)||!dentro(r.exemplos,64)||!dentro(r.reservados,16)||
+          ![r.treino,r.validacao,...(r.retencao?[r.retencao]:[])].every(m=>m&&perda(m.antes)&&
+            (r.estado==="rejeitado"&&m.depois===null||perda(m.depois)))||
+          (r.reservadosRetencao!==undefined&&!dentro(r.reservadosRetencao,16))){
         throw Error("Métricas de replay inválidas.");
       }
     }
   }
-  return d;
+  return {versao:2,automatica:d.automatica,promover:d.versao===2&&d.promover,
+    checkpoint:restaurarCheckpointSono(d.versao===2?d.checkpoint:null),historico:d.historico};
 }
