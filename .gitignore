@@ -12,3 +12,9 @@ obj/
 Thumbs.db
 
 dist/
+
+# Artefatos locais de treino
+.venv/
+__pycache__/
+*.pt
+training/runs/

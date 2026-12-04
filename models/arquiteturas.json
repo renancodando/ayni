@@ -1,0 +1,7 @@
+{
+  "bancada": {"dim": 32, "heads": 4, "layers": 2, "ff": 96, "vocab": 320, "context": 64},
+  "leve": {"dim": 96, "heads": 4, "layers": 3, "ff": 384, "vocab": 1536, "context": 256},
+  "micro": {"dim": 256, "heads": 4, "layers": 4, "ff": 1024, "vocab": 4096, "context": 512},
+  "core": {"dim": 384, "heads": 6, "layers": 6, "ff": 1536, "vocab": 8192, "context": 1024},
+  "advanced": {"dim": 512, "heads": 8, "layers": 8, "ff": 2048, "vocab": 8192, "context": 2048}
+}
