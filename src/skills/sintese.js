@@ -32,8 +32,27 @@ function interpretar(no,entrada,orcamento){
   return valor;
 }
 
+function transformar(lista,regra){
+  if(!Array.isArray(regra))throw Error("Transformação fora da DSL.");
+  const [op,condicao,limiar]=regra;
+  if(op==="ordenar"&&regra.length===2&&["crescente","decrescente"].includes(condicao)){
+    return lista.slice().sort((a,b)=>condicao==="crescente"?a-b:b-a);
+  }
+  if(op==="filtrar"&&regra.length===3&&[">","<","≥","≤"].includes(condicao)&&
+      Number.isFinite(limiar)&&Math.abs(limiar)<=1e6){
+    return lista.filter(v=>condicao===">"?v>limiar:condicao==="<"?v<limiar:condicao==="≥"?v>=limiar:v<=limiar);
+  }
+  throw Error("Filtro ou ordenação fora da DSL.");
+}
+
 export function executarHabilidade(procedimento,lista){
-  return interpretar(procedimento,atributos(validarLista(lista)),{restante:5});
+  let atual=validarLista(lista),no=procedimento,n=0;
+  while(Array.isArray(no)&&no[0]==="sobre"){
+    if(no.length!==3||++n>3)throw Error("Limite de composições da habilidade.");
+    atual=validarLista(transformar(atual,no[1]));
+    no=no[2];
+  }
+  return interpretar(no,atributos(atual),{restante:5});
 }
 
 export function listarNumeros(texto){
@@ -102,11 +121,21 @@ function* enumerar(){
   }
 }
 
-export function sintetizar(conjuntos){
+function* enumerarComposicoes(base,{treino}){
+  const valores=[...new Set(treino.flatMap(e=>e.entrada))].sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b).slice(0,24);
+  for(const ordem of ["crescente","decrescente"])yield ["sobre",["ordenar",ordem],base.procedimento];
+  for(const limiar of new Set([0,1,-1,...valores])){
+    for(const condicao of [">","<","≥","≤"])yield ["sobre",["filtrar",condicao,limiar],base.procedimento];
+  }
+}
+
+export function sintetizar(conjuntos,base=null){
   validarConjuntos(conjuntos);
   const {treino,validacao,teste}=conjuntos;
   let avaliados=0;
-  for(const candidato of enumerar()){
+  const dependencia=base?{id:base.id,versao:base.versao}:undefined;
+  const candidatos=base?enumerarComposicoes(base,conjuntos):enumerar();
+  for(const candidato of candidatos){
     if(++avaliados>LIMITE)return {estado:"sem candidato",avaliados:LIMITE};
     const ajuste=avaliarHabilidade(candidato,treino);
     if(ajuste.acertos!==ajuste.total)continue;
@@ -115,12 +144,17 @@ export function sintetizar(conjuntos){
     // O primeiro candidato que passa treino e validação é a única escolha avaliada no teste final.
     const final=avaliarHabilidade(candidato,teste);
     return {estado:final.acertos===final.total?"aprovado":"reprovado no teste",
-      procedimento:candidato,avaliados,metricas:{treino:ajuste,validacao:selecao,teste:final}};
+      procedimento:candidato,avaliados,...(dependencia?{dependencia}:{}),metricas:{treino:ajuste,validacao:selecao,teste:final}};
   }
   return {estado:"sem candidato",avaliados};
 }
 
 export function descreverHabilidade([op,a,b]){
+  if(op==="sobre"){
+    const [tipo,condicao,limiar]=a;
+    const regra=tipo==="ordenar"?"ordenar "+condicao:"filtrar valores "+condicao+" "+limiar;
+    return regra+" → "+descreverHabilidade(b);
+  }
   if(b!==undefined)return "("+descreverHabilidade(a)+" "+op+" "+descreverHabilidade(b)+")";
   if(a!==undefined)return String(a);
   return op+"(lista)";

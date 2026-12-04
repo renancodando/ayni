@@ -108,13 +108,32 @@ try{
   await pagina.locator("#ayni-lm-executar").click();
   await pagina.locator("#ayni-lm-atencao li").first().waitFor({state:"attached"});
   assert.ok((await pagina.locator("#ayni-lm-saida").textContent()).length>5);
+  const medidaLeve=await pagina.locator("#ayni-lm-estado").textContent();
+  await pagina.locator("#ayni-lm-perfil").selectOption("micro");
+  await pagina.locator("#ayni-lm-config button").click();
+  await salva();
+  await pagina.locator("#ayni-lm-carregar").click();
+  await pagina.getByText("AYNI-LM Micro carregado.",{exact:false}).waitFor();
   await contexto.setOffline(true);
   await pagina.goto(url+"/#conversa");
   await pagina.reload();
   await texto.fill("Inventa um conto sobre um rio que muda de curso.");
   await texto.press("Enter");
   await res.getByText("AYNI-LM · geração experimental",{exact:true}).waitFor({timeout:35_000});
+  await res.locator("summary").click();
+  await res.getByText("AYNI-LM Micro experimental",{exact:true}).waitFor();
   await salva();
+  // Interrupção deve desbloquear o chat e evitar uma resposta parcialmente salva.
+  const antesDeInterromper=await pagina.locator("#mensagens .mensagem.ayni").count();
+  await pagina.evaluate(()=>{
+    const t=document.getElementById("texto");
+    t.value="Escreva um conto sobre o vento e um barco.";
+    t.form.requestSubmit();
+    document.getElementById("texto-interromper").click();
+  });
+  await pagina.getByText("Resposta interrompida",{exact:true}).waitFor();
+  assert.equal(await pagina.locator("#mensagens .mensagem.ayni").count(),antesDeInterromper);
+
   await enviar("O que é Arpoador?","Uma formação rochosa.");
   await enviar("Thor é um animal?","Sim.");
   await enviar("Quanto é 1/3 + 1/6?","0,5");
@@ -126,6 +145,20 @@ try{
   await salva();
   await pagina.reload();
   await pagina.getByText("Plano aprendido verificado em 11 passos",{exact:false}).waitFor();
+  await pagina.locator("#mundo-neural-executar").click();
+  await pagina.getByText("Experimento neural concluído.",{exact:true}).waitFor();
+  await pagina.evaluate(()=>{
+    document.getElementById("investigar-mundo-form").requestSubmit();
+    document.getElementById("investigar-mundo-cancelar").click();
+  });
+  await pagina.getByText("Investigação cancelada.",{exact:false}).waitFor();
+  await salva();
+  await pagina.reload();
+  assert.ok(await pagina.locator("#investigar-mundo-retomar").isDisabled());
+  await pagina.locator("#investigar-mundo-criar").click();
+  await pagina.getByText("Investigação concluída.",{exact:true}).waitFor();
+  assert.equal(await pagina.locator("#investigar-mundo-progresso").getAttribute("max"),"3");
+  await salva();
   const [csv]=await Promise.all([pagina.waitForEvent("download"),pagina.locator("#grid-csv").click()]);
   assert.equal(csv.suggestedFilename(),"ayni-gridworld.csv");
 
@@ -137,8 +170,18 @@ try{
   await pagina.locator("#skill-sintetizar").click();
   await pagina.getByText("Média nova v1 aprovada",{exact:false}).waitFor();
   await salva();
+  await pagina.locator("#skill-base").selectOption("media nova|1");
+  await pagina.locator("#skill-nome").fill("Média positiva");
+  await pagina.locator("#skill-treino").fill("-4 2 8 = 5\n2 -2 4 0 = 3\n-7 1 -1 = 1");
+  await pagina.locator("#skill-validacao").fill("0 4 -9 6 = 5\n1 5 -8 = 3");
+  await pagina.locator("#skill-teste").fill("-5 2 -2 11 = 6,5\n7 8 0 -7 9 = 8");
+  await pagina.locator("#skill-sintetizar").click();
+  await pagina.getByText("Média positiva v1 aprovada",{exact:false}).waitFor();
+  await salva();
   await pagina.goto(url+"/#conversa");
   await enviar("Use Média nova em 10 11 12 13 14","Média nova → 12");
+  await enviar("Use Média positiva em -2 5 7 0","Média positiva → 6");
+  await enviar("Resolva o sistema: 2x + y = 7; x - y = 2","x = 3 e y = 1.");
   await salva();
 
   await pagina.goto(url+"/#consolidacao");
@@ -173,9 +216,27 @@ try{
   await pagina.getByText("0 arquivos nesta sessão.").waitFor();
   assert.equal(await citacao.count(),0);
 
+  const png=await pagina.evaluate(async()=>{
+    const c=document.createElement("canvas");c.width=c.height=144;
+    const ctx=c.getContext("2d");
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,144,144);
+    ctx.fillStyle="#131313";ctx.beginPath();ctx.arc(72,72,43,0,2*Math.PI);ctx.fill();
+    return Array.from(new Uint8Array(await new Promise(resolve=>c.toBlob(resolve)).then(b=>b.arrayBuffer())));
+  });
+  await pagina.locator("#visao-arquivo").setInputFiles({name:"amostra.png",mimeType:"image/png",buffer:Buffer.from(png)});
+  await pagina.getByText(/círculo\. 144×144 px\./).waitFor();
+  await pagina.locator("#visao-guardar").click();
+  await pagina.getByText("Observação guardada como fato confirmado.",{exact:false}).waitFor();
+  await salva();
+  await pagina.goto(url+"/#laboratorio");
+  await pagina.getByRole("button",{name:"Medir STDP"}).click();
+  await pagina.getByText("Ensaio concluído.",{exact:false}).waitFor();
+  assert.equal(await pagina.locator("#stdp-resultados tr").count(),3);
+
   assert.deepEqual(pedidosExternos,[],"requisições externas no modo próprio");
   assert.deepEqual(erros,[],"erros de console ou da página");
-  console.log("Chromium "+browser.version()+": migração IndexedDB, conversa, dedução, Workers GRU, GridWorld e síntese, cálculo, consolidação, documentos, 8 larguras, backup, exclusão, importação e recarga offline passaram.");
+  console.log("Chromium "+browser.version()+": Leve e Micro, geração e cancelamento offline, migração IndexedDB, inferência, visão PNG, mundos neurais, investigação, síntese composta, consolidação, STDP, documentos e 8 larguras passaram.");
+  console.log("Amostra no laboratório, Leve: "+medidaLeve);
 
   if(testarModelo){
     await contexto.setOffline(false);

@@ -16,14 +16,18 @@ export function montarHabilidades({obter,salvar}){
 
   function atualizar(){
     const lista=obter().habilidades||[];
-    const anterior=$("lista").value;
+    const anterior=$("lista").value,base=$("base"),selecionada=base.value;
+    const vazia=document.createElement("option");vazia.value="";vazia.textContent="Buscar uma fórmula";
+    base.replaceChildren(vazia);
     $("lista").replaceChildren();
     for(const [i,e] of lista.entries()){
       const opcao=document.createElement("option");
       opcao.value=i;
       opcao.textContent=e.nome+" · v"+e.versao;
       $("lista").append(opcao);
+      const b=opcao.cloneNode(true);b.value=e.id+"|"+e.versao;base.append(b);
     }
+    if([...base.options].some(b=>b.value===selecionada))base.value=selecionada;
     if(anterior&&lista[Number(anterior)])$("lista").value=anterior;
     const ativa=lista[Number($("lista").value)];
     $("procedimento").textContent=ativa?descreverHabilidade(ativa.procedimento):"Nenhuma habilidade sintetizada.";
@@ -63,7 +67,8 @@ export function montarHabilidades({obter,salvar}){
           salvar();
         }catch(err){status(err.message)}
       };
-      worker.postMessage(exemplos);
+      const base=origem.habilidades?.find(e=>e.id+"|"+e.versao===$("base").value);
+      worker.postMessage({exemplos,base});
     }catch(e){parar();status(e.message)}
   };
   $("cancelar").onclick=()=>{parar();status("Síntese interrompida.")};

@@ -1,8 +1,12 @@
 const sociais=new Set(["saudacao","agradecimento","despedida"]);
-const criacao=/\b(?:ideias para (?:um|uma)|(?:crie|cria|invente|inventa|imagine|escreva|escreve|sugira|sugere)\s+(?:uma?\s+)?(?:hist[oó]ria|conto|narrativa|personagem|come[cç]o de hist[oó]ria))\b/iu;
+const criacao=/^(?:(?:por favor|voc[eê] pode|pode)[, ]+)?(?:ideias para (?:um|uma)\s|(?:crie|cria|criar|invente|inventa|inventar|imagine|imaginar|escreva|escreve|escrever|sugira|sugere|sugerir)\s+(?:(?:um|uma|o|a)\s+)?)(?:hist[oó]ria|conto|narrativa|personagem|come[cç]o de hist[oó]ria)\b/iu;
 
-export function estrategiaNeural(perfil,c,texto,r){
-  if(!perfil||perfil.geracao==="desligada"||r.nome||c.nucleo?.pendente||
+export function pedidoCriativo(texto){return criacao.test(texto.trim())}
+
+export function estrategiaNeural(perfil,c,r){
+  if(!perfil||perfil.geracao==="desligada")return null;
+  if(r.nivel==="Pedido de criação")return {tipo:"criacao"};
+  if(r.nome||c.nucleo?.pendente||
       c.memoriaAvancada?.pendente||c.conversaNeural?.pendente||
       (c.linguagem?.pendente&&c.linguagem.pendente.tipo!=="pergunta"))return null;
   if(r.tipo==="conversa"&&r.nivel==="Intenção linguística"){
@@ -12,7 +16,6 @@ export function estrategiaNeural(perfil,c,texto,r){
   if(r.tipo!=="desconhecido"||!["Conhecimento insuficiente","Curiosidade contextual"].includes(r.nivel||"Conhecimento insuficiente")){
     return null;
   }
-  if(criacao.test(texto))return {tipo:"criacao"};
   if(perfil.geracao==="aberta")return {tipo:"aberta"};
   return null;
 }

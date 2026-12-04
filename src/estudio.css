@@ -228,3 +228,8 @@ body[data-vista="estudio"] #conversa .chat{height:calc(100dvh - var(--topo) - 1p
 .experimento-dados { display:flex;flex-wrap:wrap;align-items:end;gap:.75rem; }
 .experimento-dados label { flex:0 1 10rem; }
 .experimento-dados label input { width:100%; }
+.mensagem-corpo pre,.tabela-resposta { overflow:auto;max-width:100%; }
+.mensagem-corpo pre { padding:.75rem;background:#172425;color:#e5f2ec; }
+.tabela-resposta th,.tabela-resposta td { border-bottom:1px solid #4c5f5b;padding:.45rem; }
+.copiar-resposta { margin-top:.65rem;font-size:.82em; }
+.formula-inline { white-space:pre-wrap; }

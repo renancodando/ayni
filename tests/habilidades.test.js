@@ -47,3 +47,21 @@ test("DSL recusa operações estranhas, tipos inesperados e procedimentos acima 
   item.procedimento[0]="abrir arquivo";
   assert.throws(()=>restaurarHabilidades(c.habilidades),/não passou/);
 });
+
+test("síntese compõe filtro com versão aprovada e conserva o procedimento após migração",()=>{
+  const c=cerebroNovo(),ex=amostras();
+  const base=salvarHabilidade(c,"Média simples",ex,sintetizar(ex));
+  const positivos={
+    treino:lerExemplos("-4 2 8 = 5\n2 -2 4 0 = 3\n-7 1 -1 = 1"),
+    validacao:lerExemplos("0 4 -9 6 = 5\n1 5 -8 = 3"),
+    teste:lerExemplos("-5 2 -2 11 = 6,5\n7 8 0 -7 9 = 8"),
+  };
+  const r=sintetizar(positivos,base);
+  assert.deepEqual(r.procedimento.slice(0,2),["sobre",["filtrar",">",0]]);
+  const cab=salvarHabilidade(c,"Média positiva",positivos,r);
+  assert.equal(cab.esquema,2);
+  assert.deepEqual(cab.dependencia,{id:base.id,versao:base.versao});
+  assert.equal(executarHabilidade(migrarMemoria(c).habilidades[0].procedimento,[-2,5,7,0]),6);
+  assert.throws(()=>executarHabilidade(cab.procedimento,[-3,0]),/1 a 32/);
+  assert.throws(()=>executarHabilidade(["sobre",["filtrar","script",0],["contagem"]],[1,2]),/fora da DSL/);
+});

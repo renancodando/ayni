@@ -10,6 +10,7 @@ import {dialogar,definicaoConfirmada} from "./linguagem.js";
 import {dialogarMemoria,instantaneoMemoria,registrarExperiencia} from "./memoria-avancada.js";
 import {dialogarNucleo,registrarCiclo} from "./nucleo.js";
 import {dialogarV1,respostaAprendida} from "./dialogo-neural.js";
+import {pedidoCriativo} from "./language/ayni-lm/estrategia.js";
 
 export function cognicaoNova(){return {relacoes:[],duvidas:[],episodios:[],ultima:null}}
 const dados=c=>c.cognicao??=cognicaoNova();
@@ -172,6 +173,11 @@ export function resolver(c,t,{aprender=false}={}){
 }
 export function prepararResposta(c,t,{executar=(_nome,acao)=>acao()}={}){
   const anterior=c.modular?.contexto,q=limpo(t),antes=instantaneoMemoria(c),svc={resolver,ensinarRelacao,deduzir,dialogar,curiosidade,consultarIntegrado};
+  const criacao=executar("roteamento de criação",()=>pedidoCriativo(t));
+  if(criacao)return {
+    resultado:{tipo:"desconhecido",texto:"Não consegui gerar uma história neste modo.",nivel:"Pedido de criação"},
+    contextoUsado:false,antes,svc,criacao,
+  };
   let r=executar("diálogo neural",()=>dialogarV1(c,t,svc))||
     executar("investigação",()=>dialogarNucleo(c,t,svc))||
     executar("memória episódica",()=>dialogarMemoria(c,t,svc))||
@@ -194,8 +200,12 @@ export function prepararResposta(c,t,{executar=(_nome,acao)=>acao()}={}){
   return {resultado:r,contextoUsado,antes,svc};
 }
 
-export function concluirResposta(c,t,{resultado:r,contextoUsado,antes,svc}){
-
+export function concluirResposta(c,t,{resultado:r,contextoUsado,antes,svc,criacao}){
+  if(criacao){
+    for(const modulo of [c.conversaNeural,c.nucleo,c.memoriaAvancada,c.linguagem]){
+      if(modulo)modulo.pendente=null;
+    }
+  }
   registrarExperiencia(c,t,r,antes);
   registrarFluxo(c,t,r,contextoUsado);
   const d=dados(c);

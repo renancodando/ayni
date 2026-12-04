@@ -96,3 +96,18 @@ test("Gênese preserva verificadores, separa pesos próprios de legado e migra o
   assert.equal(c.fatos.length,1);
   assert.equal(migrarMemoria(c).cognicao.episodios[0].origem,"ayni-lm");
 });
+
+test("pedido de criação com conectivo e não vira ensinamento e respeita a interrupção",async()=>{
+  const c=cerebroNovo(),genese=criarGenese(),controle=new AbortController();
+  const antes=structuredClone(c);
+  const texto="Escreva um conto sobre o vento e um barco.";
+  let iniciada=false;
+  await assert.rejects(genese.responderNeural(c,texto,{
+    sinal:controle.signal,
+    iniciarGeracao:()=>{iniciada=true;controle.abort()},
+    motor:{gerar:async()=>{assert.fail("Geração chamada após interrupção")}},
+  }),{name:"AbortError"});
+  assert.equal(iniciada,true);
+  assert.deepEqual(c,antes);
+  assert.equal(genese.responder(c,"Um conto é uma narrativa.").tipo,"proposta");
+});

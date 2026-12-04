@@ -7,7 +7,7 @@
     <meta name="author" content="RNCWEB — Renan Pereira Fabres" />
     <meta name="copyright" content="2026 RNCWEB" />
     <meta name="application-name" content="Ayni" />
-    <meta name="version" content="2.0.0-alpha.1" />
+    <meta name="version" content="2.1.0-alpha.1" />
     <meta name="date" content="2026-11-28" />
     <meta
       name="description"
@@ -637,7 +637,7 @@
 
     <main class="estudio" id="estudio" hidden tabindex="-1">
       <aside class="barra-estudio" id="menu-estudio" popover="auto" aria-label="Menu do Ayni">
-        <div class="menu-estudio-cab"><strong>Menu</strong><small>v2.0.0-alpha.1</small><button class="botao-icone menu-estudio-fechar" type="button" popovertarget="menu-estudio" popovertargetaction="hide" aria-label="Fechar menu"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+        <div class="menu-estudio-cab"><strong>Menu</strong><small>v2.1.0-alpha.1</small><button class="botao-icone menu-estudio-fechar" type="button" popovertarget="menu-estudio" popovertargetaction="hide" aria-label="Fechar menu"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
         <nav class="navegacao navegacao-principal" aria-label="Áreas principais">
           <a href="#conversa" data-painel="conversa"
             ><svg class="icone" aria-hidden="true">
@@ -918,6 +918,8 @@
           <article class="superficie">
             <form id="skill-sintese">
               <label>Nome <input id="skill-nome" maxlength="60" required></label>
+              <label>Estratégia<select id="skill-base"><option value="">Buscar uma fórmula</option></select></label>
+              <p>Selecione uma habilidade aprovada para procurar um filtro ou uma ordenação antes de aplicá-la.</p>
               <div class="skill-exemplos">
                 <label>Treino · mínimo de 3<textarea id="skill-treino" rows="4" maxlength="16384" required></textarea></label>
                 <label>Validação · mínimo de 2<textarea id="skill-validacao" rows="4" maxlength="16384" required></textarea></label>
@@ -981,6 +983,23 @@
             </form>
             <p id="mundo-neural-status" role="status"></p>
             <div id="mundo-neural-resultados"></div>
+          </article>
+          <article class="superficie">
+            <h3>Investigar a previsão</h3>
+            <p>Teste a hipótese de que a rede prevê movimentos melhor que um agente que ignora obstáculos. O Ayni executa três sementes e salva cada etapa.</p>
+            <form id="investigar-mundo-form" class="experimento-dados">
+              <label>Semente inicial<input id="investigar-mundo-semente" type="number" min="0" max="4294967295" value="1729" required></label>
+              <div class="acoes">
+                <button id="investigar-mundo-criar" class="primario" type="submit">Iniciar investigação</button>
+                <button id="investigar-mundo-pausar" type="button" disabled>Pausar</button>
+                <button id="investigar-mundo-retomar" type="button" disabled>Retomar</button>
+                <button id="investigar-mundo-cancelar" type="button" disabled>Cancelar</button>
+              </div>
+            </form>
+            <progress id="investigar-mundo-progresso" max="3" value="0" aria-label="Ensaios da investigação"></progress>
+            <p id="investigar-mundo-estado" role="status"></p>
+            <ol id="investigar-mundo-lista"></ol>
+            <p id="investigar-mundo-conclusao"></p>
           </article>
         </section>
         <section id="linguagem" class="painel" hidden aria-labelledby="titulo-linguagem">
@@ -1801,7 +1820,22 @@
               treino e na validação. MLP e SNN, com mutações avaliadas.
             </p>
             <div id="lab-eventos"></div>
-          </section>
+            <article class="superficie">
+            <h3>Plasticidade temporal em rede de impulsos</h3>
+            <p>Compare os pesos finais de uma sinapse excitatória em duas ordens de disparo, com um controle sem STDP. Um estímulo externo provoca o disparo pós-sináptico.</p>
+            <form id="stdp-form" class="experimento-dados">
+              <label>Pares de impulsos<input id="stdp-pares" type="number" min="1" max="60" value="16" required></label>
+              <label>Distância em passos<input id="stdp-intervalo" type="number" min="1" max="8" value="5" required></label>
+              <button type="submit" class="primario">Medir STDP</button>
+            </form>
+            <p id="stdp-estado" role="status"></p>
+            <div class="ayni-lm-tabela"><table>
+              <thead><tr><th scope="col">Ordem</th><th scope="col">Peso inicial</th><th scope="col">Peso final</th><th scope="col">Disparos</th></tr></thead>
+              <tbody id="stdp-resultados"></tbody>
+            </table></div>
+            <details><summary>Impulsos e potenciais do último ciclo pré–pós</summary><ol id="stdp-trilha"></ol></details>
+          </article>
+        </section>
           <p class="dica">
             MLP: retropropagação em todas as camadas. LIF: impulsos discretos,
             pesos de entrada adaptáveis por mutações e leitura treinável. A

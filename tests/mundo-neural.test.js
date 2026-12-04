@@ -31,3 +31,19 @@ test("o preditor altera pesos e verifica trajetos em mapas inéditos",()=>{
   r.pesos.w1[0]=Infinity;
   assert.throws(()=>restaurarMundosNeurais([item]),/inválido/);
 });
+
+test("investigação retoma a fila após checkpoint sem repetir sementes concluídas",async()=>{
+  const {novoPlanoMundo,registrarEnsaio,restaurarPlanoMundo,avaliarHipoteseMundo}=await import("../src/world/neural/investigacao.js");
+  let p=novoPlanoMundo(33);
+  assert.equal(p.estado,"pausado");
+  p.estado="executando";
+  assert.throws(()=>registrarEnsaio(p,rodarMundoNeural({semente:34})),/autorizado/);
+  p=registrarEnsaio(p,rodarMundoNeural({semente:p.ordem[0]}));
+  p=restaurarPlanoMundo(p);
+  assert.equal(p.estado,"pausado");
+  assert.equal(p.resultados.length,1);
+  p.estado="executando";
+  for(const s of p.ordem.slice(1))p=registrarEnsaio(p,rodarMundoNeural({semente:s}));
+  assert.equal(p.estado,"concluido");
+  assert.equal(avaliarHipoteseMundo(p).passou,true);
+});

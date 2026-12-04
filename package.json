@@ -1,6 +1,6 @@
 {
   "name": "ayni",
-  "version": "2.0.0-alpha.1",
+  "version": "2.1.0-alpha.1",
   "private": true,
   "type": "module",
   "author": {
@@ -11,7 +11,8 @@
     "build": "node scripts/build.mjs",
     "test:e2e": "node scripts/browser-check.mjs",
     "preview": "node scripts/servidor.mjs",
-    "benchmark": "node scripts/benchmark.mjs"
+    "benchmark": "node scripts/benchmark.mjs",
+    "benchmark:neural": "node scripts/benchmark-neural.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {

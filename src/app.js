@@ -10,9 +10,12 @@ import {modelos} from "./language/modelos.js";
 import {montarVisao} from "./multimodal/vision/interface.js";
 import {montarDocumentos} from "./multimodal/documentos-ui.js";
 import {montarHabilidades} from "./skills/interface.js";
+import {montarSTDP} from "./neural/stdp-ui.js";
+import {montarInvestigacaoMundo} from "./world/neural/executivo-ui.js";
 import {montarMundoNeural} from "./world/neural/interface.js";
 import {montarGrade} from "./experiments/grid-ui.js";
 import {criarModeloLocal} from "./language/modelo-local.js";
+import {formatarResposta} from "./ui/mensagem.js";
 import {criarClienteNeural} from "./language/ayni-lm/cliente.js";
 import {montarPainelNeural} from "./language/ayni-lm/painel.js";
 
@@ -36,8 +39,12 @@ const painelNeural=montarPainelNeural({
   motor:motorNeural,obter:()=>c,salvar:persistir,baixar,ocupado:()=>!!turno||substituindo||!disponivel,
 });
 const lab=laboratorio(()=>c,persistir);
+montarSTDP();
 const grade=montarGrade({obter:()=>c,salvar:persistir,baixar});
 const mundoNeural=montarMundoNeural({obter:()=>c,salvar:persistir,baixar});
+const investigarMundo=montarInvestigacaoMundo({
+  obter:()=>c,salvar:persistir,ocupado:()=>!disponivel||!!turno||substituindo||grade.ocupado||mundoNeural.ocupado,
+});
 const habilidades=montarHabilidades({obter:()=>c,salvar:persistir});
 const documentos=montarDocumentos();
 const visao=montarVisao({guardar:(q,r)=>{
@@ -46,7 +53,7 @@ const visao=montarVisao({guardar:(q,r)=>{
   persistir();
 }});
 const consolidacao=montarConsolidacao({
-  obter:()=>c,salvar:persistir,ocupado:()=>!disponivel||!!turno||!!motorWorker||substituindo||motorLocal.ocupado||motorNeural.ocupado||lab.ocupado||grade.ocupado||mundoNeural.ocupado||habilidades.ocupado||documentos.ocupado||visao.ocupado,
+  obter:()=>c,salvar:persistir,ocupado:()=>!disponivel||!!turno||!!motorWorker||substituindo||motorLocal.ocupado||motorNeural.ocupado||lab.ocupado||grade.ocupado||mundoNeural.ocupado||investigarMundo.ocupado||habilidades.ocupado||documentos.ocupado||visao.ocupado,
 });
 const observatorio=montarObservatorio(),tipoPrevia=montarPrevia();
 const paineis=[...document.querySelectorAll(".painel")],painelPorId=new Map(paineis.map(p=>[p.id,p]));
@@ -72,7 +79,10 @@ function mensagem(autor,texto,data=new Date(),tipo,origem){
   corpo.append(cab,elemento("p",texto));box.append(avatar,corpo);$("mensagens").append(box);
   while($("mensagens").children.length>80)$("mensagens").firstElementChild.remove();
   $("mensagens").scrollTop=$("mensagens").scrollHeight;
-  if(tipo==="geracao")marcarGeracao(corpo,origem);
+  if(tipo==="geracao"){
+    formatarResposta(corpo.querySelector("p"),texto);
+    marcarGeracao(corpo,origem);
+  }
   return corpo;
 }
 
@@ -174,7 +184,7 @@ const grafoResponsivo=new ResizeObserver(entradas=>{
 for(const id of ["cog-grafo","mod-grafo"])grafoResponsivo.observe($(id));
 function atualizar({pulso=false}={}){
   lab.atualizar();
-  if(atual==="mundo-virtual"){grade.atualizar();mundoNeural.atualizar()}
+  if(atual==="mundo-virtual"){grade.atualizar();mundoNeural.atualizar();investigarMundo.atualizar()}
   if(atual==="habilidades")habilidades.atualizar();
   if(atual==="ayni-lm"){painelNeural.atualizar();painelNeural.tabela()}
   if(atual==="consolidacao")consolidacao.atualizar();
@@ -284,6 +294,7 @@ function mostrarEvidencias(box,res){
 async function enviarMensagem(t){
   t=String(t).trim().slice(0,LIMITE_ENTRADA);if(!t||turno||substituindo)return;
   consolidacao.atividade();
+  investigarMundo.interromper();
   const origem=c,controle=new AbortController();
   turno=controle;
   mensagem("Você",t);
@@ -296,11 +307,12 @@ async function enviarMensagem(t){
     motorNeural.fechar();
   }
   $("texto-enviar").disabled=true;
-  $("texto-interromper").hidden=!usarNeural;
   let box;
   try{
     const res=usarNeural?await genese.responderNeural(origem,t,{
-      motor:motorNeural,sinal:controle.signal,trecho:texto=>{
+      motor:motorNeural,sinal:controle.signal,
+      iniciarGeracao:()=>{$("texto-interromper").hidden=false},
+      trecho:texto=>{
         if(!box){
           box=mensagem("Ayni","");box.setAttribute("aria-busy","true");
         }
@@ -310,9 +322,20 @@ async function enviarMensagem(t){
     }):genese.responder(origem,t);
     if(c!==origem)return;
     box??=mensagem("Ayni",res.texto);
-    box.querySelector("p").textContent=res.texto;
+    const textoFinal=box.querySelector("p");
+    if(res.tipo==="geracao")formatarResposta(textoFinal,res.texto);
+    else textoFinal.textContent=res.texto;
     box.removeAttribute("aria-busy");
     if(res.tipo==="geracao")marcarGeracao(box,res.origem);
+    if(navigator.clipboard){
+      const copiar=elemento("button","Copiar resposta","copiar-resposta");
+      copiar.type="button";
+      copiar.onclick=async()=>{
+        try{await navigator.clipboard.writeText(res.texto);copiar.textContent="Copiado"}
+        catch{copiar.textContent="Selecione o texto para copiar"}
+      };
+      box.append(copiar);
+    }
     mostrarEvidencias(box,res);
     if(res.tipo==="inferencia")feedback(box,res);
     const reacao=res.tipo==="ensino"?"aprendizado":res.tipo==="proposta"?"confirmacao":res.tipo==="desconhecido"?"duvida":"pronta";
@@ -442,6 +465,7 @@ async function substituirMemoria(novo,texto,{apagar=false}={}){
   motorNeural.fechar();
   grade.interromper();
   mundoNeural.interromper();
+  investigarMundo.interromper();
   habilidades.interromper();
   consolidacao.interromper();
   documentos.fechar();

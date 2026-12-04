@@ -107,17 +107,18 @@ export function criarGenese(){
     return finalizar(c,texto,ciclo,resposta);
   }
 
-  async function responderNeural(c,entrada,{motor,sinal,trecho,semGeracao=false}={}){
+  async function responderNeural(c,entrada,{motor,sinal,trecho,iniciarGeracao,semGeracao=false}={}){
     const ciclo=iniciar(entrada,sinal),texto=entrada.trim();
     const resposta=preparar(c,texto,ciclo),r=resposta.resultado;
     const perfil=validarPreferenciasNeurais(c.ayniLM);
-    const estrategia=!semGeracao&&motor?estrategiaNeural(perfil,c,texto,r):null;
+    const estrategia=!semGeracao&&motor?estrategiaNeural(perfil,c,r):null;
     if(!estrategia)return finalizar(c,texto,ciclo,resposta);
 
     const inicio=performance.now();
     let resultado="sem resposta";
     const etapas=[];
     try{
+      iniciarGeracao?.();
       const fontes=ciclo.executar("atenção contextual",()=>recuperarEvidencias(c,texto));
       if(perfil.perfil==="leve"&&motor.analisar){
         const registros=c.fatos.map((f,id)=>({id,texto:f.pergunta.slice(0,440)}));
