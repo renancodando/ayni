@@ -1,7 +1,8 @@
-import {dimensoesArtefato,hashBytes,lerPesos,validarConfig} from "./formato.js";
+import {dimensoesArtefato,hashBytes,lerPesos,recebido,validarConfig} from "./formato.js";
 import {criarInferencia} from "./transformer.js";
 import {criarTokenizador} from "./tokenizador.js";
 import {criarSemantica} from "./semantica.js";
+import {criarAdaptador,validarAdaptador} from "./adaptador.js";
 
 export const perfisTreinados=Object.freeze(["leve","micro"]);
 const nomeCache="ayni-modelos-proprios-v1";
@@ -21,7 +22,7 @@ export function validarArquivo(a,nome,tamanho){
 export function validarManifesto(m,perfil){
   if(!m||m.version!==1||m.profile!==perfil||m.state!=="experimental"||
       m.format!=="AYNILM01"||m.architecture!=="decoder-rope-rmsnorm-gelu"||
-      typeof m.label!=="string"||m.label.length>64||m.id!=="ayni-lm-"+perfil+"-pt-v1"){
+      typeof m.label!=="string"||m.label.length>64||![1,2].some(v=>m.id==="ayni-lm-"+perfil+"-pt-v"+v)){
     throw Error("Manifesto AYNI-LM incompatível.");
   }
   const d=dimensoesArtefato(validarConfig(m.config),m.precision);
@@ -30,30 +31,8 @@ export function validarManifesto(m,perfil){
   if(d.bytes!==m.weights.bytes||d.parametros!==m.parameters||m.weights.bytes>32_000_000){
     throw Error("Tensores não correspondem ao manifesto.");
   }
+  if(m.estilo)validarAdaptador(m.estilo,m);
   return m;
-}
-
-async function recebido(response,maximo,{progresso,sinal}={}){
-  if(!response.ok)throw Error("Artefato indisponível (HTTP "+response.status+").");
-  if(Number(response.headers.get("Content-Length"))>maximo)throw Error("Artefato excedeu o tamanho declarado.");
-  if(!response.body)throw Error("Resposta sem dados binários.");
-  const reader=response.body.getReader(),buffer=new Uint8Array(maximo);
-  let n=0,completo=false;
-  try{
-    while(true){
-      sinal?.throwIfAborted();
-      const {value,done}=await reader.read();
-      if(done){completo=true;break}
-      if(n+value.byteLength>maximo)throw Error("Artefato excedeu o tamanho declarado.");
-      buffer.set(value,n);
-      n+=value.byteLength;
-      progresso?.(n,maximo);
-    }
-    return n===maximo?buffer.buffer:buffer.buffer.slice(0,n);
-  }finally{
-    if(!completo)await reader.cancel().catch(()=>{});
-    reader.releaseLock();
-  }
 }
 
 export async function manifestoPerfil(perfil,sinal){
@@ -87,22 +66,32 @@ export async function obterArquivo(perfil,a,{sinal,progresso,cachear=false}={}){
   return bytes;
 }
 
-export async function carregarModelo(perfil,{sinal,progresso}={}){
-  const manifesto=await manifestoPerfil(perfil,sinal);
+async function lerTokenizador(perfil,manifesto,sinal){
   const tokenBytes=await obterArquivo(perfil,manifesto.tokenizer,{sinal});
   const tokenizador=criarTokenizador(JSON.parse(decoder.decode(tokenBytes)));
   if(tokenizador.size!==manifesto.config.vocab)throw Error("Pesos e tokenizador incompatíveis.");
+  return tokenizador;
+}
+
+export async function carregarSemantica(sinal){
+  const perfil="leve",m=await manifestoPerfil(perfil,sinal);
+  if(!m.semantic)return null;
+  const tokenizer=await lerTokenizador(perfil,m,sinal);
+  const s=m.semantic;
+  if(s.tokenizerSha256!==m.tokenizer.sha256)throw Error("Vocabulário semântico incompatível.");
+  validarArquivo(s.weights,"semantica.bin",1_000_000);
+  const sem=await obterArquivo(perfil,s.weights,{sinal,cachear:true});
+  return criarSemantica(s,sem,tokenizer);
+}
+
+export async function carregarModelo(perfil,{sinal,progresso}={}){
+  const manifesto=await manifestoPerfil(perfil,sinal);
+  const tokenizador=await lerTokenizador(perfil,manifesto,sinal);
   const buffer=await obterArquivo(perfil,manifesto.weights,{sinal,progresso,cachear:true});
   const pesos=lerPesos(buffer,manifesto.config,manifesto.precision);
-  let semantica=null;
-  if(manifesto.semantic){
-    const s=manifesto.semantic;
-    if(s.tokenizerSha256!==manifesto.tokenizer.sha256)throw Error("Vocabulário semântico incompatível.");
-    validarArquivo(s.weights,"semantica.bin",1_000_000);
-    const sem=await obterArquivo(perfil,s.weights,{sinal,cachear:true});
-    semantica=criarSemantica(s,sem,tokenizador);
-  }
-  return {manifesto,tokenizador,inferencia:criarInferencia(manifesto.config,pesos),semantica};
+  const estilo=manifesto.estilo?criarAdaptador(manifesto.estilo,manifesto,
+    await obterArquivo(perfil,manifesto.estilo.weights,{sinal,cachear:true})):null;
+  return {manifesto,tokenizador,inferencia:criarInferencia(manifesto.config,pesos,{estilo})};
 }
 
 export async function removerArquivos(perfil){

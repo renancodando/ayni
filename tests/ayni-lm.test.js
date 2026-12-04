@@ -83,7 +83,7 @@ test("Gênese preserva verificadores, separa pesos próprios de legado e migra o
   const motor={
     async gerar(perfil,ctx){
       chamadas.push({perfil,ctx});
-      return {modelo:manifesto,saida:{texto:"Vamos imaginar um jardim.",turnos:1,uso:{tokens:5,promptTokens:8,porSegundo:24}}};
+      return {modelo:manifesto,saida:{texto:"Na primavera as crianças encontraram um pássaro ferido e chamaram ajuda.",turnos:1,uso:{tokens:17,promptTokens:8,porSegundo:24}}};
     },
   };
   const matematica=await genese.responderNeural(c,"Quanto é 1/3 + 1/6?",{motor});

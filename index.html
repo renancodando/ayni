@@ -7,7 +7,7 @@
     <meta name="author" content="RNCWEB — Renan Pereira Fabres" />
     <meta name="copyright" content="2026 RNCWEB" />
     <meta name="application-name" content="Ayni" />
-    <meta name="version" content="2.1.0-alpha.1" />
+    <meta name="version" content="2.2.0-alpha.1" />
     <meta name="date" content="2026-11-28" />
     <meta
       name="description"
@@ -637,7 +637,7 @@
 
     <main class="estudio" id="estudio" hidden tabindex="-1">
       <aside class="barra-estudio" id="menu-estudio" popover="auto" aria-label="Menu do Ayni">
-        <div class="menu-estudio-cab"><strong>Menu</strong><small>v2.1.0-alpha.1</small><button class="botao-icone menu-estudio-fechar" type="button" popovertarget="menu-estudio" popovertargetaction="hide" aria-label="Fechar menu"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+        <div class="menu-estudio-cab"><strong>Menu</strong><small>v2.2.0-alpha.1</small><button class="botao-icone menu-estudio-fechar" type="button" popovertarget="menu-estudio" popovertargetaction="hide" aria-label="Fechar menu"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
         <nav class="navegacao navegacao-principal" aria-label="Áreas principais">
           <a href="#conversa" data-painel="conversa"
             ><svg class="icone" aria-hidden="true">
@@ -902,10 +902,13 @@
           <article class="superficie">
             <label class="motor-check"><input type="checkbox" id="consolidacao-auto"> Revisar durante a ociosidade com esta página aberta</label>
             <label class="motor-check"><input type="checkbox" id="consolidacao-promover"> Autorizar promoção de candidatos da GRU que passem nos critérios</label>
+            <label class="motor-check"><input type="checkbox" id="consolidacao-ayni"> Usar pares confirmados do motor de diálogo no ajuste local do AYNI-LM</label>
+            <p id="consolidacao-ayni-resultado" role="status">O ajuste precisa de exemplos de treino e de validação. O navegador pode baixar os pesos do perfil selecionado.</p>
             <div class="acoes">
               <button id="consolidacao-executar" class="primario" type="button">Revisar agora</button>
               <button id="consolidacao-cancelar" type="button" hidden>Interromper</button>
               <button id="consolidacao-reverter" type="button" disabled>Reverter a última promoção</button>
+              <button id="consolidacao-ayni-reverter" type="button" disabled>Reverter ajuste do AYNI-LM</button>
             </div>
             <p id="consolidacao-estado" role="status"></p>
             <ol id="consolidacao-lista"></ol>

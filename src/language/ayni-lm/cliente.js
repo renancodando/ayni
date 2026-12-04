@@ -53,7 +53,7 @@ export function criarClienteNeural(){
     fechar,
     carregar:(perfil,opcoes)=>executar("carregar",{perfil},opcoes),
     remover:perfil=>executar("remover",{perfil}),
-    analisar:(perfil,entrada,registros,opcoes)=>executar("analisar",{perfil,entrada,registros},opcoes),
+    analisar:(perfil,entrada,registros,{relatos=[],...opcoes}={})=>executar("analisar",{perfil,entrada,registros,relatos},opcoes),
     gerar:(perfil,contexto,{maxTokens=48,modo={},semente=1729,inspecionar=false,...opcoes}={})=>
       executar("gerar",{perfil,contexto,maxTokens,modo,semente,inspecionar},opcoes),
   };

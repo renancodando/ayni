@@ -54,7 +54,7 @@ function atencao(qkv,cache,d,dh,pos,escores,atendido,inspecao){
   }
 }
 
-export function criarInferencia(config,pesos){
+export function criarInferencia(config,pesos,{estilo}={}){
   const {dim:d,ff,heads,layers,vocab,context}=validarConfig(config),dh=d/heads;
   const seno=new Float32Array(context*dh/2),cosseno=new Float32Array(seno.length);
   for(let pos=0;pos<context;pos++){
@@ -69,12 +69,13 @@ export function criarInferencia(config,pesos){
     ["ln1","qkv","proj","ln2","up","down"].map(k=>[k,pesos["blocks."+i+"."+k+".weight"]]),
   ));
 
-  function sessao(){
+  function sessao({adaptar=false}={}){
     let pos=0;
     const x=new Float32Array(d),n=new Float32Array(d),qkv=new Float32Array(3*d);
     const visto=new Float32Array(d),out=new Float32Array(d),f=new Float32Array(ff);
     const escores=new Float64Array(context),predicao=new Float32Array(vocab);
     const cache=blocos.map(()=>({k:new Float32Array(context*d),v:new Float32Array(context*d)}));
+    const aplicarEstilo=adaptar?estilo?.():null;
     return {
       get posicao(){return pos},
       passo(id,{logits=true,inspecionar=false}={}){
@@ -102,7 +103,10 @@ export function criarInferencia(config,pesos){
         }
         pos++;
         normalizar(x,pesos["norm.weight"],n);
-        if(logits)linear(embedding,n,predicao);
+        if(logits){
+          linear(embedding,n,predicao);
+          aplicarEstilo?.(n,predicao);
+        }
         return {
           logits:logits?predicao:null,
           atencao:trilha,

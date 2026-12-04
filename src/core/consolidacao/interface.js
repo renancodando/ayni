@@ -1,5 +1,6 @@
 import {podeReverterSono,promoverSono,reverterSono} from "./promocao.js";
 import {restaurarConsolidacao} from "./revisar.js";
+import {restaurarAjusteLocal} from "../../language/ayni-lm/ajuste-local.js";
 
 const $=id=>document.getElementById("consolidacao-"+id);
 const espera=30_000;
@@ -8,6 +9,7 @@ const intervalo=300_000;
 export function montarConsolidacao({obter,salvar,ocupado}){
   let worker,timer,limite,nonce=0,ultimaTentativa=0;
   const estado=()=>obter().consolidacao??=restaurarConsolidacao();
+  const ajuste=()=>obter().ajusteNeural??=restaurarAjusteLocal();
   const status=texto=>{$("estado").textContent=texto};
 
   function atualizar(){
@@ -15,6 +17,14 @@ export function montarConsolidacao({obter,salvar,ocupado}){
     $("auto").checked=d.automatica;
     $("promover").checked=d.promover;
     $("reverter").disabled=!!worker||!podeReverterSono(obter());
+    const a=ajuste(),u=a.ultimo;
+    $("ayni").checked=a.autorizado;
+    $("ayni-reverter").disabled=!!worker||!a.ativo||u?.estado==="revertido";
+    if(u){
+      const num=n=>n.toLocaleString("pt-BR",{maximumFractionDigits:3});
+      $("ayni-resultado").textContent="Ajuste "+u.perfil+" · "+u.estado+" · "+u.alterados+" coeficientes modificados · "+
+        "validação "+u.validacao.map(num).join(" → ")+" · retenção "+u.retencao.map(num).join(" → ")+" nats.";
+    }else $("ayni-resultado").textContent="O ajuste precisa de exemplos de treino e de validação. O navegador pode baixar os pesos do perfil selecionado.";
     $("executar").disabled=!!worker;
     $("cancelar").hidden=!worker;
     $("lista").replaceChildren();
@@ -58,6 +68,9 @@ export function montarConsolidacao({obter,salvar,ocupado}){
     clearTimeout(timer);
     ultimaTentativa=Date.now();
     const c=obter(),id=++nonce;
+    const perfil=c.ayniLM?.perfil||"leve",d=c.conversaNeural,a=ajuste();
+    const novoAjuste=a.autorizado&&d?.treino?.length>=2&&d.validacao?.length>=2&&
+      (a.ultimo?.revisao!==d.revisao||a.ultimo?.perfil!==perfil);
     try{
       worker=new Worker(new URL("./worker.js",import.meta.url),{type:"module"});
       status("Revisando a memória e avaliando replay…");
@@ -70,7 +83,8 @@ export function montarConsolidacao({obter,salvar,ocupado}){
         if(id!==nonce||!worker)return;
         if(data.fase){
           const fases={revisao:"Revisando a memória…",replay:"Reunindo pares de replay…",
-            aprendizado:"Treinando uma cópia da GRU…",retencao:"Medindo validação e retenção…"};
+            aprendizado:"Treinando uma cópia da GRU…",retencao:"Medindo validação e retenção…",
+            ajuste:"Treinando e avaliando coeficientes de saída do AYNI-LM…"};
           status(fases[data.fase]||"Avaliando…");
           return;
         }
@@ -88,6 +102,13 @@ export function montarConsolidacao({obter,salvar,ocupado}){
               observacao=" "+e.message;
             }
           }
+          if(data.ajuste&&ajuste().autorizado&&data.ajuste.medidas.revisao===c.conversaNeural?.revisao&&
+              data.ajuste.medidas.perfil===(c.ayniLM?.perfil||"leve")){
+            const anterior=ajuste(),{delta,medidas}=data.ajuste;
+            c.ajusteNeural=restaurarAjusteLocal({...anterior,ultimo:medidas,...(delta?{ativo:delta,anterior:anterior.ativo}:{})});
+            promovido||=!!delta;
+          }
+          if(data.erroAjuste)observacao+=" Ajuste do AYNI-LM: "+data.erroAjuste;
           const historico=[{...data.relatorio,data:new Date().toISOString(),origem},...estado().historico].slice(0,20);
           c.consolidacao=restaurarConsolidacao({...estado(),historico});
           status((promovido?"Revisão registrada. Candidato aprovado e promovido com checkpoint.":"Revisão registrada.")+observacao);
@@ -96,7 +117,8 @@ export function montarConsolidacao({obter,salvar,ocupado}){
         }catch(e){status(e.message)}
         agendar();
       };
-      worker.postMessage({fatos:c.fatos,relacoes:c.cognicao?.relacoes||[],dialogo:c.conversaNeural,promover:estado().promover});
+      worker.postMessage({fatos:c.fatos,relacoes:c.cognicao?.relacoes||[],dialogo:d,promover:estado().promover,
+        ajuste:novoAjuste?{perfil,ativo:a.ativo}:null});
     }catch(e){interromper();status(e.message);agendar()}
   }
 
@@ -118,6 +140,18 @@ export function montarConsolidacao({obter,salvar,ocupado}){
     if(worker)interromper("Consolidação pausada para aplicar a configuração.");
     agendar();
     salvar();
+  };
+  $("ayni").onchange=()=>{
+    ajuste().autorizado=$("ayni").checked;
+    if(worker)interromper("Consolidação pausada para aplicar a autorização.");
+    agendar();salvar();
+  };
+  $("ayni-reverter").onclick=()=>{
+    const a=ajuste();
+    if(!a.ativo||a.ultimo?.estado==="revertido")return;
+    a.ativo=a.anterior;a.anterior=null;
+    a.ultimo={...a.ultimo,estado:"revertido"};
+    salvar({checkpoint:true});
   };
   $("reverter").onclick=()=>{
     if(!podeReverterSono(obter())||!confirm("Restaurar os pesos da GRU anteriores à consolidação?"))return;

@@ -68,3 +68,26 @@ export async function hashBytes(bytes){
   const hash=await globalThis.crypto.subtle.digest("SHA-256",bytes);
   return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("");
 }
+
+export async function recebido(response,maximo,{progresso,sinal}={}){
+  if(!response.ok)throw Error("Artefato indisponível (HTTP "+response.status+").");
+  if(Number(response.headers.get("Content-Length"))>maximo)throw Error("Artefato excedeu o tamanho declarado.");
+  if(!response.body)throw Error("Resposta sem dados binários.");
+  const reader=response.body.getReader(),buffer=new Uint8Array(maximo);
+  let n=0,completo=false;
+  try{
+    while(true){
+      sinal?.throwIfAborted();
+      const {value,done}=await reader.read();
+      if(done){completo=true;break}
+      if(n+value.byteLength>maximo)throw Error("Artefato excedeu o tamanho declarado.");
+      buffer.set(value,n);
+      n+=value.byteLength;
+      progresso?.(n,maximo);
+    }
+    return n===maximo?buffer.buffer:buffer.buffer.slice(0,n);
+  }finally{
+    if(!completo)await reader.cancel().catch(()=>{});
+    reader.releaseLock();
+  }
+}

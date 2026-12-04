@@ -50,6 +50,11 @@ try{
     await texto.press("Enter");
     await res.locator(".mensagem-corpo > p").filter({hasText:esperado}).waitFor();
   };
+  const relatar=async mensagem=>{
+    await texto.fill(mensagem);
+    await texto.press("Enter");
+    await pagina.waitForFunction(()=>document.getElementById("texto").value===""&&!document.getElementById("texto-enviar").disabled);
+  };
   const salva=()=>pagina.waitForFunction(()=>document.getElementById("estado").textContent==="Memória local salva");
   await enviar("oi ayni, td bm?","Como você está?");
   await enviar("to cansado hj","O que mais te cansou?");
@@ -115,14 +120,12 @@ try{
   await pagina.locator("#ayni-lm-carregar").click();
   await pagina.getByText("AYNI-LM Micro carregado.",{exact:false}).waitFor();
   await contexto.setOffline(true);
-  await pagina.goto(url+"/#conversa");
   await pagina.reload();
-  await texto.fill("Inventa um conto sobre um rio que muda de curso.");
-  await texto.press("Enter");
-  await res.getByText("AYNI-LM · geração experimental",{exact:true}).waitFor({timeout:35_000});
-  await res.locator("summary").click();
-  await res.getByText("AYNI-LM Micro experimental",{exact:true}).waitFor();
-  await salva();
+  await pagina.locator("#ayni-lm-mensagem").fill("Olá, quis saber se posso conversar.");
+  await pagina.locator("#ayni-lm-executar").click();
+  await pagina.locator("#ayni-lm-atencao li").first().waitFor({state:"attached"});
+  assert.ok((await pagina.locator("#ayni-lm-saida").textContent()).length>5);
+  await pagina.goto(url+"/#conversa");
   // Interrupção deve desbloquear o chat e evitar uma resposta parcialmente salva.
   const antesDeInterromper=await pagina.locator("#mensagens .mensagem.ayni").count();
   await pagina.evaluate(()=>{
@@ -133,6 +136,16 @@ try{
   });
   await pagina.getByText("Resposta interrompida",{exact:true}).waitFor();
   assert.equal(await pagina.locator("#mensagens .mensagem.ayni").count(),antesDeInterromper);
+
+  await relatar("Meu coelho se chama Âmbar do Sul.");
+  await relatar("Minha arara se chama Safira.");
+  await enviar("Qual é o nome do meu coelho?","Âmbar do Sul");
+  await res.locator("summary").click();
+  await res.getByText("Relato do usuário · vínculo contextual",{exact:true}).waitFor();
+  await relatar("Eu ia viajar para Olinda, mas vou para Pirenópolis.");
+  await enviar("Para onde vou viajar?","Pirenópolis");
+  await relatar("Eu não gosto de mate, mas gosto de suco.");
+  await enviar("Qual bebida eu prefiro?","suco");
 
   await enviar("O que é Arpoador?","Uma formação rochosa.");
   await enviar("Thor é um animal?","Sim.");
@@ -188,6 +201,30 @@ try{
   await pagina.locator("#consolidacao-executar").click();
   await pagina.getByText("Revisão registrada.",{exact:false}).waitFor();
   await salva();
+  await pagina.goto(url+"/#ayni-lm");
+  await pagina.locator("#ayni-lm-perfil").selectOption("leve");
+  await pagina.locator("#ayni-lm-config button").click();
+  await pagina.goto(url+"/#motor");
+  for(const [conjunto,par] of [
+    ["treino","Diga a frase do ensaio."],["treino","Repita a senha da história fictícia."],
+    ["validacao","Qual foi a fala do ensaio?"],["validacao","Como começa a cena da fábula?"],
+  ]){
+    await pagina.locator("#motor-destino").selectOption(conjunto);
+    await pagina.locator("#motor-entrada").fill(par);
+    await pagina.locator("#motor-saida").fill("Azulina foguré.");
+    await pagina.locator("#motor-exemplo button").click();
+  }
+  await pagina.goto(url+"/#consolidacao");
+  await pagina.locator("#consolidacao-ayni").check();
+  await pagina.locator("#consolidacao-executar").click();
+  await pagina.locator("#consolidacao-ayni-resultado").filter({hasText:/promovido|rejeitado/}).waitFor();
+  const ajusteLocal=await pagina.locator("#consolidacao-ayni-resultado").textContent();
+  if(ajusteLocal.includes("promovido")){
+    await pagina.locator("#consolidacao-ayni-reverter").click();
+    await pagina.locator("#consolidacao-ayni-resultado").filter({hasText:"revertido"}).waitFor();
+  }
+  await pagina.locator("#consolidacao-ayni").uncheck();
+  await salva();
   await pagina.reload();
   await pagina.locator("#consolidacao-lista li").first().waitFor();
   await pagina.clock.install();
@@ -235,8 +272,9 @@ try{
 
   assert.deepEqual(pedidosExternos,[],"requisições externas no modo próprio");
   assert.deepEqual(erros,[],"erros de console ou da página");
-  console.log("Chromium "+browser.version()+": Leve e Micro, geração e cancelamento offline, migração IndexedDB, inferência, visão PNG, mundos neurais, investigação, síntese composta, consolidação, STDP, documentos e 8 larguras passaram.");
+  console.log("Chromium "+browser.version()+": Leve e Micro, geração e cancelamento offline, contexto, migração IndexedDB, visão PNG, mundos, síntese, consolidação, STDP, documentos e 8 larguras passaram.");
   console.log("Amostra no laboratório, Leve: "+medidaLeve);
+  console.log(ajusteLocal);
 
   if(testarModelo){
     await contexto.setOffline(false);

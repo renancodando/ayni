@@ -3,6 +3,7 @@ import {cp,mkdir,readFile,readdir,rm,writeFile} from "node:fs/promises";
 import {join} from "node:path";
 import {build} from "esbuild";
 import {perfisTreinados,validarManifesto} from "../src/language/ayni-lm/catalogo.js";
+import {validarManifestoPonteiro} from "../src/language/ayni-lm/ponteiro.js";
 
 async function conferir(dir,desc){
   const b=await readFile(join(dir,desc.file));
@@ -14,10 +15,14 @@ let bytesDistribuidos=0;
 for(const perfil of perfisTreinados){
   const dir=join("models","catalogo",perfil);
   const m=validarManifesto(JSON.parse(await readFile(join(dir,"manifesto.json"),"utf8")),perfil);
-  for(const d of [m.weights,m.tokenizer,m.semantic?.weights].filter(Boolean))bytesDistribuidos+=await conferir(dir,d);
+  for(const d of [m.weights,m.tokenizer,m.semantic?.weights,m.estilo?.weights].filter(Boolean))bytesDistribuidos+=await conferir(dir,d);
 }
 const visao=JSON.parse(await readFile("models/visao/manifesto.json","utf8"));
 bytesDistribuidos+=await conferir("models/visao",visao.weights);
+const contexto=validarManifestoPonteiro(JSON.parse(await readFile("models/contexto/manifesto.json","utf8")));
+bytesDistribuidos+=await conferir("models/contexto",contexto.weights);
+const lexemas=await readFile("models/lexemas-contexto.json");
+if(createHash("sha256").update(lexemas).digest("hex")!==contexto.lexemasSha256)throw Error("Vocabulário do ponteiro divergente.");
 if(bytesDistribuidos>8_000_000)throw Error("O catálogo excedeu o orçamento de distribuição de 8 MB.");
 
 const destino="dist";

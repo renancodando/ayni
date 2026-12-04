@@ -58,6 +58,7 @@ export function criarTokenizador(dados){
 
   return {
     size,
+    comecaSeparado:id=>[32,9,10,33,44,46,58,59,63].includes(tabela[id]?.[0]),
     codificar(texto){
       if(typeof texto!=="string"||texto.length>8192)throw Error("Texto fora do limite do tokenizador.");
       return (texto.match(segmentos)||[]).flatMap(codificarSegmento);

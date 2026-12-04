@@ -1,8 +1,10 @@
-import {carregarModelo,removerArquivos} from "./catalogo.js";
+import {carregarModelo,carregarSemantica,removerArquivos} from "./catalogo.js";
+import {carregarPonteiro} from "./ponteiro.js";
 import {montarPrompt} from "./prompt.js";
 import {gerar} from "./geracao.js";
+import {deltaCompativel} from "./ajuste-local.js";
 
-let ativo=null,tarefa=null;
+let ativo=null,tarefa=null,semantica=null,ponteiro=null;
 
 async function modelo(perfil,sinal,enviar){
   if(ativo?.manifesto.profile===perfil)return ativo;
@@ -23,20 +25,30 @@ self.onmessage=async ({data:m})=>{
   try{
     if(m.tipo==="remover"){
       if(ativo?.manifesto.profile===m.perfil)ativo=null;
+      if(m.perfil==="leve")semantica=null;
       enviar("ok",{removidos:await removerArquivos(m.perfil)});
-    }else if(m.tipo==="carregar"||m.tipo==="analisar"||m.tipo==="gerar"){
-      const {manifesto,tokenizador,inferencia,semantica}=await modelo(m.perfil,sinal,enviar);
+    }else if(m.tipo==="analisar"){
+      if(typeof m.entrada!=="string"||m.entrada.length>2400||!Array.isArray(m.registros)||!Array.isArray(m.relatos))throw Error("Consulta inválida.");
+      semantica??=await carregarSemantica(sinal);
+      const analise=semantica?.buscar(m.entrada,m.registros)||{intencao:null,memorias:[]};
+      if(m.relatos.length){
+        ponteiro??=await carregarPonteiro({sinal});
+        analise.contexto=ponteiro.buscar(m.entrada,m.relatos);
+      }
+      sinal.throwIfAborted();
+      enviar("ok",{analise});
+    }else if(m.tipo==="carregar"||m.tipo==="gerar"){
+      const {manifesto,tokenizador,inferencia}=await modelo(m.perfil,sinal,enviar);
       if(m.tipo==="carregar"){
+        semantica??=await carregarSemantica(sinal);
         enviar("ok",{modelo:manifesto});
-      }else if(m.tipo==="analisar"){
-        if(typeof m.entrada!=="string"||m.entrada.length>2400||!Array.isArray(m.registros))throw Error("Consulta inválida.");
-        enviar("ok",{modelo:manifesto,analise:semantica?.buscar(m.entrada,m.registros)||null});
       }else{
         const {context}=inferencia.config,maxTokens=m.maxTokens;
         if(!Number.isInteger(maxTokens)||maxTokens<1||maxTokens>128||!m.contexto)throw Error("Limite de geração inválido.");
         const prompt=montarPrompt(tokenizador,m.contexto,context,maxTokens);
         const r=await gerar(inferencia,tokenizador,prompt.ids,{
-          sinal,maxTokens,modo:m.modo,semente:m.semente,inspecionar:m.inspecionar===true,
+          sinal,maxTokens,modo:m.modo,semente:m.semente,inspecionar:m.inspecionar===true,prefixo:m.contexto.prefixo||"",
+          adaptar:m.contexto.adaptar===true,ajuste:deltaCompativel(m.contexto.ajuste,manifesto),
           trecho:texto=>enviar("trecho",{texto}),
         });
         enviar("ok",{modelo:manifesto,saida:{...r,omitidos:prompt.omitidos,turnos:prompt.turnos}});

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "ayni-lm-leve-pt-v1",
+  "id": "ayni-lm-leve-pt-v2",
   "label": "AYNI-LM Leve",
   "profile": "leve",
   "state": "experimental",
@@ -17,17 +17,17 @@
   "format": "AYNILM01",
   "parameters": 479904,
   "training": {
-    "provenance": "Machado de Assis (domínio público) e diálogos originais do Ayni",
-    "pretrainTokens": 3494400,
-    "dialogTokens": 144291,
-    "replayTokens": 873600,
+    "provenance": "Machado de Assis, Tatoeba, OpenAssistant humano pt-BR e roteiros originais do Ayni",
+    "pretrainTokens": 4083200,
+    "dialogTokens": 85495,
+    "replayTokens": 588000,
     "adjustedParameters": 479904,
     "frozen": 0,
-    "optSteps": 650,
+    "optSteps": 525,
     "pretrainStep": 2600,
-    "evaluated": "2026-12-04T04:41:40.182181+00:00",
+    "evaluated": "2026-12-04T14:57:15.492158+00:00",
     "retentionLimit": 0.3,
-    "trainedSequence": 160,
+    "trainedSequence": 220,
     "pretrainValidation": {
       "perda": 3.947155543736049,
       "perplexidade": 51.78784885899585,
@@ -36,41 +36,42 @@
       "janelas": 120
     },
     "dialogValidation": {
-      "perda": 1.1602101867944659,
-      "perplexidade": 3.1906038284342038,
-      "posicoes": 1135,
-      "acuraciaTop1": 0.8211453744493392,
-      "janelas": 59
-    }
+      "perda": 1.7441591190386423,
+      "perplexidade": 5.7210886976541975,
+      "posicoes": 1580,
+      "acuraciaTop1": 0.6974683544303798,
+      "janelas": 120
+    },
+    "continuedPretrainTokens": 588800
   },
   "evaluation": {
     "dialog": {
-      "perda": 1.40890447568377,
-      "perplexidade": 4.091470642359118,
-      "posicoes": 1385,
-      "acuraciaTop1": 0.7942238267148014,
-      "janelas": 72
+      "perda": 1.852425942225763,
+      "perplexidade": 6.375266806863668,
+      "posicoes": 1710,
+      "acuraciaTop1": 0.6994152046783626,
+      "janelas": 79
     },
     "retention": {
-      "perda": 3.993903532482329,
-      "perplexidade": 54.26630674864336,
+      "perda": 4.018613851638067,
+      "perplexidade": 55.62394931773436,
       "posicoes": 13440,
-      "acuraciaTop1": 0.2203125,
+      "acuraciaTop1": 0.21502976190476192,
       "janelas": 120
     },
     "fp32Dialog": {
-      "perda": 1.4095064955067549,
-      "perplexidade": 4.093934530371276,
-      "posicoes": 1385,
-      "acuraciaTop1": 0.7949458483754512,
-      "janelas": 72
+      "perda": 1.853820024456894,
+      "perplexidade": 6.38416065097245,
+      "posicoes": 1710,
+      "acuraciaTop1": 0.6994152046783626,
+      "janelas": 79
     },
-    "floatToInt8Delta": -0.0006020198229848006
+    "floatToInt8Delta": -0.001394082231131133
   },
   "weights": {
     "file": "pesos.bin",
     "bytes": 498440,
-    "sha256": "34ebba4188837a4ba0af1a49b5b109888bf23d13f42ecfe15092a7db0f4c4472"
+    "sha256": "52a328973cc6e4567f090df76e69e9dcc0ac162255e4849c574801b0fad24787"
   },
   "tokenizer": {
     "file": "tokenizador.json",
@@ -79,8 +80,8 @@
   },
   "semantic": {
     "version": 1,
-    "id": "ayni-semantic-leve-v1",
-    "dim": 48,
+    "id": "ayni-semantic-leve-v2",
+    "dim": 96,
     "vocab": 1536,
     "classes": [
       "agradecimento",
@@ -89,25 +90,37 @@
       "astronomia",
       "cansaco",
       "clareza",
+      "codigo",
+      "comparacao",
+      "conceito",
       "confirmacao",
       "confusao",
+      "conselho",
       "correcao",
       "criatividade",
       "culinaria",
+      "desconhecida",
       "despedida",
+      "ensino",
+      "exemplo",
+      "explicacao",
+      "hipotese",
       "incerteza",
+      "matematica",
+      "memoria",
       "musica",
       "planejamento",
       "plantas",
+      "relato",
       "saudacao",
       "transporte"
     ],
     "precision": "fp32",
-    "parameters": 76944,
+    "parameters": 159648,
     "weights": {
       "file": "semantica.bin",
-      "bytes": 307784,
-      "sha256": "0f5a1a59afc3bab12933dcd2aaf9cea4d05512b92f69263f9ffa1a87c802c9c8"
+      "bytes": 638600,
+      "sha256": "f9f5826dee6c9a32fddc45d33a4b366b8a169e5b00e352668f2e76868f0d82aa"
     },
     "tokenizerSha256": "b1724becd15411d2e97669230b14645f80f5ca6f312e06cca8bf49a571c11f18",
     "thresholds": {

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "ayni-lm-micro-pt-v1",
+  "id": "ayni-lm-micro-pt-v2",
   "label": "AYNI-LM Micro",
   "profile": "micro",
   "state": "experimental",
@@ -17,17 +17,17 @@
   "format": "AYNILM01",
   "parameters": 4196608,
   "training": {
-    "provenance": "Machado de Assis (domínio público) e diálogos originais do Ayni",
-    "pretrainTokens": 2048000,
-    "dialogTokens": 62745,
-    "replayTokens": 483840,
+    "provenance": "Machado de Assis, Tatoeba, OpenAssistant humano pt-BR e roteiros originais do Ayni",
+    "pretrainTokens": 2339840,
+    "dialogTokens": 59043,
+    "replayTokens": 399840,
     "adjustedParameters": 4196608,
     "frozen": 0,
-    "optSteps": 540,
+    "optSteps": 595,
     "pretrainStep": 2000,
-    "evaluated": "2026-12-04T04:46:35.596897+00:00",
+    "evaluated": "2026-12-04T14:57:39.197335+00:00",
     "retentionLimit": 0.3,
-    "trainedSequence": 160,
+    "trainedSequence": 300,
     "pretrainValidation": {
       "perda": 4.437750116984049,
       "perplexidade": 84.58442237581123,
@@ -36,41 +36,42 @@
       "janelas": 120
     },
     "dialogValidation": {
-      "perda": 1.3052232420846317,
-      "perplexidade": 3.68851243300434,
-      "posicoes": 890,
-      "acuraciaTop1": 0.8112359550561797,
-      "janelas": 59
-    }
+      "perda": 2.031053470589264,
+      "perplexidade": 7.62211180136471,
+      "posicoes": 1368,
+      "acuraciaTop1": 0.6754385964912281,
+      "janelas": 120
+    },
+    "continuedPretrainTokens": 291840
   },
   "evaluation": {
     "dialog": {
-      "perda": 1.6349897410395335,
-      "perplexidade": 5.1294053743902825,
-      "posicoes": 1111,
-      "acuraciaTop1": 0.7443744374437443,
-      "janelas": 72
+      "perda": 3.403639073900809,
+      "perplexidade": 30.073340267904037,
+      "posicoes": 2362,
+      "acuraciaTop1": 0.4483488569009314,
+      "janelas": 84
     },
     "retention": {
-      "perda": 4.428937112717401,
-      "perplexidade": 83.84225466772534,
+      "perda": 4.472219031197684,
+      "perplexidade": 87.55078554290698,
       "posicoes": 13440,
-      "acuraciaTop1": 0.21413690476190475,
+      "acuraciaTop1": 0.2115327380952381,
       "janelas": 120
     },
     "fp32Dialog": {
-      "perda": 1.6346945569495914,
-      "perplexidade": 5.12789147898281,
-      "posicoes": 1111,
-      "acuraciaTop1": 0.7434743474347435,
-      "janelas": 72
+      "perda": 3.403410423013944,
+      "perplexidade": 30.066464758056448,
+      "posicoes": 2362,
+      "acuraciaTop1": 0.4470787468247248,
+      "janelas": 84
     },
-    "floatToInt8Delta": 0.0002951840899421132
+    "floatToInt8Delta": 0.0002286508868651893
   },
   "weights": {
     "file": "pesos.bin",
     "bytes": 4256776,
-    "sha256": "6cafb3020c8675ad108b489ffb2ef9eba10b5ef17e4be853525c2475e6c8c283"
+    "sha256": "71f4ea449b33722c9828cab7ad6bbb28f8de149c13c21abb6a155350af863fab"
   },
   "tokenizer": {
     "file": "tokenizador.json",

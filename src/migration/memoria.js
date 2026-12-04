@@ -1,6 +1,7 @@
 import {restaurarPlanoMundo} from "../world/neural/investigacao.js";
 import {restaurarMundosNeurais} from "../world/neural/registro.js";
 import {validarPreferenciasNeurais} from "../language/ayni-lm/preferencias.js";
+import {restaurarAjusteLocal} from "../language/ayni-lm/ajuste-local.js";
 import {restaurarCheckpointRede} from "../neural-checkpoint.js";
 import {restaurarConsolidacao} from "../core/consolidacao/revisar.js";
 import {restaurarHabilidades} from "../skills/registro.js";
@@ -40,6 +41,7 @@ export function migrarMemoria(d){
   novo.checkpointRede=restaurarCheckpointRede(d.checkpointRede,novo);
   novo.consolidacao=restaurarConsolidacao(d.consolidacao);
   novo.ayniLM=validarPreferenciasNeurais(d.ayniLM);
+  novo.ajusteNeural=restaurarAjusteLocal(d.ajusteNeural);
   novo.mundosNeurais=restaurarMundosNeurais(d.mundosNeurais);
   novo.investigacaoMundo=restaurarPlanoMundo(d.investigacaoMundo);
   return novo;

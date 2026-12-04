@@ -1,7 +1,9 @@
 import {TOKENS} from "./tokenizador.js";
 
-export function montarPrompt(tokenizador,{entrada,historico=[],evidencias=[]},contexto,saida){
-  const orcamento=contexto-saida;
+export function montarPrompt(tokenizador,{entrada,historico=[],evidencias=[],prefixo=""},contexto,saida){
+  if(typeof prefixo!=="string"||prefixo.length>112)throw Error("Trecho inicial incompatível.");
+  const inicio=prefixo?tokenizador.codificar(prefixo):[];
+  const orcamento=contexto-saida-inicio.length;
   if(orcamento<4)throw Error("Não há espaço para o prompt.");
   const mensagem=tokenizador.codificar(entrada);
   // A entrada recente tem prioridade. O número omitido acompanha a resposta.
@@ -18,16 +20,18 @@ export function montarPrompt(tokenizador,{entrada,historico=[],evidencias=[]},co
     }
   }
   const turnos=[];
-  for(const h of historico.slice(0,5)){
+  for(const h of historico.slice(0,8)){
     if(saldo<6)break;
     const q=tokenizador.codificar(h.pergunta).slice(0,60);
     const r=tokenizador.codificar(h.resposta).slice(0,44);
-    if(!q.length||!r.length||q.length+r.length+3>saldo)continue;
-    turnos.unshift([TOKENS.USUARIO,...q,TOKENS.AYNI,...r,TOKENS.EOS]);
-    saldo-=q.length+r.length+3;
+    if(!q.length)continue;
+    const t=r.length?[TOKENS.USUARIO,...q,TOKENS.AYNI,...r,TOKENS.EOS]:[TOKENS.CONTEXTO,...q,TOKENS.EOS];
+    if(t.length>saldo)continue;
+    turnos.unshift(t);
+    saldo-=t.length;
   }
   return {
-    ids:[TOKENS.BOS,...notas,...turnos.flat(),TOKENS.USUARIO,...atuais,TOKENS.AYNI],
+    ids:[TOKENS.BOS,...notas,...turnos.flat(),TOKENS.USUARIO,...atuais,TOKENS.AYNI,...inicio],
     omitidos:mensagem.length-atuais.length,turnos:turnos.length,
   };
 }
