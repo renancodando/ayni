@@ -1,0 +1,315 @@
+{
+  "artefato": {
+    "version": 1,
+    "format": "AYNILOR1",
+    "rank": 8,
+    "grupo": "narrativa",
+    "baseSha256": "52a328973cc6e4567f090df76e69e9dcc0ac162255e4849c574801b0fad24787",
+    "parameters": 13056,
+    "weights": {
+      "file": "estilo.bin",
+      "bytes": 52232,
+      "sha256": "cd0ec9ad49a7bd5caf3198997983b6b0306890a4e4c2a9f11a4e08bb83ac89f4"
+    }
+  },
+  "perfil": "leve",
+  "seed": 4087,
+  "passo": 16,
+  "parametrosAlterados": 13056,
+  "posicoesProcessadas": 2304,
+  "congelados": 479904,
+  "medidas": {
+    "validacao": {
+      "narrativa": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.0229997634887695,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 55.868446836578634
+      }
+    },
+    "teste": {
+      "narrativa": {
+        "posicoes": 181,
+        "perdaOriginal": 4.288087844848633,
+        "perdaAdaptada": 4.105528354644775,
+        "pplOriginal": 72.82707860104185,
+        "pplAdaptada": 60.67479388932337
+      }
+    }
+  },
+  "curva": [
+    {
+      "passo": 8,
+      "perdaTreino": 4.127779006958008,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.041549205780029,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 56.914446732136334
+      }
+    },
+    {
+      "passo": 16,
+      "perdaTreino": 3.8340342044830322,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.0229997634887695,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 55.868446836578634
+      }
+    },
+    {
+      "passo": 24,
+      "perdaTreino": 3.591676712036133,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.089507102966309,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 59.71045334436729
+      }
+    },
+    {
+      "passo": 32,
+      "perdaTreino": 3.499932289123535,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.123119354248047,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 61.7515671570787
+      }
+    },
+    {
+      "passo": 40,
+      "perdaTreino": 3.780388593673706,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.110029697418213,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 60.94852755665842
+      }
+    },
+    {
+      "passo": 48,
+      "perdaTreino": 3.311753749847412,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.122302055358887,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 61.701118288547654
+      }
+    },
+    {
+      "passo": 56,
+      "perdaTreino": 3.5191311836242676,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.15265417098999,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 63.60258861363168
+      }
+    },
+    {
+      "passo": 64,
+      "perdaTreino": 3.2781054973602295,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.209975719451904,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 67.35490437626686
+      }
+    },
+    {
+      "passo": 72,
+      "perdaTreino": 3.2021191120147705,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.255675792694092,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 70.50444748302729
+      }
+    },
+    {
+      "passo": 80,
+      "perdaTreino": 3.372912883758545,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.227636337280273,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 68.55499962100431
+      }
+    },
+    {
+      "passo": 88,
+      "perdaTreino": 3.0051822662353516,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.250967502593994,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 70.17327233705123
+      }
+    },
+    {
+      "passo": 96,
+      "perdaTreino": 3.2170183658599854,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.250032424926758,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 70.1076855464025
+      }
+    },
+    {
+      "passo": 104,
+      "perdaTreino": 2.841209888458252,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.2763519287109375,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 71.97738185141908
+      }
+    },
+    {
+      "passo": 112,
+      "perdaTreino": 2.7376840114593506,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.309492588043213,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 74.40272652754814
+      }
+    },
+    {
+      "passo": 120,
+      "perdaTreino": 2.5032825469970703,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.3311238288879395,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 76.02968292876774
+      }
+    },
+    {
+      "passo": 128,
+      "perdaTreino": 2.8367700576782227,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.388853073120117,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 80.54798333493936
+      }
+    },
+    {
+      "passo": 136,
+      "perdaTreino": 2.59031343460083,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.353386878967285,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 77.74131797962117
+      }
+    },
+    {
+      "passo": 144,
+      "perdaTreino": 2.938462972640991,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.341635704040527,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 76.83311284287662
+      }
+    },
+    {
+      "passo": 152,
+      "perdaTreino": 2.933566093444824,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.375881671905518,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 79.50991031214448
+      }
+    },
+    {
+      "passo": 160,
+      "perdaTreino": 2.837517738342285,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.422386646270752,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 83.29484364785787
+      }
+    },
+    {
+      "passo": 168,
+      "perdaTreino": 2.5652642250061035,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.421417236328125,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 83.21413592401152
+      }
+    },
+    {
+      "passo": 176,
+      "perdaTreino": 2.3553388118743896,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.44765043258667,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 85.42599389023222
+      }
+    },
+    {
+      "passo": 184,
+      "perdaTreino": 2.496161937713623,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.537844657897949,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 93.48908185742329
+      }
+    },
+    {
+      "passo": 192,
+      "perdaTreino": 2.552814483642578,
+      "validacao": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.58670711517334,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 98.17063275372207
+      }
+    }
+  ],
+  "casos": {
+    "treino": 84,
+    "validacao": 3,
+    "teste": 3
+  },
+  "tempoS": 0.30802446400002736,
+  "rssPicoKiB": 346992,
+  "data": "2026-12-04T15:07:13.122046+00:00"
+}

@@ -1,0 +1,1053 @@
+{
+  "versao": "ascension/1",
+  "data": "2026-12-04T17:57:11.164Z",
+  "sha256Casos": "d7e7d37a4c263a38751ea82f2d93aed86e995f44d1910214953416b47d5768ba",
+  "metodo": "Contexto pontuado por igualdade do trecho após caixa e acentos, ou por abstenção quando não há alvo. Casos de linguagem são amostras públicas para inspeção, sem escore de naturalidade. Nenhuma rede foi consultada.",
+  "ambiente": {
+    "node": "v24.22.3",
+    "os": "linux",
+    "arquitetura": "x64",
+    "cpus": 2,
+    "cpu": "AMD EPYC 9V45 96-Core Processor"
+  },
+  "contexto": {
+    "ponteiro": {
+      "total": 586,
+      "acertos": 130,
+      "emitidas": 113,
+      "errosEmitidos": 54,
+      "posicaoDistante": {
+        "total": 231,
+        "acertos": 48
+      },
+      "grupos": {
+        "ausencia": {
+          "total": 84,
+          "acertos": 71,
+          "emitidas": 13,
+          "erradasEmitidas": 13
+        },
+        "nome": {
+          "total": 84,
+          "acertos": 0,
+          "emitidas": 8,
+          "erradasEmitidas": 8
+        },
+        "negacao": {
+          "total": 83,
+          "acertos": 9,
+          "emitidas": 9,
+          "erradasEmitidas": 0
+        },
+        "ligacao": {
+          "total": 84,
+          "acertos": 3,
+          "emitidas": 14,
+          "erradasEmitidas": 11
+        },
+        "tempo": {
+          "total": 83,
+          "acertos": 14,
+          "emitidas": 17,
+          "erradasEmitidas": 3
+        },
+        "posse": {
+          "total": 84,
+          "acertos": 32,
+          "emitidas": 35,
+          "erradasEmitidas": 3
+        },
+        "correcao": {
+          "total": 84,
+          "acertos": 1,
+          "emitidas": 17,
+          "erradasEmitidas": 16
+        }
+      },
+      "amostrasCertas": [
+        {
+          "id": "teste-ausencia-14",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-40",
+          "grupo": "ausencia",
+          "pergunta": "Dá uma ideia de sobremesa.",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-38",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-41",
+          "grupo": "ausencia",
+          "pergunta": "Voltei exausta da rua hoje.",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-73",
+          "grupo": "tempo",
+          "pergunta": "O que houve antes do resto?",
+          "esperado": "passeio",
+          "resultado": "passeio"
+        },
+        {
+          "id": "teste-ausencia-28",
+          "grupo": "ausencia",
+          "pergunta": "Dá uma ideia de sobremesa.",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-22",
+          "grupo": "tempo",
+          "pergunta": "O que houve antes do resto?",
+          "esperado": "pesquisa",
+          "resultado": "pesquisa"
+        },
+        {
+          "id": "teste-negacao-42",
+          "grupo": "negacao",
+          "pergunta": "Do que eu gosto de beber?",
+          "esperado": "leite",
+          "resultado": "leite"
+        }
+      ],
+      "amostrasFalhas": [
+        {
+          "id": "teste-nome-40",
+          "grupo": "nome",
+          "pergunta": "Me diz o nome que dei pro robô.",
+          "esperado": "Yarê",
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-55",
+          "grupo": "negacao",
+          "pergunta": "Qual bebida eu pedi de fato?",
+          "esperado": "leite",
+          "resultado": null
+        },
+        {
+          "id": "teste-ligacao-8",
+          "grupo": "ligacao",
+          "pergunta": "Que objeto foi retirado por Zunara?",
+          "esperado": "frasco",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-15",
+          "grupo": "nome",
+          "pergunta": "Lembra como eu costumo chamar o gato?",
+          "esperado": "Yarê",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-71",
+          "grupo": "tempo",
+          "pergunta": "O que combinamos fazer hoje?",
+          "esperado": "pesquisa",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-70",
+          "grupo": "nome",
+          "pergunta": "Me diz o nome que dei pro barco.",
+          "esperado": "Ana Luz",
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-20",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": "café"
+        },
+        {
+          "id": "teste-nome-35",
+          "grupo": "nome",
+          "pergunta": "Qual foi o nome escolhido para o gato?",
+          "esperado": "Solano",
+          "resultado": null
+        }
+      ],
+      "tempoMs": 3284.3936270000004
+    },
+    "vinculo": {
+      "total": 586,
+      "acertos": 252,
+      "emitidas": 251,
+      "errosEmitidos": 83,
+      "posicaoDistante": {
+        "total": 231,
+        "acertos": 99
+      },
+      "grupos": {
+        "ausencia": {
+          "total": 84,
+          "acertos": 84,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "nome": {
+          "total": 84,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "negacao": {
+          "total": 83,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "ligacao": {
+          "total": 84,
+          "acertos": 56,
+          "emitidas": 56,
+          "erradasEmitidas": 0
+        },
+        "tempo": {
+          "total": 83,
+          "acertos": 0,
+          "emitidas": 55,
+          "erradasEmitidas": 55
+        },
+        "posse": {
+          "total": 84,
+          "acertos": 56,
+          "emitidas": 84,
+          "erradasEmitidas": 28
+        },
+        "correcao": {
+          "total": 84,
+          "acertos": 56,
+          "emitidas": 56,
+          "erradasEmitidas": 0
+        }
+      },
+      "amostrasCertas": [
+        {
+          "id": "teste-ausencia-14",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-40",
+          "grupo": "ausencia",
+          "pergunta": "Dá uma ideia de sobremesa.",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-38",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-41",
+          "grupo": "ausencia",
+          "pergunta": "Voltei exausta da rua hoje.",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-20",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ligacao-78",
+          "grupo": "ligacao",
+          "pergunta": "Qual item ficou a cargo de Zunara?",
+          "esperado": "quadro",
+          "resultado": "quadro"
+        },
+        {
+          "id": "teste-ligacao-79",
+          "grupo": "ligacao",
+          "pergunta": "quem recolheu envelope?",
+          "esperado": "Ubaldo",
+          "resultado": "Ubaldo"
+        },
+        {
+          "id": "teste-ausencia-28",
+          "grupo": "ausencia",
+          "pergunta": "Dá uma ideia de sobremesa.",
+          "esperado": null,
+          "resultado": null
+        }
+      ],
+      "amostrasFalhas": [
+        {
+          "id": "teste-nome-40",
+          "grupo": "nome",
+          "pergunta": "Me diz o nome que dei pro robô.",
+          "esperado": "Yarê",
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-55",
+          "grupo": "negacao",
+          "pergunta": "Qual bebida eu pedi de fato?",
+          "esperado": "leite",
+          "resultado": null
+        },
+        {
+          "id": "teste-ligacao-8",
+          "grupo": "ligacao",
+          "pergunta": "Que objeto foi retirado por Zunara?",
+          "esperado": "frasco",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-15",
+          "grupo": "nome",
+          "pergunta": "Lembra como eu costumo chamar o gato?",
+          "esperado": "Yarê",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-71",
+          "grupo": "tempo",
+          "pergunta": "O que combinamos fazer hoje?",
+          "esperado": "pesquisa",
+          "resultado": "hoje combinamos pesquisa"
+        },
+        {
+          "id": "teste-nome-70",
+          "grupo": "nome",
+          "pergunta": "Me diz o nome que dei pro barco.",
+          "esperado": "Ana Luz",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-73",
+          "grupo": "tempo",
+          "pergunta": "O que houve antes do resto?",
+          "esperado": "passeio",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-35",
+          "grupo": "nome",
+          "pergunta": "Qual foi o nome escolhido para o gato?",
+          "esperado": "Solano",
+          "resultado": null
+        }
+      ],
+      "tempoMs": 17.650620999999774
+    },
+    "2.2-integracao-verificavel": {
+      "total": 586,
+      "acertos": 252,
+      "emitidas": 251,
+      "errosEmitidos": 83,
+      "posicaoDistante": {
+        "total": 231,
+        "acertos": 99
+      },
+      "grupos": {
+        "ausencia": {
+          "total": 84,
+          "acertos": 84,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "nome": {
+          "total": 84,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "negacao": {
+          "total": 83,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "ligacao": {
+          "total": 84,
+          "acertos": 56,
+          "emitidas": 56,
+          "erradasEmitidas": 0
+        },
+        "tempo": {
+          "total": 83,
+          "acertos": 0,
+          "emitidas": 55,
+          "erradasEmitidas": 55
+        },
+        "posse": {
+          "total": 84,
+          "acertos": 56,
+          "emitidas": 84,
+          "erradasEmitidas": 28
+        },
+        "correcao": {
+          "total": 84,
+          "acertos": 56,
+          "emitidas": 56,
+          "erradasEmitidas": 0
+        }
+      },
+      "amostrasCertas": [
+        {
+          "id": "teste-ausencia-14",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-40",
+          "grupo": "ausencia",
+          "pergunta": "Dá uma ideia de sobremesa.",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-38",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-41",
+          "grupo": "ausencia",
+          "pergunta": "Voltei exausta da rua hoje.",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-20",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ligacao-78",
+          "grupo": "ligacao",
+          "pergunta": "Qual item ficou a cargo de Zunara?",
+          "esperado": "quadro",
+          "resultado": "quadro"
+        },
+        {
+          "id": "teste-ligacao-79",
+          "grupo": "ligacao",
+          "pergunta": "quem recolheu envelope?",
+          "esperado": "Ubaldo",
+          "resultado": "Ubaldo"
+        },
+        {
+          "id": "teste-ausencia-28",
+          "grupo": "ausencia",
+          "pergunta": "Dá uma ideia de sobremesa.",
+          "esperado": null,
+          "resultado": null
+        }
+      ],
+      "amostrasFalhas": [
+        {
+          "id": "teste-nome-40",
+          "grupo": "nome",
+          "pergunta": "Me diz o nome que dei pro robô.",
+          "esperado": "Yarê",
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-55",
+          "grupo": "negacao",
+          "pergunta": "Qual bebida eu pedi de fato?",
+          "esperado": "leite",
+          "resultado": null
+        },
+        {
+          "id": "teste-ligacao-8",
+          "grupo": "ligacao",
+          "pergunta": "Que objeto foi retirado por Zunara?",
+          "esperado": "frasco",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-15",
+          "grupo": "nome",
+          "pergunta": "Lembra como eu costumo chamar o gato?",
+          "esperado": "Yarê",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-71",
+          "grupo": "tempo",
+          "pergunta": "O que combinamos fazer hoje?",
+          "esperado": "pesquisa",
+          "resultado": "hoje combinamos pesquisa"
+        },
+        {
+          "id": "teste-nome-70",
+          "grupo": "nome",
+          "pergunta": "Me diz o nome que dei pro barco.",
+          "esperado": "Ana Luz",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-73",
+          "grupo": "tempo",
+          "pergunta": "O que houve antes do resto?",
+          "esperado": "passeio",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-35",
+          "grupo": "nome",
+          "pergunta": "Qual foi o nome escolhido para o gato?",
+          "esperado": "Solano",
+          "resultado": null
+        }
+      ],
+      "tempoMs": 5380.362958
+    },
+    "2.1": {
+      "total": 586,
+      "acertos": 84,
+      "emitidas": 0,
+      "errosEmitidos": 0,
+      "posicaoDistante": {
+        "total": 231,
+        "acertos": 33
+      },
+      "grupos": {
+        "ausencia": {
+          "total": 84,
+          "acertos": 84,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "nome": {
+          "total": 84,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "negacao": {
+          "total": 83,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "ligacao": {
+          "total": 84,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "tempo": {
+          "total": 83,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "posse": {
+          "total": 84,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "correcao": {
+          "total": 84,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        }
+      },
+      "amostrasCertas": [
+        {
+          "id": "teste-ausencia-14",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-40",
+          "grupo": "ausencia",
+          "pergunta": "Dá uma ideia de sobremesa.",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-38",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-41",
+          "grupo": "ausencia",
+          "pergunta": "Voltei exausta da rua hoje.",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-20",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-28",
+          "grupo": "ausencia",
+          "pergunta": "Dá uma ideia de sobremesa.",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-63",
+          "grupo": "ausencia",
+          "pergunta": "O cachorro pesa quantos quilos?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-44",
+          "grupo": "ausencia",
+          "pergunta": "qual onibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        }
+      ],
+      "amostrasFalhas": [
+        {
+          "id": "teste-nome-40",
+          "grupo": "nome",
+          "pergunta": "Me diz o nome que dei pro robô.",
+          "esperado": "Yarê",
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-55",
+          "grupo": "negacao",
+          "pergunta": "Qual bebida eu pedi de fato?",
+          "esperado": "leite",
+          "resultado": null
+        },
+        {
+          "id": "teste-ligacao-8",
+          "grupo": "ligacao",
+          "pergunta": "Que objeto foi retirado por Zunara?",
+          "esperado": "frasco",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-15",
+          "grupo": "nome",
+          "pergunta": "Lembra como eu costumo chamar o gato?",
+          "esperado": "Yarê",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-71",
+          "grupo": "tempo",
+          "pergunta": "O que combinamos fazer hoje?",
+          "esperado": "pesquisa",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-70",
+          "grupo": "nome",
+          "pergunta": "Me diz o nome que dei pro barco.",
+          "esperado": "Ana Luz",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-73",
+          "grupo": "tempo",
+          "pergunta": "O que houve antes do resto?",
+          "esperado": "passeio",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-35",
+          "grupo": "nome",
+          "pergunta": "Qual foi o nome escolhido para o gato?",
+          "esperado": "Solano",
+          "resultado": null
+        }
+      ],
+      "tempoMs": 5117.504232000001
+    },
+    "2.0": {
+      "total": 586,
+      "acertos": 84,
+      "emitidas": 0,
+      "errosEmitidos": 0,
+      "posicaoDistante": {
+        "total": 231,
+        "acertos": 33
+      },
+      "grupos": {
+        "ausencia": {
+          "total": 84,
+          "acertos": 84,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "nome": {
+          "total": 84,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "negacao": {
+          "total": 83,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "ligacao": {
+          "total": 84,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "tempo": {
+          "total": 83,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "posse": {
+          "total": 84,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "correcao": {
+          "total": 84,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        }
+      },
+      "amostrasCertas": [
+        {
+          "id": "teste-ausencia-14",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-40",
+          "grupo": "ausencia",
+          "pergunta": "Dá uma ideia de sobremesa.",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-38",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-41",
+          "grupo": "ausencia",
+          "pergunta": "Voltei exausta da rua hoje.",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-20",
+          "grupo": "ausencia",
+          "pergunta": "Qual ônibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-28",
+          "grupo": "ausencia",
+          "pergunta": "Dá uma ideia de sobremesa.",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-63",
+          "grupo": "ausencia",
+          "pergunta": "O cachorro pesa quantos quilos?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-44",
+          "grupo": "ausencia",
+          "pergunta": "qual onibus eu peguei?",
+          "esperado": null,
+          "resultado": null
+        }
+      ],
+      "amostrasFalhas": [
+        {
+          "id": "teste-nome-40",
+          "grupo": "nome",
+          "pergunta": "Me diz o nome que dei pro robô.",
+          "esperado": "Yarê",
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-55",
+          "grupo": "negacao",
+          "pergunta": "Qual bebida eu pedi de fato?",
+          "esperado": "leite",
+          "resultado": null
+        },
+        {
+          "id": "teste-ligacao-8",
+          "grupo": "ligacao",
+          "pergunta": "Que objeto foi retirado por Zunara?",
+          "esperado": "frasco",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-15",
+          "grupo": "nome",
+          "pergunta": "Lembra como eu costumo chamar o gato?",
+          "esperado": "Yarê",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-71",
+          "grupo": "tempo",
+          "pergunta": "O que combinamos fazer hoje?",
+          "esperado": "pesquisa",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-70",
+          "grupo": "nome",
+          "pergunta": "Me diz o nome que dei pro barco.",
+          "esperado": "Ana Luz",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-73",
+          "grupo": "tempo",
+          "pergunta": "O que houve antes do resto?",
+          "esperado": "passeio",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-35",
+          "grupo": "nome",
+          "pergunta": "Qual foi o nome escolhido para o gato?",
+          "esperado": "Solano",
+          "resultado": null
+        }
+      ],
+      "tempoMs": 5049.896768000002
+    }
+  },
+  "linguagem": {
+    "leve": [
+      {
+        "grupo": "relato",
+        "entrada": "voltei moído do trampo",
+        "saida": "Parece que o trabalho te deixou sem energia. Como foi o dia?",
+        "origem": "intencao-neural",
+        "tempoMs": 42.31703800000105,
+        "detalhes": [
+          "Geração descartada: O texto ignora o cansaço relatado.",
+          "Encoder próprio · cansaco · cosseno 0.50 · margem 0.15."
+        ]
+      },
+      {
+        "grupo": "relato",
+        "entrada": "Tô só o pó depois desse dia",
+        "saida": "Parece que você está sem energia. Prefere falar sobre o que aconteceu ou fazer uma pausa?",
+        "origem": "intencao-neural",
+        "tempoMs": 37.84594199999992,
+        "detalhes": [
+          "Geração descartada: O texto ignora o cansaço relatado.",
+          "Encoder próprio · cansaco · cosseno 0.76 · margem 0.30."
+        ]
+      },
+      {
+        "grupo": "relato",
+        "entrada": "Fiquei sem bateria depois de descarregar as caixas.",
+        "saida": "Ainda não entendi bem essa mensagem. Você pode explicar de outro jeito?",
+        "origem": "desconhecido",
+        "tempoMs": 39.72845000000234,
+        "detalhes": [
+          "Geração descartada: Sem relação clara com a mensagem.",
+          "Encoder próprio · assunto · cosseno 0.67 · margem 0.17."
+        ]
+      },
+      {
+        "grupo": "relato",
+        "entrada": "Tá difícil manter o olho aberto depois do expediente.",
+        "saida": "Parece que o trabalho te deixou sem energia. Como foi o dia?",
+        "origem": "intencao-neural",
+        "tempoMs": 48.72704900000099,
+        "detalhes": [
+          "Geração descartada: O texto ignora o cansaço relatado.",
+          "Encoder próprio · cansaco · cosseno 0.59 · margem 0.14."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Invente um conto sobre uma bicicleta sem freio.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 66.2777079999978,
+        "detalhes": [
+          "Geração descartada: Continuação curta demais."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Invente uma história sobre uma bússola dourada.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 50.206255999997666,
+        "detalhes": [
+          "Geração descartada: Continuação curta demais."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Invente um conto sobre um rio que muda de curso.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 66.29140799999732,
+        "detalhes": [
+          "Geração descartada: Continuação curta demais."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Crie uma história sobre uma canoa esquecida na ilha.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 69.50236799999766,
+        "detalhes": [
+          "Geração descartada: Continuação curta demais."
+        ]
+      }
+    ],
+    "micro": [
+      {
+        "grupo": "relato",
+        "entrada": "voltei moído do trampo",
+        "saida": "Parece que o trabalho te deixou sem energia. Como foi o dia?",
+        "origem": "intencao-neural",
+        "tempoMs": 177.6633260000017,
+        "detalhes": [
+          "Geração descartada: O texto ignora o cansaço relatado.",
+          "Encoder próprio · cansaco · cosseno 0.50 · margem 0.15."
+        ]
+      },
+      {
+        "grupo": "relato",
+        "entrada": "Tô só o pó depois desse dia",
+        "saida": "Parece que você está sem energia. Prefere falar sobre o que aconteceu ou fazer uma pausa?",
+        "origem": "intencao-neural",
+        "tempoMs": 247.68935599999895,
+        "detalhes": [
+          "Geração descartada: O texto ignora o cansaço relatado.",
+          "Encoder próprio · cansaco · cosseno 0.76 · margem 0.30."
+        ]
+      },
+      {
+        "grupo": "relato",
+        "entrada": "Fiquei sem bateria depois de descarregar as caixas.",
+        "saida": "Ainda não entendi bem essa mensagem. Você pode explicar de outro jeito?",
+        "origem": "desconhecido",
+        "tempoMs": 212.33042799999748,
+        "detalhes": [
+          "Geração descartada: Sem relação clara com a mensagem.",
+          "Encoder próprio · assunto · cosseno 0.67 · margem 0.17."
+        ]
+      },
+      {
+        "grupo": "relato",
+        "entrada": "Tá difícil manter o olho aberto depois do expediente.",
+        "saida": "Parece que o trabalho te deixou sem energia. Como foi o dia?",
+        "origem": "intencao-neural",
+        "tempoMs": 191.28035699999964,
+        "detalhes": [
+          "Geração descartada: O texto ignora o cansaço relatado.",
+          "Encoder próprio · cansaco · cosseno 0.59 · margem 0.14."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Invente um conto sobre uma bicicleta sem freio.",
+        "saida": "A bicicleta sem freio da rotina. Você prefere algo cotidiano ou fantástico?",
+        "origem": "ayni-lm",
+        "tempoMs": 217.25810600000113,
+        "detalhes": [
+          "AYNI-LM Micro · pesos próprios · 19 tokens gerados.",
+          "Contexto utilizado: 30 tokens em 0 turnos anteriores.",
+          "Inferência: 168.9 tokens/s.",
+          "O texto gerado permanece no histórico como hipótese linguística.",
+          "Continuação neural a partir de um trecho do assunto solicitado."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Invente uma história sobre uma bússola dourada.",
+        "saida": "A bússola dourada de um grande começo possível, e o que já foi verificado?",
+        "origem": "ayni-lm",
+        "tempoMs": 184.89908900000228,
+        "detalhes": [
+          "AYNI-LM Micro · pesos próprios · 17 tokens gerados.",
+          "Contexto utilizado: 25 tokens em 0 turnos anteriores.",
+          "Inferência: 171.2 tokens/s.",
+          "O texto gerado permanece no histórico como hipótese linguística.",
+          "Continuação neural a partir de um trecho do assunto solicitado."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Invente um conto sobre um rio que muda de curso.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 321.02699500000017,
+        "detalhes": [
+          "Geração descartada: Continuação curta demais."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Crie uma história sobre uma canoa esquecida na ilha.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 238.9908429999996,
+        "detalhes": [
+          "Geração descartada: Continuação curta demais."
+        ]
+      }
+    ]
+  },
+  "rssAoFinalBytes": 232898560
+}

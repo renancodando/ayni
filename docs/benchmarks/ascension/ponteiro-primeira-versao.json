@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "id": "ayni-ponteiro-contextual-pt-v1",
+  "format": "AYNIPTR1",
+  "precision": "fp32",
+  "config": {
+    "vocab": 4096,
+    "dim": 32,
+    "hidden": 48,
+    "spans": 3,
+    "features": 10,
+    "context": 384,
+    "turns": 20
+  },
+  "parameters": 159764,
+  "limiar": 0.95,
+  "weights": {
+    "file": "pesos.bin",
+    "bytes": 639064,
+    "sha256": "98744df91eefbde57cef86e4ca28610ceb3e1aaa7ad8a49805eb94197c1d6db3"
+  },
+  "validacao": {
+    "total": 515,
+    "acertos": 118,
+    "selecionados": 53,
+    "selecionadosCorretos": 46,
+    "grupos": {
+      "ausencia": {
+        "total": 74,
+        "acertos": 72,
+        "selecionados": 2,
+        "selecionadosCorretos": 0
+      },
+      "tempo": {
+        "total": 74,
+        "acertos": 17,
+        "selecionados": 17,
+        "selecionadosCorretos": 17
+      },
+      "posse": {
+        "total": 74,
+        "acertos": 4,
+        "selecionados": 8,
+        "selecionadosCorretos": 4
+      },
+      "nome": {
+        "total": 74,
+        "acertos": 15,
+        "selecionados": 15,
+        "selecionadosCorretos": 15
+      },
+      "ligacao": {
+        "total": 74,
+        "acertos": 0,
+        "selecionados": 1,
+        "selecionadosCorretos": 0
+      },
+      "negacao": {
+        "total": 74,
+        "acertos": 9,
+        "selecionados": 9,
+        "selecionadosCorretos": 9
+      },
+      "correcao": {
+        "total": 71,
+        "acertos": 1,
+        "selecionados": 1,
+        "selecionadosCorretos": 1
+      }
+    },
+    "posicao": {
+      "inicio": {
+        "total": 134,
+        "acertos": 18,
+        "selecionados": 18,
+        "selecionadosCorretos": 18
+      },
+      "fim": {
+        "total": 210,
+        "acertos": 19,
+        "selecionados": 24,
+        "selecionadosCorretos": 19
+      },
+      "meio": {
+        "total": 97,
+        "acertos": 9,
+        "selecionados": 9,
+        "selecionadosCorretos": 9
+      }
+    },
+    "turnos": {
+      "1–4": {
+        "total": 177,
+        "acertos": 30,
+        "selecionados": 34,
+        "selecionadosCorretos": 30
+      },
+      "9–14": {
+        "total": 174,
+        "acertos": 7,
+        "selecionados": 7,
+        "selecionadosCorretos": 7
+      },
+      "5–8": {
+        "total": 90,
+        "acertos": 9,
+        "selecionados": 10,
+        "selecionadosCorretos": 9
+      }
+    },
+    "brierTop1": 0.3180773197865005,
+    "eceTop1": 0.3343179294061892,
+    "perda": 4.6927946572164885
+  },
+  "treinamento": {
+    "contrato": {
+      "seed": 1209,
+      "passos": 1600,
+      "batch": 24,
+      "threads": 1,
+      "treino": "03f6eab9395585250780e1060aaf13eb72cfdbe5aca59c07f6811980b09b3d0b",
+      "validacao": "551ac790ed1692bb7a0d1ef2e7bbb03b827a4d85ebcec30dc604cc6526887d5f"
+    },
+    "curva": [
+      {
+        "passo": 160,
+        "perda": 0.04570365324616432,
+        "validacao": 4.6927946572164885,
+        "acertos": 118,
+        "total": 515,
+        "gradiente": 0.14381933212280273,
+        "limiarCandidato": 0.95
+      },
+      {
+        "passo": 320,
+        "perda": 0.004322505090385675,
+        "validacao": 5.356387248548489,
+        "acertos": 114,
+        "total": 515,
+        "gradiente": 0.026974748820066452,
+        "limiarCandidato": 0.95
+      },
+      {
+        "passo": 480,
+        "perda": 0.05885278061032295,
+        "validacao": 6.042135375680275,
+        "acertos": 108,
+        "total": 515,
+        "gradiente": 0.2029252052307129,
+        "limiarCandidato": 0.95
+      },
+      {
+        "passo": 640,
+        "perda": 0.04321696236729622,
+        "validacao": 5.878616997802141,
+        "acertos": 109,
+        "total": 515,
+        "gradiente": 0.09634224325418472,
+        "limiarCandidato": 0.95
+      },
+      {
+        "passo": 800,
+        "perda": 0.00449287798255682,
+        "validacao": 5.013729238047183,
+        "acertos": 89,
+        "total": 515,
+        "gradiente": 0.06509508192539215,
+        "limiarCandidato": 0.95
+      },
+      {
+        "passo": 960,
+        "perda": 0.054908961057662964,
+        "validacao": 5.403618447757462,
+        "acertos": 98,
+        "total": 515,
+        "gradiente": 0.13688644766807556,
+        "limiarCandidato": 0.95
+      },
+      {
+        "passo": 1120,
+        "perda": 0.0001821165205910802,
+        "validacao": 5.36520386297726,
+        "acertos": 105,
+        "total": 515,
+        "gradiente": 0.0016235674265772104,
+        "limiarCandidato": 0.95
+      },
+      {
+        "passo": 1280,
+        "perda": 0.00889366865158081,
+        "validacao": 5.552307538152898,
+        "acertos": 108,
+        "total": 515,
+        "gradiente": 0.06458229571580887,
+        "limiarCandidato": 0.95
+      },
+      {
+        "passo": 1440,
+        "perda": 0.0001311775849899277,
+        "validacao": 5.4210551141535195,
+        "acertos": 110,
+        "total": 515,
+        "gradiente": 0.0010361577151343226,
+        "limiarCandidato": 0.95
+      },
+      {
+        "passo": 1600,
+        "perda": 0.006543799769133329,
+        "validacao": 5.390907526479184,
+        "acertos": 111,
+        "total": 515,
+        "gradiente": 0.10329827666282654,
+        "limiarCandidato": 0.95
+      }
+    ],
+    "registrosTreino": 6427,
+    "registrosValidacao": 515,
+    "checkpoint": 160,
+    "palavrasProcessadas": 156997,
+    "paramsTreinaveis": 159764,
+    "paramsAlterados": 159732,
+    "data": "2026-12-04T14:44:19.233863+00:00",
+    "tempoS": 12.273084834999963,
+    "torch": "2.9.1+cpu",
+    "hardware": "x86_64",
+    "rssPicoKiB": 571336
+  }
+}

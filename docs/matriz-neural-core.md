@@ -1,5 +1,7 @@
 # Matriz de implementação · Gênese Neural Core 2.1.0-alpha.1
 
+Os resultados desta página são da 2.1. A continuação está na [matriz Cognitive Ascension](matriz-ascension.md).
+
 Os identificadores acompanham a especificação 2.1. Os estados valem para o recorte explícito de cada linha. **Testado** indica execução no ambiente registrado. **Experimental** indica evidência limitada ao conjunto ou domínio descrito. **Pendente** indica trabalho restante. A auditoria da 2.0 e a documentação histórica identificam os componentes preservados. [Auditoria](auditoria-neural-core.md) · [Matriz 2.0](matriz-genese.md)
 
 | Seção | Capacidade e estado | Arquivos, algoritmo e dependências | Evidência e próximas ações |

@@ -1,4 +1,4 @@
-# Ayni 2.1.0-alpha.1 · Gênese Neural Core
+# Ayni 2.2.0-alpha.1 · Cognitive Ascension
 
 Plataforma experimental de IA local, desenvolvida por **RNCWEB — Renan Pereira Fabres**. O Ayni combina os Transformers próprios Leve e Micro com memória, raciocínio verificável e aprendizado local. O navegador mantém ensinamentos, experiências, relações, pesos pessoais e configurações no IndexedDB. A inferência própria funciona sem conta nem API. [Aplicação](https://ayni-indol.vercel.app/#conversa)
 
@@ -16,15 +16,15 @@ Abra `http://localhost:3000/#conversa`. Use HTTPS ou localhost para verificaçã
 
 ## Usar
 
-- **Conversa** prioriza resultados verificados. Experimente «oi ayni, td bm?», «Resolva 7x − 2 = 0» ou ensine «Thor é um cachorro» e confirme. **Evidências e execução** identifica o que produziu cada resposta.
-- **AYNI-LM** seleciona Leve ou Micro. Carregue os pesos pelo painel para preparar o uso offline. A geração orientada atende intenções sociais reconhecidas e certos pedidos criativos, como «Invente um conto sobre uma bicicleta». O modo aberto amplia a experimentação. A qualidade de diálogo e o uso de contexto permanecem limitados. O painel legado WebLLM/Qwen exige carregamento explícito e roda isolado do chat.
+- **Conversa** prioriza resultados verificados. Experimente «Meu cachorro se chama Thor», «Meu gato se chama Loki» e «Qual é o nome do meu cachorro?». **Evidências e execução** mostra o trecho recuperado e sua origem. Ensinar uma definição para a memória de conhecimentos continua exigindo confirmação.
+- **AYNI-LM** seleciona Leve ou Micro. Carregue os pesos pelo painel para preparar o uso offline. Ambos receberam continuação de pré-treino em português contemporâneo. Mensagens desconhecidas podem chegar ao encoder e ao Transformer. O sistema rejeita candidatos desconectados, e a criação narrativa ainda está limitada. O painel legado WebLLM/Qwen exige carregamento explícito e roda isolado do chat.
 - **Laboratório** inspeciona e treina as redes existentes. O ensaio STDP compara a atividade da rede de impulsos com sinapses fixas. O painel **AYNI-LM** mostra a atenção e a taxa medidas em uma amostra de geração.
 - **Mundo virtual** mantém o Q-learning anterior e adiciona um preditor neural, planos verificados no simulador e uma investigação de três ensaios que pode ser pausada e retomada.
 - **Habilidades** sintetiza procedimentos de lista numérica usando divisões distintas de treino, validação e teste. Combine um filtro ou ordenação com uma versão já aprovada de uma habilidade.
-- **Consolidação** revisa a memória e treina candidatos da GRU em segundo plano. Ative a ociosidade e autorize a promoção separadamente. Candidatos aprovados podem substituir os pesos ativos e têm restauração pelo painel.
+- **Consolidação** revisa a memória e avalia candidatos da GRU. Uma autorização independente permite ajustar coeficientes de saída do AYNI-LM com pares confirmados do motor de diálogo. O painel mede validação e retenção, registra a promoção e permite revertê-la.
 - **Documentos** indexa texto UTF-8 no Worker da sessão e cita arquivo e linha. **AYNI-Vision** classifica PNGs de círculos, quadrados e triângulos no domínio experimental. Você pode confirmar a observação e salvá-la no cérebro.
 
-Em **Dados locais**, exporte um backup antes de mudar de origem, navegador ou versão. O backup tem integridade SHA-256 e aceita JSON bruto da 1.0 e backups da 2.0 alpha. Em **Memória**, as cópias anteriores permitem recuperação. Reiniciar o cérebro elimina também as cópias locais. Gerencie os pesos distribuídos no painel AYNI-LM.
+Em **Dados locais**, exporte um backup antes de mudar de origem, navegador ou versão. O backup tem integridade SHA-256 e aceita JSON bruto da 1.0 e backups das alphas anteriores. Em **Memória**, as cópias anteriores permitem recuperação. Reiniciar o cérebro elimina também as cópias locais. Gerencie os pesos distribuídos no painel AYNI-LM.
 
 ## Verificação
 
@@ -34,6 +34,6 @@ npm run test:e2e
 npm run benchmark:neural
 ```
 
-A suíte de navegador usa Chromium via Playwright Core. Informe `AYNI_CHROMIUM=/caminho/do/chromium` quando necessário. A suíte padrão desativa a rede depois de preparar o cache do aplicativo e dos modelos próprios. A reprodução do treinamento e a comparação com uma cópia da versão anterior estão documentadas. [Model card](docs/ayni-lm-model-card.md) · [Relatório técnico](docs/neural-core.md)
+A suíte de navegador usa Chromium via Playwright Core. Informe `AYNI_CHROMIUM=/caminho/do/chromium` quando necessário. A suíte desativa a rede depois de preparar o cache dos modelos próprios. As condições de comparação, a proveniência e os comandos de reprodução estão documentados. [Treinamento](docs/treino-ascension.md) · [Relatório técnico](docs/ascension.md)
 
-As evidências e pendências de cada etapa estão na matriz. O changelog e a documentação histórica descrevem as funções preservadas. [Matriz](docs/matriz-neural-core.md) · [Auditoria](docs/auditoria-neural-core.md) · [Changelog](CHANGELOG.md) · [Histórico](docs/versoes-ate-1.0.md)
+As evidências e pendências de cada etapa estão na matriz. [Matriz](docs/matriz-ascension.md) · [Auditoria](docs/auditoria-ascension.md) · [Changelog](CHANGELOG.md) · [Histórico](docs/versoes-ate-1.0.md)

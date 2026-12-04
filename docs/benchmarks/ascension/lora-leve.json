@@ -1,0 +1,152 @@
+{
+  "artefato": {
+    "version": 1,
+    "format": "AYNILOR1",
+    "rank": 16,
+    "baseSha256": "52a328973cc6e4567f090df76e69e9dcc0ac162255e4849c574801b0fad24787",
+    "parameters": 26112,
+    "weights": {
+      "file": "estilo.bin",
+      "bytes": 104456,
+      "sha256": "ec9dbfdb38246cc04b505c2b9899a50e4dfc071998d67e82b976a9a4b81d1b85"
+    }
+  },
+  "perfil": "leve",
+  "seed": 4087,
+  "passo": 40,
+  "parametrosAlterados": 26112,
+  "posicoesProcessadas": 5760,
+  "congelados": 479904,
+  "medidas": {
+    "validacao": {
+      "narrativa": {
+        "posicoes": 185,
+        "perdaOriginal": 4.104994773864746,
+        "perdaAdaptada": 4.097223281860352,
+        "pplOriginal": 60.642427621248984,
+        "pplAdaptada": 60.17297202782977
+      },
+      "relato": {
+        "posicoes": 93,
+        "perdaOriginal": 3.7409913539886475,
+        "perdaAdaptada": 4.2219085693359375,
+        "pplOriginal": 42.13974486888748,
+        "pplAdaptada": 68.16345490086024
+      }
+    },
+    "teste": {
+      "narrativa": {
+        "posicoes": 181,
+        "perdaOriginal": 4.288087844848633,
+        "perdaAdaptada": 4.236741065979004,
+        "pplOriginal": 72.82707860104185,
+        "pplAdaptada": 69.18202440729274
+      },
+      "relato": {
+        "posicoes": 98,
+        "perdaOriginal": 4.064122200012207,
+        "perdaAdaptada": 4.762793064117432,
+        "pplOriginal": 58.21378602750752,
+        "pplAdaptada": 117.0724605593158
+      }
+    }
+  },
+  "curva": [
+    {
+      "passo": 40,
+      "perdaTreino": 3.09570574760437,
+      "validacao": {
+        "posicoes": 278,
+        "perdaOriginal": 3.983224630355835,
+        "perdaAdaptada": 4.13893461227417,
+        "pplOriginal": 53.68988542143991,
+        "pplAdaptada": 62.73594772363082
+      }
+    },
+    {
+      "passo": 80,
+      "perdaTreino": 2.3686304092407227,
+      "validacao": {
+        "posicoes": 278,
+        "perdaOriginal": 3.983224630355835,
+        "perdaAdaptada": 4.590521335601807,
+        "pplOriginal": 53.68988542143991,
+        "pplAdaptada": 98.54579220223619
+      }
+    },
+    {
+      "passo": 120,
+      "perdaTreino": 2.179823637008667,
+      "validacao": {
+        "posicoes": 278,
+        "perdaOriginal": 3.983224630355835,
+        "perdaAdaptada": 4.870793342590332,
+        "pplOriginal": 53.68988542143991,
+        "pplAdaptada": 130.42434705259305
+      }
+    },
+    {
+      "passo": 160,
+      "perdaTreino": 2.0067734718322754,
+      "validacao": {
+        "posicoes": 278,
+        "perdaOriginal": 3.983224630355835,
+        "perdaAdaptada": 5.2118821144104,
+        "pplOriginal": 53.68988542143991,
+        "pplAdaptada": 183.43898665469516
+      }
+    },
+    {
+      "passo": 200,
+      "perdaTreino": 1.8458380699157715,
+      "validacao": {
+        "posicoes": 278,
+        "perdaOriginal": 3.983224630355835,
+        "perdaAdaptada": 5.308542728424072,
+        "pplOriginal": 53.68988542143991,
+        "pplAdaptada": 202.0555639071681
+      }
+    },
+    {
+      "passo": 240,
+      "perdaTreino": 1.6820826530456543,
+      "validacao": {
+        "posicoes": 278,
+        "perdaOriginal": 3.983224630355835,
+        "perdaAdaptada": 5.541299819946289,
+        "pplOriginal": 53.68988542143991,
+        "pplAdaptada": 255.00925023867924
+      }
+    },
+    {
+      "passo": 280,
+      "perdaTreino": 1.5982416868209839,
+      "validacao": {
+        "posicoes": 278,
+        "perdaOriginal": 3.983224630355835,
+        "perdaAdaptada": 5.617682456970215,
+        "pplOriginal": 53.68988542143991,
+        "pplAdaptada": 275.2507380473734
+      }
+    },
+    {
+      "passo": 320,
+      "perdaTreino": 1.4743245840072632,
+      "validacao": {
+        "posicoes": 278,
+        "perdaOriginal": 3.983224630355835,
+        "perdaAdaptada": 5.669559478759766,
+        "pplOriginal": 53.68988542143991,
+        "pplAdaptada": 289.9067961567022
+      }
+    }
+  ],
+  "casos": {
+    "treino": 99,
+    "validacao": 6,
+    "teste": 6
+  },
+  "tempoS": 0.6520312669999839,
+  "rssPicoKiB": 362180,
+  "data": "2026-12-04T15:03:44.102223+00:00"
+}

@@ -1,0 +1,1045 @@
+{
+  "versao": "ascension/1",
+  "data": "2026-12-04T18:01:50.400Z",
+  "sha256Casos": "70f19de1de2a92256eb1c761aab96421831eb06a8fbec4f6c07cfba39c113f2f",
+  "metodo": "Contexto pontuado por igualdade do trecho após caixa e acentos, ou por abstenção quando não há alvo. Casos de linguagem são amostras públicas para inspeção, sem escore de naturalidade. Nenhuma rede foi consultada.",
+  "ambiente": {
+    "node": "v24.22.3",
+    "os": "linux",
+    "arquitetura": "x64",
+    "cpus": 2,
+    "cpu": "AMD EPYC 9V45 96-Core Processor"
+  },
+  "contexto": {
+    "ponteiro": {
+      "total": 294,
+      "acertos": 82,
+      "emitidas": 105,
+      "errosEmitidos": 52,
+      "posicaoDistante": {
+        "total": 112,
+        "acertos": 32
+      },
+      "grupos": {
+        "nome": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "tempo": {
+          "total": 42,
+          "acertos": 1,
+          "emitidas": 9,
+          "erradasEmitidas": 8
+        },
+        "negacao": {
+          "total": 42,
+          "acertos": 14,
+          "emitidas": 14,
+          "erradasEmitidas": 0
+        },
+        "correcao": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 15,
+          "erradasEmitidas": 15
+        },
+        "ligacao": {
+          "total": 42,
+          "acertos": 14,
+          "emitidas": 30,
+          "erradasEmitidas": 16
+        },
+        "posse": {
+          "total": 42,
+          "acertos": 24,
+          "emitidas": 24,
+          "erradasEmitidas": 0
+        },
+        "ausencia": {
+          "total": 42,
+          "acertos": 29,
+          "emitidas": 13,
+          "erradasEmitidas": 13
+        }
+      },
+      "amostrasCertas": [
+        {
+          "id": "teste-ligacao-14",
+          "grupo": "ligacao",
+          "pergunta": "Qual item trouxe Gema Azul?",
+          "esperado": "envelope",
+          "resultado": "envelope"
+        },
+        {
+          "id": "teste-negacao-8",
+          "grupo": "negacao",
+          "pergunta": "A bebida que eu prefiro é qual?",
+          "esperado": "cacau",
+          "resultado": "cacau"
+        },
+        {
+          "id": "teste-ligacao-2",
+          "grupo": "ligacao",
+          "pergunta": "qual item trouxe raul-norte?",
+          "esperado": "relógio",
+          "resultado": "relógio"
+        },
+        {
+          "id": "teste-ausencia-13",
+          "grupo": "ausencia",
+          "pergunta": "Quem pagou a conta do almoço?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-20",
+          "grupo": "negacao",
+          "pergunta": "A bebida que eu prefiro é qual?",
+          "esperado": "mate",
+          "resultado": "mate"
+        },
+        {
+          "id": "teste-ausencia-33",
+          "grupo": "ausencia",
+          "pergunta": "Que horas o telefone tocou?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-2",
+          "grupo": "negacao",
+          "pergunta": "a bebida que eu prefiro e qual?",
+          "esperado": "cacau",
+          "resultado": "cacau"
+        },
+        {
+          "id": "teste-negacao-23",
+          "grupo": "negacao",
+          "pergunta": "a bebida que eu prefiro e qual?",
+          "esperado": "café",
+          "resultado": "café"
+        }
+      ],
+      "amostrasFalhas": [
+        {
+          "id": "teste-nome-11",
+          "grupo": "nome",
+          "pergunta": "Qual nome fiz questão de escolher para o barco?",
+          "esperado": "Nazar",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-8",
+          "grupo": "tempo",
+          "pergunta": "Qual evento termina o dia?",
+          "esperado": "aula",
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-36",
+          "grupo": "negacao",
+          "pergunta": "Qual bebida escolhi beber?",
+          "esperado": "cacau",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-10",
+          "grupo": "nome",
+          "pergunta": "Você lembra como batizei o robô?",
+          "esperado": "Raul-Norte",
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-28",
+          "grupo": "negacao",
+          "pergunta": "De que bebida eu gosto?",
+          "esperado": "água",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-25",
+          "grupo": "tempo",
+          "pergunta": "Qual atividade fica para hoje?",
+          "esperado": "pesquisa",
+          "resultado": "aula"
+        },
+        {
+          "id": "teste-correcao-20",
+          "grupo": "correcao",
+          "pergunta": "Como ficou o destino depois da alteração?",
+          "esperado": "Santana de Parnaíba",
+          "resultado": null
+        },
+        {
+          "id": "teste-correcao-8",
+          "grupo": "correcao",
+          "pergunta": "Como ficou o destino depois da alteração?",
+          "esperado": "Barra Bonita",
+          "resultado": null
+        }
+      ],
+      "tempoMs": 1204.075406
+    },
+    "vinculo": {
+      "total": 294,
+      "acertos": 112,
+      "emitidas": 84,
+      "errosEmitidos": 14,
+      "posicaoDistante": {
+        "total": 112,
+        "acertos": 42
+      },
+      "grupos": {
+        "nome": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "tempo": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "negacao": {
+          "total": 42,
+          "acertos": 14,
+          "emitidas": 14,
+          "erradasEmitidas": 0
+        },
+        "correcao": {
+          "total": 42,
+          "acertos": 28,
+          "emitidas": 28,
+          "erradasEmitidas": 0
+        },
+        "ligacao": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 14,
+          "erradasEmitidas": 14
+        },
+        "posse": {
+          "total": 42,
+          "acertos": 28,
+          "emitidas": 28,
+          "erradasEmitidas": 0
+        },
+        "ausencia": {
+          "total": 42,
+          "acertos": 42,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        }
+      },
+      "amostrasCertas": [
+        {
+          "id": "teste-negacao-28",
+          "grupo": "negacao",
+          "pergunta": "De que bebida eu gosto?",
+          "esperado": "água",
+          "resultado": "água"
+        },
+        {
+          "id": "teste-correcao-20",
+          "grupo": "correcao",
+          "pergunta": "Como ficou o destino depois da alteração?",
+          "esperado": "Santana de Parnaíba",
+          "resultado": "Santana de Parnaíba"
+        },
+        {
+          "id": "teste-correcao-8",
+          "grupo": "correcao",
+          "pergunta": "Como ficou o destino depois da alteração?",
+          "esperado": "Barra Bonita",
+          "resultado": "Barra Bonita"
+        },
+        {
+          "id": "teste-correcao-4",
+          "grupo": "correcao",
+          "pergunta": "Onde se realizará a viagem?",
+          "esperado": "Sobral",
+          "resultado": "Sobral"
+        },
+        {
+          "id": "teste-ausencia-13",
+          "grupo": "ausencia",
+          "pergunta": "Quem pagou a conta do almoço?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-29",
+          "grupo": "ausencia",
+          "pergunta": "Quantas pessoas receberam a carta?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-correcao-31",
+          "grupo": "correcao",
+          "pergunta": "Onde se realizará a viagem?",
+          "esperado": "Santana de Parnaíba",
+          "resultado": "Santana de Parnaíba"
+        },
+        {
+          "id": "teste-ausencia-35",
+          "grupo": "ausencia",
+          "pergunta": "Quantas pessoas receberam a carta?",
+          "esperado": null,
+          "resultado": null
+        }
+      ],
+      "amostrasFalhas": [
+        {
+          "id": "teste-nome-11",
+          "grupo": "nome",
+          "pergunta": "Qual nome fiz questão de escolher para o barco?",
+          "esperado": "Nazar",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-8",
+          "grupo": "tempo",
+          "pergunta": "Qual evento termina o dia?",
+          "esperado": "aula",
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-36",
+          "grupo": "negacao",
+          "pergunta": "Qual bebida escolhi beber?",
+          "esperado": "cacau",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-10",
+          "grupo": "nome",
+          "pergunta": "Você lembra como batizei o robô?",
+          "esperado": "Raul-Norte",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-25",
+          "grupo": "tempo",
+          "pergunta": "Qual atividade fica para hoje?",
+          "esperado": "pesquisa",
+          "resultado": null
+        },
+        {
+          "id": "teste-ligacao-14",
+          "grupo": "ligacao",
+          "pergunta": "Qual item trouxe Gema Azul?",
+          "esperado": "envelope",
+          "resultado": "envelope para mim"
+        },
+        {
+          "id": "teste-tempo-16",
+          "grupo": "tempo",
+          "pergunta": "qual atividade fica para hoje?",
+          "esperado": "visita",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-22",
+          "grupo": "tempo",
+          "pergunta": "Qual atividade fica para hoje?",
+          "esperado": "passeio",
+          "resultado": null
+        }
+      ],
+      "tempoMs": 22.151420000000144
+    },
+    "2.2-integracao-verificavel": {
+      "total": 294,
+      "acertos": 112,
+      "emitidas": 84,
+      "errosEmitidos": 14,
+      "posicaoDistante": {
+        "total": 112,
+        "acertos": 42
+      },
+      "grupos": {
+        "nome": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "tempo": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "negacao": {
+          "total": 42,
+          "acertos": 14,
+          "emitidas": 14,
+          "erradasEmitidas": 0
+        },
+        "correcao": {
+          "total": 42,
+          "acertos": 28,
+          "emitidas": 28,
+          "erradasEmitidas": 0
+        },
+        "ligacao": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 14,
+          "erradasEmitidas": 14
+        },
+        "posse": {
+          "total": 42,
+          "acertos": 28,
+          "emitidas": 28,
+          "erradasEmitidas": 0
+        },
+        "ausencia": {
+          "total": 42,
+          "acertos": 42,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        }
+      },
+      "amostrasCertas": [
+        {
+          "id": "teste-negacao-28",
+          "grupo": "negacao",
+          "pergunta": "De que bebida eu gosto?",
+          "esperado": "água",
+          "resultado": "água"
+        },
+        {
+          "id": "teste-correcao-20",
+          "grupo": "correcao",
+          "pergunta": "Como ficou o destino depois da alteração?",
+          "esperado": "Santana de Parnaíba",
+          "resultado": "Santana de Parnaíba"
+        },
+        {
+          "id": "teste-correcao-8",
+          "grupo": "correcao",
+          "pergunta": "Como ficou o destino depois da alteração?",
+          "esperado": "Barra Bonita",
+          "resultado": "Barra Bonita"
+        },
+        {
+          "id": "teste-correcao-4",
+          "grupo": "correcao",
+          "pergunta": "Onde se realizará a viagem?",
+          "esperado": "Sobral",
+          "resultado": "Sobral"
+        },
+        {
+          "id": "teste-ausencia-13",
+          "grupo": "ausencia",
+          "pergunta": "Quem pagou a conta do almoço?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-29",
+          "grupo": "ausencia",
+          "pergunta": "Quantas pessoas receberam a carta?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-correcao-31",
+          "grupo": "correcao",
+          "pergunta": "Onde se realizará a viagem?",
+          "esperado": "Santana de Parnaíba",
+          "resultado": "Santana de Parnaíba"
+        },
+        {
+          "id": "teste-ausencia-35",
+          "grupo": "ausencia",
+          "pergunta": "Quantas pessoas receberam a carta?",
+          "esperado": null,
+          "resultado": null
+        }
+      ],
+      "amostrasFalhas": [
+        {
+          "id": "teste-nome-11",
+          "grupo": "nome",
+          "pergunta": "Qual nome fiz questão de escolher para o barco?",
+          "esperado": "Nazar",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-8",
+          "grupo": "tempo",
+          "pergunta": "Qual evento termina o dia?",
+          "esperado": "aula",
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-36",
+          "grupo": "negacao",
+          "pergunta": "Qual bebida escolhi beber?",
+          "esperado": "cacau",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-10",
+          "grupo": "nome",
+          "pergunta": "Você lembra como batizei o robô?",
+          "esperado": "Raul-Norte",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-25",
+          "grupo": "tempo",
+          "pergunta": "Qual atividade fica para hoje?",
+          "esperado": "pesquisa",
+          "resultado": null
+        },
+        {
+          "id": "teste-ligacao-14",
+          "grupo": "ligacao",
+          "pergunta": "Qual item trouxe Gema Azul?",
+          "esperado": "envelope",
+          "resultado": "envelope para mim"
+        },
+        {
+          "id": "teste-tempo-16",
+          "grupo": "tempo",
+          "pergunta": "qual atividade fica para hoje?",
+          "esperado": "visita",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-22",
+          "grupo": "tempo",
+          "pergunta": "Qual atividade fica para hoje?",
+          "esperado": "passeio",
+          "resultado": null
+        }
+      ],
+      "tempoMs": 2767.74967
+    },
+    "2.1": {
+      "total": 294,
+      "acertos": 42,
+      "emitidas": 0,
+      "errosEmitidos": 0,
+      "posicaoDistante": {
+        "total": 112,
+        "acertos": 16
+      },
+      "grupos": {
+        "nome": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "tempo": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "negacao": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "correcao": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "ligacao": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "posse": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "ausencia": {
+          "total": 42,
+          "acertos": 42,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        }
+      },
+      "amostrasCertas": [
+        {
+          "id": "teste-ausencia-13",
+          "grupo": "ausencia",
+          "pergunta": "Quem pagou a conta do almoço?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-29",
+          "grupo": "ausencia",
+          "pergunta": "Quantas pessoas receberam a carta?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-35",
+          "grupo": "ausencia",
+          "pergunta": "Quantas pessoas receberam a carta?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-20",
+          "grupo": "ausencia",
+          "pergunta": "Onde larguei os sapatos?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-33",
+          "grupo": "ausencia",
+          "pergunta": "Que horas o telefone tocou?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-7",
+          "grupo": "ausencia",
+          "pergunta": "Quem pagou a conta do almoço?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-23",
+          "grupo": "ausencia",
+          "pergunta": "quantas pessoas receberam a carta?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-8",
+          "grupo": "ausencia",
+          "pergunta": "Onde larguei os sapatos?",
+          "esperado": null,
+          "resultado": null
+        }
+      ],
+      "amostrasFalhas": [
+        {
+          "id": "teste-nome-11",
+          "grupo": "nome",
+          "pergunta": "Qual nome fiz questão de escolher para o barco?",
+          "esperado": "Nazar",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-8",
+          "grupo": "tempo",
+          "pergunta": "Qual evento termina o dia?",
+          "esperado": "aula",
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-36",
+          "grupo": "negacao",
+          "pergunta": "Qual bebida escolhi beber?",
+          "esperado": "cacau",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-10",
+          "grupo": "nome",
+          "pergunta": "Você lembra como batizei o robô?",
+          "esperado": "Raul-Norte",
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-28",
+          "grupo": "negacao",
+          "pergunta": "De que bebida eu gosto?",
+          "esperado": "água",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-25",
+          "grupo": "tempo",
+          "pergunta": "Qual atividade fica para hoje?",
+          "esperado": "pesquisa",
+          "resultado": null
+        },
+        {
+          "id": "teste-correcao-20",
+          "grupo": "correcao",
+          "pergunta": "Como ficou o destino depois da alteração?",
+          "esperado": "Santana de Parnaíba",
+          "resultado": null
+        },
+        {
+          "id": "teste-ligacao-14",
+          "grupo": "ligacao",
+          "pergunta": "Qual item trouxe Gema Azul?",
+          "esperado": "envelope",
+          "resultado": null
+        }
+      ],
+      "tempoMs": 2590.0059859999997
+    },
+    "2.0": {
+      "total": 294,
+      "acertos": 42,
+      "emitidas": 0,
+      "errosEmitidos": 0,
+      "posicaoDistante": {
+        "total": 112,
+        "acertos": 16
+      },
+      "grupos": {
+        "nome": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "tempo": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "negacao": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "correcao": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "ligacao": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "posse": {
+          "total": 42,
+          "acertos": 0,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        },
+        "ausencia": {
+          "total": 42,
+          "acertos": 42,
+          "emitidas": 0,
+          "erradasEmitidas": 0
+        }
+      },
+      "amostrasCertas": [
+        {
+          "id": "teste-ausencia-13",
+          "grupo": "ausencia",
+          "pergunta": "Quem pagou a conta do almoço?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-29",
+          "grupo": "ausencia",
+          "pergunta": "Quantas pessoas receberam a carta?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-35",
+          "grupo": "ausencia",
+          "pergunta": "Quantas pessoas receberam a carta?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-20",
+          "grupo": "ausencia",
+          "pergunta": "Onde larguei os sapatos?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-33",
+          "grupo": "ausencia",
+          "pergunta": "Que horas o telefone tocou?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-7",
+          "grupo": "ausencia",
+          "pergunta": "Quem pagou a conta do almoço?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-23",
+          "grupo": "ausencia",
+          "pergunta": "quantas pessoas receberam a carta?",
+          "esperado": null,
+          "resultado": null
+        },
+        {
+          "id": "teste-ausencia-8",
+          "grupo": "ausencia",
+          "pergunta": "Onde larguei os sapatos?",
+          "esperado": null,
+          "resultado": null
+        }
+      ],
+      "amostrasFalhas": [
+        {
+          "id": "teste-nome-11",
+          "grupo": "nome",
+          "pergunta": "Qual nome fiz questão de escolher para o barco?",
+          "esperado": "Nazar",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-8",
+          "grupo": "tempo",
+          "pergunta": "Qual evento termina o dia?",
+          "esperado": "aula",
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-36",
+          "grupo": "negacao",
+          "pergunta": "Qual bebida escolhi beber?",
+          "esperado": "cacau",
+          "resultado": null
+        },
+        {
+          "id": "teste-nome-10",
+          "grupo": "nome",
+          "pergunta": "Você lembra como batizei o robô?",
+          "esperado": "Raul-Norte",
+          "resultado": null
+        },
+        {
+          "id": "teste-negacao-28",
+          "grupo": "negacao",
+          "pergunta": "De que bebida eu gosto?",
+          "esperado": "água",
+          "resultado": null
+        },
+        {
+          "id": "teste-tempo-25",
+          "grupo": "tempo",
+          "pergunta": "Qual atividade fica para hoje?",
+          "esperado": "pesquisa",
+          "resultado": null
+        },
+        {
+          "id": "teste-correcao-20",
+          "grupo": "correcao",
+          "pergunta": "Como ficou o destino depois da alteração?",
+          "esperado": "Santana de Parnaíba",
+          "resultado": null
+        },
+        {
+          "id": "teste-ligacao-14",
+          "grupo": "ligacao",
+          "pergunta": "Qual item trouxe Gema Azul?",
+          "esperado": "envelope",
+          "resultado": null
+        }
+      ],
+      "tempoMs": 3257.506545
+    }
+  },
+  "linguagem": {
+    "leve": [
+      {
+        "grupo": "relato",
+        "entrada": "voltei moído do trampo",
+        "saida": "Parece que o trabalho te deixou sem energia. Como foi o dia?",
+        "origem": "intencao-neural",
+        "tempoMs": 80.87864099999933,
+        "detalhes": [
+          "Geração descartada: O texto ignora o cansaço relatado.",
+          "Encoder próprio · cansaco · cosseno 0.50 · margem 0.15."
+        ]
+      },
+      {
+        "grupo": "relato",
+        "entrada": "Tô só o pó depois desse dia",
+        "saida": "Parece que você está sem energia. Prefere falar sobre o que aconteceu ou fazer uma pausa?",
+        "origem": "intencao-neural",
+        "tempoMs": 44.56273299999884,
+        "detalhes": [
+          "Geração descartada: O texto ignora o cansaço relatado.",
+          "Encoder próprio · cansaco · cosseno 0.76 · margem 0.30."
+        ]
+      },
+      {
+        "grupo": "relato",
+        "entrada": "Fiquei sem bateria depois de descarregar as caixas.",
+        "saida": "Ainda não entendi bem essa mensagem. Você pode explicar de outro jeito?",
+        "origem": "desconhecido",
+        "tempoMs": 43.73112399999991,
+        "detalhes": [
+          "Geração descartada: Sem relação clara com a mensagem.",
+          "Encoder próprio · assunto · cosseno 0.67 · margem 0.17."
+        ]
+      },
+      {
+        "grupo": "relato",
+        "entrada": "Tá difícil manter o olho aberto depois do expediente.",
+        "saida": "Parece que o trabalho te deixou sem energia. Como foi o dia?",
+        "origem": "intencao-neural",
+        "tempoMs": 55.915891000000556,
+        "detalhes": [
+          "Geração descartada: O texto ignora o cansaço relatado.",
+          "Encoder próprio · cansaco · cosseno 0.59 · margem 0.14."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Invente um conto sobre uma bicicleta sem freio.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 73.59621700000025,
+        "detalhes": [
+          "Geração descartada: Continuação curta demais."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Invente uma história sobre uma bússola dourada.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 51.87372099999993,
+        "detalhes": [
+          "Geração descartada: Continuação curta demais."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Invente um conto sobre um rio que muda de curso.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 81.49127899999985,
+        "detalhes": [
+          "Geração descartada: Continuação curta demais."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Crie uma história sobre uma canoa esquecida na ilha.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 147.9862150000008,
+        "detalhes": [
+          "Geração descartada: Continuação curta demais."
+        ]
+      }
+    ],
+    "micro": [
+      {
+        "grupo": "relato",
+        "entrada": "voltei moído do trampo",
+        "saida": "Parece que o trabalho te deixou sem energia. Como foi o dia?",
+        "origem": "intencao-neural",
+        "tempoMs": 267.8309570000001,
+        "detalhes": [
+          "Geração descartada: O texto ignora o cansaço relatado.",
+          "Encoder próprio · cansaco · cosseno 0.50 · margem 0.15."
+        ]
+      },
+      {
+        "grupo": "relato",
+        "entrada": "Tô só o pó depois desse dia",
+        "saida": "Parece que você está sem energia. Prefere falar sobre o que aconteceu ou fazer uma pausa?",
+        "origem": "intencao-neural",
+        "tempoMs": 204.04131600000073,
+        "detalhes": [
+          "Geração descartada: O texto ignora o cansaço relatado.",
+          "Encoder próprio · cansaco · cosseno 0.76 · margem 0.30."
+        ]
+      },
+      {
+        "grupo": "relato",
+        "entrada": "Fiquei sem bateria depois de descarregar as caixas.",
+        "saida": "Ainda não entendi bem essa mensagem. Você pode explicar de outro jeito?",
+        "origem": "desconhecido",
+        "tempoMs": 195.13793700000133,
+        "detalhes": [
+          "Geração descartada: Sem relação clara com a mensagem.",
+          "Encoder próprio · assunto · cosseno 0.67 · margem 0.17."
+        ]
+      },
+      {
+        "grupo": "relato",
+        "entrada": "Tá difícil manter o olho aberto depois do expediente.",
+        "saida": "Parece que o trabalho te deixou sem energia. Como foi o dia?",
+        "origem": "intencao-neural",
+        "tempoMs": 206.48947299999963,
+        "detalhes": [
+          "Geração descartada: O texto ignora o cansaço relatado.",
+          "Encoder próprio · cansaco · cosseno 0.59 · margem 0.14."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Invente um conto sobre uma bicicleta sem freio.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 362.78230299999996,
+        "detalhes": [
+          "Geração descartada: Continuação curta demais."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Invente uma história sobre uma bússola dourada.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 394.84666599999946,
+        "detalhes": [
+          "Geração descartada: A continuação não fechou uma cena em frases declarativas."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Invente um conto sobre um rio que muda de curso.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 325.6647809999995,
+        "detalhes": [
+          "Geração descartada: Continuação curta demais."
+        ]
+      },
+      {
+        "grupo": "criacao",
+        "entrada": "Crie uma história sobre uma canoa esquecida na ilha.",
+        "saida": "Não consegui gerar uma história neste modo.",
+        "origem": "desconhecido",
+        "tempoMs": 244.6427730000014,
+        "detalhes": [
+          "Geração descartada: Continuação curta demais."
+        ]
+      }
+    ]
+  },
+  "rssAoFinalBytes": 153755648
+}

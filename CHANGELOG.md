@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0-alpha.1
+
+- Continua o treinamento do Leve e do Micro com fontes contemporâneas verificadas, diálogos de colaboradores e replay literário. Preserva os pesos anteriores como referência no histórico Git.
+- Adiciona um ponteiro neural próprio para trechos da conversa, vínculos verificados, tratamento de correções e negação em formas delimitadas e um encoder contrastivo de 30 classes.
+- Encaminha mensagens desconhecidas ao processamento neural em modo orientado, preserva verificadores e reforça a triagem de relevância. Registra resultados e falhas de criação e contexto em duas reservas.
+- Adiciona ajuste local e reversível dos logits do AYNI-LM na consolidação, condicionado à autorização e a validação e retenção. Os testes cobrem promoção, reversão, integridade dos pesos e geração offline.
+
 ## 2.1.0-alpha.1
 
 - Treina dois Transformers autoregressivos próprios do zero com BPE em português, ajuste conversacional e replay. Distribui Leve e Micro quantizados e validados por hash, com geração e cancelamento local em Worker, inclusive offline após carregar os pesos.

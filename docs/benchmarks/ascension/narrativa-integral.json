@@ -1,0 +1,106 @@
+{
+  "artefato": {
+    "file": "narrativa.bin",
+    "bytes": 498440,
+    "sha256": "976fba86052a3ce566362becbdbfabdb1535b63b99476279a1a435c2a4f5e364"
+  },
+  "seed": 4397,
+  "parametrosAlterados": 479903,
+  "avaliacao": {
+    "validacao": [
+      4.200429439544678,
+      3.914520025253296
+    ],
+    "teste": [
+      4.374267578125,
+      3.8902649879455566
+    ]
+  },
+  "melhor": {
+    "passo": 50,
+    "treino": 1.6326403617858887,
+    "validacao": 3.914520025253296,
+    "tokensAlvo": 24801
+  },
+  "casos": {
+    "treino": 84,
+    "validacao": 3,
+    "teste": 3
+  },
+  "curva": [
+    {
+      "passo": 50,
+      "treino": 1.6326403617858887,
+      "validacao": 3.914520025253296,
+      "tokensAlvo": 24801
+    },
+    {
+      "passo": 100,
+      "treino": 0.7856135964393616,
+      "validacao": 4.474161148071289,
+      "tokensAlvo": 49506
+    },
+    {
+      "passo": 150,
+      "treino": 0.2513168454170227,
+      "validacao": 4.829335689544678,
+      "tokensAlvo": 74578
+    },
+    {
+      "passo": 200,
+      "treino": 0.06146105006337166,
+      "validacao": 5.099130153656006,
+      "tokensAlvo": 99532
+    },
+    {
+      "passo": 250,
+      "treino": 0.03209342807531357,
+      "validacao": 5.350962162017822,
+      "tokensAlvo": 124357
+    },
+    {
+      "passo": 300,
+      "treino": 0.021069373935461044,
+      "validacao": 5.500364303588867,
+      "tokensAlvo": 149233
+    },
+    {
+      "passo": 350,
+      "treino": 0.017132120206952095,
+      "validacao": 5.606750011444092,
+      "tokensAlvo": 174055
+    },
+    {
+      "passo": 400,
+      "treino": 0.012833379209041595,
+      "validacao": 5.710668563842773,
+      "tokensAlvo": 199031
+    },
+    {
+      "passo": 450,
+      "treino": 0.011102553457021713,
+      "validacao": 5.792957305908203,
+      "tokensAlvo": 223923
+    },
+    {
+      "passo": 500,
+      "treino": 0.008205976337194443,
+      "validacao": 5.862729072570801,
+      "tokensAlvo": 248974
+    },
+    {
+      "passo": 550,
+      "treino": 0.007180157117545605,
+      "validacao": 5.925764560699463,
+      "tokensAlvo": 274035
+    },
+    {
+      "passo": 560,
+      "treino": 0.006978635676205158,
+      "validacao": 5.930986404418945,
+      "tokensAlvo": 279046
+    }
+  ],
+  "segundos": 23.937236504999873,
+  "data": "2026-12-04T15:09:56.225119+00:00"
+}

@@ -1,0 +1,1560 @@
+{
+  "version": 1,
+  "id": "ayni-semantic-leve-v2",
+  "dim": 96,
+  "vocab": 1536,
+  "classes": [
+    "agradecimento",
+    "animais",
+    "assunto",
+    "astronomia",
+    "cansaco",
+    "clareza",
+    "codigo",
+    "comparacao",
+    "conceito",
+    "confirmacao",
+    "confusao",
+    "conselho",
+    "correcao",
+    "criatividade",
+    "culinaria",
+    "desconhecida",
+    "despedida",
+    "ensino",
+    "exemplo",
+    "explicacao",
+    "hipotese",
+    "incerteza",
+    "matematica",
+    "memoria",
+    "musica",
+    "planejamento",
+    "plantas",
+    "relato",
+    "saudacao",
+    "transporte"
+  ],
+  "precision": "fp32",
+  "parameters": 159648,
+  "weights": {
+    "file": "semantica.bin",
+    "bytes": 638600,
+    "sha256": "f9f5826dee6c9a32fddc45d33a4b366b8a169e5b00e352668f2e76868f0d82aa"
+  },
+  "tokenizerSha256": "b1724becd15411d2e97669230b14645f80f5ca6f312e06cca8bf49a571c11f18",
+  "thresholds": {
+    "score": 0.38,
+    "margin": 0.1
+  },
+  "training": {
+    "origem": "roteiros autorais de intenção e domínios do Ayni com perturbações ortográficas",
+    "seed": 942,
+    "steps": 650,
+    "melhorPasso": 650,
+    "tokens": 850586,
+    "tokensNoMelhor": 850586,
+    "alterados": 159648,
+    "exemplos": {
+      "treino": {
+        "registros": 225,
+        "sha256": "dcfc6eee43a7ca962925608b370497741b010c15a09abc4b4a5ac6b133e8ce0c"
+      },
+      "validacao": {
+        "registros": 60,
+        "sha256": "7938c77cd4b27cd5a099a94e56abe91e70d777e09bd09f5b23e9a3133f232bbe"
+      },
+      "teste": {
+        "registros": 60,
+        "sha256": "7bc1209d83a9d6b7c22a9d2cca5c0ac210ef75c6406affb01d2c8927bc978ad2"
+      }
+    },
+    "data": "2026-12-04T14:56:16.372445+00:00",
+    "segundos": 2.5565529860000424,
+    "device": "CPU",
+    "threads": 1,
+    "curve": [
+      {
+        "passo": 50,
+        "treino": 0.4836396276950836,
+        "validacao": 2.04485821723938,
+        "acertos": 29
+      },
+      {
+        "passo": 100,
+        "treino": 0.47597384452819824,
+        "validacao": 1.8199102878570557,
+        "acertos": 34
+      },
+      {
+        "passo": 150,
+        "treino": 0.4625118672847748,
+        "validacao": 1.7652151584625244,
+        "acertos": 33
+      },
+      {
+        "passo": 200,
+        "treino": 0.4569893777370453,
+        "validacao": 1.800480604171753,
+        "acertos": 33
+      },
+      {
+        "passo": 250,
+        "treino": 0.45595306158065796,
+        "validacao": 1.7946316003799438,
+        "acertos": 33
+      },
+      {
+        "passo": 300,
+        "treino": 0.4533763825893402,
+        "validacao": 1.708302617073059,
+        "acertos": 33
+      },
+      {
+        "passo": 350,
+        "treino": 0.45124101638793945,
+        "validacao": 1.6859934329986572,
+        "acertos": 33
+      },
+      {
+        "passo": 400,
+        "treino": 0.4491775929927826,
+        "validacao": 1.6940476894378662,
+        "acertos": 35
+      },
+      {
+        "passo": 450,
+        "treino": 0.4538781940937042,
+        "validacao": 1.6899763345718384,
+        "acertos": 35
+      },
+      {
+        "passo": 500,
+        "treino": 0.44927382469177246,
+        "validacao": 1.6267820596694946,
+        "acertos": 35
+      },
+      {
+        "passo": 550,
+        "treino": 0.4480765163898468,
+        "validacao": 1.6652101278305054,
+        "acertos": 35
+      },
+      {
+        "passo": 600,
+        "treino": 0.44853758811950684,
+        "validacao": 1.7045111656188965,
+        "acertos": 36
+      },
+      {
+        "passo": 650,
+        "treino": 0.4505704939365387,
+        "validacao": 1.6249921321868896,
+        "acertos": 38
+      }
+    ]
+  },
+  "initialValidation": {
+    "total": 60,
+    "acertos": 1,
+    "baselineTrigramas": 33,
+    "aceitos": 0,
+    "acertosAceitos": 0,
+    "perda": 3.7238078117370605,
+    "recuperacaoPorClasse": {
+      "lexical": {
+        "recall@3": 0.13189484126984133,
+        "mrr": 0.6545417083226364,
+        "ndcg@5": 0.3315485139828563
+      },
+      "neural": {
+        "recall@3": 0.061706349206349195,
+        "mrr": 0.3635196582719435,
+        "ndcg@5": 0.14808125256010923
+      },
+      "hibrida": {
+        "recall@3": 0.136061507936508,
+        "mrr": 0.6714963924963926,
+        "ndcg@5": 0.3294490074740001
+      }
+    }
+  },
+  "validation": {
+    "total": 60,
+    "acertos": 38,
+    "baselineTrigramas": 33,
+    "aceitos": 39,
+    "acertosAceitos": 29,
+    "porClasse": {
+      "saudacao": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "cansaco": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "confusao": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 0,
+        "acertosAceitos": 0
+      },
+      "agradecimento": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "despedida": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "planejamento": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "criatividade": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "clareza": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 0,
+        "acertosAceitos": 0
+      },
+      "correcao": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "assunto": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "confirmacao": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "incerteza": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "animais": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "astronomia": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "musica": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "culinaria": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "transporte": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "plantas": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "memoria": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "matematica": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "codigo": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 0,
+        "acertosAceitos": 0
+      },
+      "comparacao": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "conceito": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "explicacao": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "conselho": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "exemplo": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 0,
+        "acertosAceitos": 0
+      },
+      "ensino": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "hipotese": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "relato": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "desconhecida": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      }
+    },
+    "perda": 1.6249921321868896,
+    "recuperacaoPorClasse": {
+      "lexical": {
+        "recall@3": 0.13189484126984133,
+        "mrr": 0.6545417083226364,
+        "ndcg@5": 0.3315485139828563
+      },
+      "neural": {
+        "recall@3": 0.2529761904761905,
+        "mrr": 0.6551460838541698,
+        "ndcg@5": 0.6061481124989058
+      },
+      "hibrida": {
+        "recall@3": 0.24226190476190482,
+        "mrr": 0.6659693020117754,
+        "ndcg@5": 0.5828845742287189
+      }
+    },
+    "amostras": [
+      {
+        "texto": "Oie, tudo em ordem por aí?",
+        "real": "saudacao",
+        "previsto": "saudacao",
+        "cosseno": 0.8600831031799316,
+        "margem": 0.5009351372718811,
+        "aceito": true
+      },
+      {
+        "texto": "Salve, como c tá hoje?",
+        "real": "saudacao",
+        "previsto": "saudacao",
+        "cosseno": 0.7271351218223572,
+        "margem": 0.4423457980155945,
+        "aceito": true
+      },
+      {
+        "texto": "Minha energia acabou depois da aula",
+        "real": "cansaco",
+        "previsto": "culinaria",
+        "cosseno": 0.5174933671951294,
+        "margem": 0.001783132553100586,
+        "aceito": false
+      },
+      {
+        "texto": "hj foi corrido e fiquei exausta",
+        "real": "cansaco",
+        "previsto": "correcao",
+        "cosseno": 0.7807554006576538,
+        "margem": 0.40006205439567566,
+        "aceito": true
+      },
+      {
+        "texto": "Essa parte ficou meio embaralhada para mim",
+        "real": "confusao",
+        "previsto": "confusao",
+        "cosseno": 0.3556109070777893,
+        "margem": 0.0014570355415344238,
+        "aceito": false
+      },
+      {
+        "texto": "Não peguei a ideia inteira",
+        "real": "confusao",
+        "previsto": "exemplo",
+        "cosseno": 0.3779568672180176,
+        "margem": 0.013092041015625,
+        "aceito": false
+      },
+      {
+        "texto": "Ajudou muito, valeu mesmo",
+        "real": "agradecimento",
+        "previsto": "agradecimento",
+        "cosseno": 0.849318265914917,
+        "margem": 0.5814906358718872,
+        "aceito": true
+      },
+      {
+        "texto": "Fiquei grata pela explicação",
+        "real": "agradecimento",
+        "previsto": "agradecimento",
+        "cosseno": 0.6627071499824524,
+        "margem": 0.09678143262863159,
+        "aceito": false
+      },
+      {
+        "texto": "Vou encerrar por hoje. Até breve!",
+        "real": "despedida",
+        "previsto": "despedida",
+        "cosseno": 0.6733722686767578,
+        "margem": 0.3884742558002472,
+        "aceito": true
+      },
+      {
+        "texto": "Deixo pra continuar outro dia. Tchau!",
+        "real": "despedida",
+        "previsto": "despedida",
+        "cosseno": 0.7315649390220642,
+        "margem": 0.45195668935775757,
+        "aceito": true
+      },
+      {
+        "texto": "Tenho várias tarefas e não sei qual vem primeiro",
+        "real": "planejamento",
+        "previsto": "memoria",
+        "cosseno": 0.6888007521629333,
+        "margem": 0.16776645183563232,
+        "aceito": true
+      },
+      {
+        "texto": "Queria pôr meu estudo em ordem",
+        "real": "planejamento",
+        "previsto": "planejamento",
+        "cosseno": 0.6301681995391846,
+        "margem": 0.20493477582931519,
+        "aceito": true
+      },
+      {
+        "texto": "Quero bolar uma história e travei na primeira cena",
+        "real": "criatividade",
+        "previsto": "criatividade",
+        "cosseno": 0.7361748218536377,
+        "margem": 0.3429085314273834,
+        "aceito": true
+      },
+      {
+        "texto": "Tem uma sugestão para um conto de aventura?",
+        "real": "criatividade",
+        "previsto": "criatividade",
+        "cosseno": 0.7392886877059937,
+        "margem": 0.38998109102249146,
+        "aceito": true
+      },
+      {
+        "texto": "E aí, como eu prossigo com aquilo?",
+        "real": "clareza",
+        "previsto": "clareza",
+        "cosseno": 0.6030738353729248,
+        "margem": 0.006458759307861328,
+        "aceito": false
+      },
+      {
+        "texto": "Tem como resolver sobre a parada que falei?",
+        "real": "clareza",
+        "previsto": "clareza",
+        "cosseno": 0.585835874080658,
+        "margem": 0.008382558822631836,
+        "aceito": false
+      },
+      {
+        "texto": "Acho que você interpretou a pergunta de outro jeito",
+        "real": "correcao",
+        "previsto": "ensino",
+        "cosseno": 0.5707276463508606,
+        "margem": 0.20455747842788696,
+        "aceito": true
+      },
+      {
+        "texto": "Quero acertar uma informação que ficou errada",
+        "real": "correcao",
+        "previsto": "correcao",
+        "cosseno": 0.4463203251361847,
+        "margem": 0.011997073888778687,
+        "aceito": false
+      },
+      {
+        "texto": "Quero deixar esse tema em pausa",
+        "real": "assunto",
+        "previsto": "planejamento",
+        "cosseno": 0.46519359946250916,
+        "margem": 0.19279545545578003,
+        "aceito": true
+      },
+      {
+        "texto": "Podemos sair desse tópico agora?",
+        "real": "assunto",
+        "previsto": "assunto",
+        "cosseno": 0.5469833016395569,
+        "margem": 0.05082589387893677,
+        "aceito": false
+      },
+      {
+        "texto": "Agora consegui acompanhar a ideia",
+        "real": "confirmacao",
+        "previsto": "confirmacao",
+        "cosseno": 0.6372430920600891,
+        "margem": 0.33021122217178345,
+        "aceito": true
+      },
+      {
+        "texto": "A explicação encaixou",
+        "real": "confirmacao",
+        "previsto": "correcao",
+        "cosseno": 0.4055653512477875,
+        "margem": 0.010193824768066406,
+        "aceito": false
+      },
+      {
+        "texto": "Ainda falta evidência para fechar essa conclusão",
+        "real": "incerteza",
+        "previsto": "incerteza",
+        "cosseno": 0.43893158435821533,
+        "margem": 0.10686793923377991,
+        "aceito": true
+      },
+      {
+        "texto": "Como lidar com uma informação que pode estar errada?",
+        "real": "incerteza",
+        "previsto": "incerteza",
+        "cosseno": 0.6260820031166077,
+        "margem": 0.19179347157478333,
+        "aceito": true
+      },
+      {
+        "texto": "bichos que vivem em casa",
+        "real": "animais",
+        "previsto": "transporte",
+        "cosseno": 0.4009624421596527,
+        "margem": 0.024713784456253052,
+        "aceito": false
+      },
+      {
+        "texto": "alimentar um gato doméstico",
+        "real": "animais",
+        "previsto": "animais",
+        "cosseno": 0.876983106136322,
+        "margem": 0.6793631315231323,
+        "aceito": true
+      },
+      {
+        "texto": "o céu estrelado pela lente do telescópio",
+        "real": "astronomia",
+        "previsto": "astronomia",
+        "cosseno": 0.7016236186027527,
+        "margem": 0.1929594874382019,
+        "aceito": true
+      },
+      {
+        "texto": "os anéis de Saturno",
+        "real": "astronomia",
+        "previsto": "culinaria",
+        "cosseno": 0.4854550361633301,
+        "margem": 0.16506388783454895,
+        "aceito": true
+      },
+      {
+        "texto": "sons de um concerto no teatro",
+        "real": "musica",
+        "previsto": "ensino",
+        "cosseno": 0.5101079344749451,
+        "margem": 0.2049589455127716,
+        "aceito": true
+      },
+      {
+        "texto": "ensaiar uma música",
+        "real": "musica",
+        "previsto": "ensino",
+        "cosseno": 0.5154981017112732,
+        "margem": 0.04015132784843445,
+        "aceito": false
+      },
+      {
+        "texto": "temperar os legumes no almoço",
+        "real": "culinaria",
+        "previsto": "culinaria",
+        "cosseno": 0.7725497484207153,
+        "margem": 0.38226640224456787,
+        "aceito": true
+      },
+      {
+        "texto": "cozinhar uma refeição",
+        "real": "culinaria",
+        "previsto": "culinaria",
+        "cosseno": 0.8757433891296387,
+        "margem": 0.6500893831253052,
+        "aceito": true
+      },
+      {
+        "texto": "passagem de ônibus na rodoviária",
+        "real": "transporte",
+        "previsto": "transporte",
+        "cosseno": 0.8088297843933105,
+        "margem": 0.49391549825668335,
+        "aceito": true
+      },
+      {
+        "texto": "viagem de bicicleta",
+        "real": "transporte",
+        "previsto": "transporte",
+        "cosseno": 0.7271621227264404,
+        "margem": 0.35396167635917664,
+        "aceito": true
+      },
+      {
+        "texto": "cultivar uma árvore frutífera",
+        "real": "plantas",
+        "previsto": "plantas",
+        "cosseno": 0.6901376843452454,
+        "margem": 0.38173675537109375,
+        "aceito": true
+      },
+      {
+        "texto": "mudas na estufa",
+        "real": "plantas",
+        "previsto": "plantas",
+        "cosseno": 0.6713369488716125,
+        "margem": 0.2300572395324707,
+        "aceito": true
+      },
+      {
+        "texto": "Consulte o que eu tinha dito sobre isso.",
+        "real": "memoria",
+        "previsto": "memoria",
+        "cosseno": 0.5182653665542603,
+        "margem": 0.05522426962852478,
+        "aceito": false
+      },
+      {
+        "texto": "Puxa da conversa o nome da pessoa que comentei.",
+        "real": "memoria",
+        "previsto": "memoria",
+        "cosseno": 0.655783474445343,
+        "margem": 0.35669806599617004,
+        "aceito": true
+      },
+      {
+        "texto": "Obtenha a média aritmética da amostra.",
+        "real": "matematica",
+        "previsto": "matematica",
+        "cosseno": 0.4672290086746216,
+        "margem": 0.0016334950923919678,
+        "aceito": false
+      },
+      {
+        "texto": "Calcule as raízes de uma equação.",
+        "real": "matematica",
+        "previsto": "plantas",
+        "cosseno": 0.4729321002960205,
+        "margem": 0.19169145822525024,
+        "aceito": true
+      },
+      {
+        "texto": "O código retorna um erro de tipo, como investigar?",
+        "real": "codigo",
+        "previsto": "saudacao",
+        "cosseno": 0.5121133327484131,
+        "margem": 0.07641962170600891,
+        "aceito": false
+      },
+      {
+        "texto": "Me ajuda a escolher a estrutura desse programa.",
+        "real": "codigo",
+        "previsto": "incerteza",
+        "cosseno": 0.3745785653591156,
+        "margem": 0.011140435934066772,
+        "aceito": false
+      },
+      {
+        "texto": "Quero entender o que os conceitos têm em comum.",
+        "real": "comparacao",
+        "previsto": "explicacao",
+        "cosseno": 0.5446705222129822,
+        "margem": 0.18523123860359192,
+        "aceito": true
+      },
+      {
+        "texto": "Como diferenciar as duas estratégias?",
+        "real": "comparacao",
+        "previsto": "comparacao",
+        "cosseno": 0.7825749516487122,
+        "margem": 0.5839229822158813,
+        "aceito": true
+      },
+      {
+        "texto": "Que nome damos ao movimento da Terra em torno do Sol?",
+        "real": "conceito",
+        "previsto": "planejamento",
+        "cosseno": 0.4848325550556183,
+        "margem": 0.01288411021232605,
+        "aceito": false
+      },
+      {
+        "texto": "Você poderia definir reserva natural?",
+        "real": "conceito",
+        "previsto": "conceito",
+        "cosseno": 0.5063813924789429,
+        "margem": 0.10950154066085815,
+        "aceito": true
+      },
+      {
+        "texto": "Qual é o processo que transforma leite em iogurte?",
+        "real": "explicacao",
+        "previsto": "memoria",
+        "cosseno": 0.46638914942741394,
+        "margem": 0.035263657569885254,
+        "aceito": false
+      },
+      {
+        "texto": "Explica como a memória depende da atenção.",
+        "real": "explicacao",
+        "previsto": "explicacao",
+        "cosseno": 0.5317085385322571,
+        "margem": 0.1666683554649353,
+        "aceito": true
+      },
+      {
+        "texto": "O que você recomendaria para treinar uma habilidade nova?",
+        "real": "conselho",
+        "previsto": "conselho",
+        "cosseno": 0.7147806882858276,
+        "margem": 0.3852095901966095,
+        "aceito": true
+      },
+      {
+        "texto": "Preciso de sua opinião sobre o que fazer numa reunião.",
+        "real": "conselho",
+        "previsto": "correcao",
+        "cosseno": 0.6727428436279297,
+        "margem": 0.295263409614563,
+        "aceito": true
+      },
+      {
+        "texto": "Queria ver um caso concreto disso.",
+        "real": "exemplo",
+        "previsto": "comparacao",
+        "cosseno": 0.5282548069953918,
+        "margem": 0.09059691429138184,
+        "aceito": false
+      },
+      {
+        "texto": "Mostra uma instância em que isso acontece.",
+        "real": "exemplo",
+        "previsto": "clareza",
+        "cosseno": 0.33158648014068604,
+        "margem": 0.032191723585128784,
+        "aceito": false
+      },
+      {
+        "texto": "Descobri uma relação que posso te ensinar.",
+        "real": "ensino",
+        "previsto": "ensino",
+        "cosseno": 0.7191565036773682,
+        "margem": 0.17383605241775513,
+        "aceito": true
+      },
+      {
+        "texto": "Vou te mostrar como funciona o processo.",
+        "real": "ensino",
+        "previsto": "explicacao",
+        "cosseno": 0.7621588110923767,
+        "margem": 0.29016125202178955,
+        "aceito": true
+      },
+      {
+        "texto": "Se fosse em outro mês, qual seria o efeito?",
+        "real": "hipotese",
+        "previsto": "hipotese",
+        "cosseno": 0.7430397868156433,
+        "margem": 0.40867534279823303,
+        "aceito": true
+      },
+      {
+        "texto": "Considere uma situação em que nada se mova.",
+        "real": "hipotese",
+        "previsto": "hipotese",
+        "cosseno": 0.5791316628456116,
+        "margem": 0.0920097827911377,
+        "aceito": false
+      },
+      {
+        "texto": "Ontem fiz um passeio diferente com a turma.",
+        "real": "relato",
+        "previsto": "relato",
+        "cosseno": 0.5468783974647522,
+        "margem": 0.2962651252746582,
+        "aceito": true
+      },
+      {
+        "texto": "Finalmente cheguei em casa, já está escurecendo.",
+        "real": "relato",
+        "previsto": "confirmacao",
+        "cosseno": 0.4922616183757782,
+        "margem": 0.05116671323776245,
+        "aceito": false
+      },
+      {
+        "texto": "sqd nhs",
+        "real": "desconhecida",
+        "previsto": "desconhecida",
+        "cosseno": 0.5574873685836792,
+        "margem": 0.12501439452171326,
+        "aceito": true
+      },
+      {
+        "texto": "q k fz",
+        "real": "desconhecida",
+        "previsto": "desconhecida",
+        "cosseno": 0.7956990599632263,
+        "margem": 0.44598332047462463,
+        "aceito": true
+      }
+    ]
+  },
+  "test": {
+    "total": 60,
+    "acertos": 32,
+    "baselineTrigramas": 31,
+    "aceitos": 39,
+    "acertosAceitos": 27,
+    "porClasse": {
+      "saudacao": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "cansaco": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "confusao": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "agradecimento": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "despedida": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "planejamento": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "criatividade": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "clareza": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "correcao": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "assunto": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "confirmacao": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "incerteza": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "animais": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 0,
+        "acertosAceitos": 0
+      },
+      "astronomia": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "musica": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "culinaria": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "transporte": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "plantas": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "memoria": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "matematica": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 0,
+        "acertosAceitos": 0
+      },
+      "codigo": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "comparacao": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "conceito": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "explicacao": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "conselho": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "exemplo": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "ensino": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "hipotese": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 0,
+        "acertosAceitos": 0
+      },
+      "relato": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 0,
+        "acertosAceitos": 0
+      },
+      "desconhecida": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      }
+    },
+    "perda": 2.256258726119995,
+    "recuperacaoPorClasse": {
+      "lexical": {
+        "recall@3": 0.13789682539682543,
+        "mrr": 0.6202336541759562,
+        "ndcg@5": 0.3244258555596865
+      },
+      "neural": {
+        "recall@3": 0.2092261904761905,
+        "mrr": 0.5441664184917077,
+        "ndcg@5": 0.5212878904559174
+      },
+      "hibrida": {
+        "recall@3": 0.22162698412698417,
+        "mrr": 0.5897864012654009,
+        "ndcg@5": 0.531615623792551
+      }
+    },
+    "amostras": [
+      {
+        "texto": "Fala, tudo certim?",
+        "real": "saudacao",
+        "previsto": "saudacao",
+        "cosseno": 0.6565355658531189,
+        "margem": 0.29567134380340576,
+        "aceito": true
+      },
+      {
+        "texto": "Oi, como andam as coisas aí?",
+        "real": "saudacao",
+        "previsto": "saudacao",
+        "cosseno": 0.7652053833007812,
+        "margem": 0.42599114775657654,
+        "aceito": true
+      },
+      {
+        "texto": "voltei moído do trampo",
+        "real": "cansaco",
+        "previsto": "cansaco",
+        "cosseno": 0.4990576207637787,
+        "margem": 0.14601284265518188,
+        "aceito": true
+      },
+      {
+        "texto": "Tô só o pó depois desse dia",
+        "real": "cansaco",
+        "previsto": "cansaco",
+        "cosseno": 0.7578116059303284,
+        "margem": 0.3037933111190796,
+        "aceito": true
+      },
+      {
+        "texto": "n acompanhei o pedaço do meio",
+        "real": "confusao",
+        "previsto": "cansaco",
+        "cosseno": 0.5317716002464294,
+        "margem": 0.21099522709846497,
+        "aceito": true
+      },
+      {
+        "texto": "Dá pra pôr de outro jeito?",
+        "real": "confusao",
+        "previsto": "clareza",
+        "cosseno": 0.3553219139575958,
+        "margem": 0.017938464879989624,
+        "aceito": false
+      },
+      {
+        "texto": "Valeu pela moral",
+        "real": "agradecimento",
+        "previsto": "agradecimento",
+        "cosseno": 0.8662843108177185,
+        "margem": 0.5739235877990723,
+        "aceito": true
+      },
+      {
+        "texto": "Te agradeço por ter clareado isso",
+        "real": "agradecimento",
+        "previsto": "cansaco",
+        "cosseno": 0.42852163314819336,
+        "margem": 0.04306843876838684,
+        "aceito": false
+      },
+      {
+        "texto": "Fui, depois nóis troca ideia",
+        "real": "despedida",
+        "previsto": "assunto",
+        "cosseno": 0.8221480846405029,
+        "margem": 0.5535657405853271,
+        "aceito": true
+      },
+      {
+        "texto": "Vou indo, boa noite!",
+        "real": "despedida",
+        "previsto": "despedida",
+        "cosseno": 0.6739264130592346,
+        "margem": 0.22924384474754333,
+        "aceito": true
+      },
+      {
+        "texto": "me ajuda a caber com as tarefas na tarde",
+        "real": "planejamento",
+        "previsto": "clareza",
+        "cosseno": 0.44137948751449585,
+        "margem": 0.01914045214653015,
+        "aceito": false
+      },
+      {
+        "texto": "Quero sair do zero com um plano de estudo",
+        "real": "planejamento",
+        "previsto": "planejamento",
+        "cosseno": 0.6660611629486084,
+        "margem": 0.30865737795829773,
+        "aceito": true
+      },
+      {
+        "texto": "me dá uma faísca pra inventar um conto",
+        "real": "criatividade",
+        "previsto": "criatividade",
+        "cosseno": 0.7203719615936279,
+        "margem": 0.45167750120162964,
+        "aceito": true
+      },
+      {
+        "texto": "Queria um começo diferente pra uma narrativa",
+        "real": "criatividade",
+        "previsto": "criatividade",
+        "cosseno": 0.8097271919250488,
+        "margem": 0.5213212966918945,
+        "aceito": true
+      },
+      {
+        "texto": "Me ajuda a destravar aquela parte?",
+        "real": "clareza",
+        "previsto": "clareza",
+        "cosseno": 0.6054789423942566,
+        "margem": 0.28030526638031006,
+        "aceito": true
+      },
+      {
+        "texto": "e o trem que ficou faltando, como faz?",
+        "real": "clareza",
+        "previsto": "saudacao",
+        "cosseno": 0.5077364444732666,
+        "margem": 0.04294833540916443,
+        "aceito": false
+      },
+      {
+        "texto": "c pegou pelo lado errado",
+        "real": "correcao",
+        "previsto": "correcao",
+        "cosseno": 0.5879710912704468,
+        "margem": 0.2055129110813141,
+        "aceito": true
+      },
+      {
+        "texto": "Tem uma parte da resposta que precisa de ajuste",
+        "real": "correcao",
+        "previsto": "incerteza",
+        "cosseno": 0.6239693760871887,
+        "margem": 0.060537755489349365,
+        "aceito": false
+      },
+      {
+        "texto": "vamo virar a página desse papo",
+        "real": "assunto",
+        "previsto": "plantas",
+        "cosseno": 0.4158056080341339,
+        "margem": 0.06895208358764648,
+        "aceito": false
+      },
+      {
+        "texto": "Queria puxar um tema diferente",
+        "real": "assunto",
+        "previsto": "assunto",
+        "cosseno": 0.6291695833206177,
+        "margem": 0.3045487701892853,
+        "aceito": true
+      },
+      {
+        "texto": "fechou, consegui sacar",
+        "real": "confirmacao",
+        "previsto": "confirmacao",
+        "cosseno": 0.8213223218917847,
+        "margem": 0.577582597732544,
+        "aceito": true
+      },
+      {
+        "texto": "Agora caiu a ficha de como funciona",
+        "real": "confirmacao",
+        "previsto": "explicacao",
+        "cosseno": 0.49477723240852356,
+        "margem": 0.20717653632164001,
+        "aceito": true
+      },
+      {
+        "texto": "Isso parece chute, dá pra conferir?",
+        "real": "incerteza",
+        "previsto": "confusao",
+        "cosseno": 0.5604222416877747,
+        "margem": 0.18546220660209656,
+        "aceito": true
+      },
+      {
+        "texto": "Quais dados faltam para ter clareza?",
+        "real": "incerteza",
+        "previsto": "incerteza",
+        "cosseno": 0.3500707149505615,
+        "margem": 0.03920891880989075,
+        "aceito": false
+      },
+      {
+        "texto": "cuide dos filhotes",
+        "real": "animais",
+        "previsto": "hipotese",
+        "cosseno": 0.5685716867446899,
+        "margem": 0.08622759580612183,
+        "aceito": false
+      },
+      {
+        "texto": "o cachorro da vizinhança",
+        "real": "animais",
+        "previsto": "animais",
+        "cosseno": 0.6288189888000488,
+        "margem": 0.05286145210266113,
+        "aceito": false
+      },
+      {
+        "texto": "observação do brilho lunar",
+        "real": "astronomia",
+        "previsto": "correcao",
+        "cosseno": 0.3574028015136719,
+        "margem": 0.015798866748809814,
+        "aceito": false
+      },
+      {
+        "texto": "trajeto do astro em torno do Sol",
+        "real": "astronomia",
+        "previsto": "transporte",
+        "cosseno": 0.6918435096740723,
+        "margem": 0.3970399796962738,
+        "aceito": true
+      },
+      {
+        "texto": "tocar acordes na guitarra",
+        "real": "musica",
+        "previsto": "transporte",
+        "cosseno": 0.4801523983478546,
+        "margem": 0.02273690700531006,
+        "aceito": false
+      },
+      {
+        "texto": "organizar um coral",
+        "real": "musica",
+        "previsto": "planejamento",
+        "cosseno": 0.6113013625144958,
+        "margem": 0.22405597567558289,
+        "aceito": true
+      },
+      {
+        "texto": "fazer o jantar com legumes",
+        "real": "culinaria",
+        "previsto": "culinaria",
+        "cosseno": 0.7875525951385498,
+        "margem": 0.4044741690158844,
+        "aceito": true
+      },
+      {
+        "texto": "assar massa na cozinha",
+        "real": "culinaria",
+        "previsto": "culinaria",
+        "cosseno": 0.8152663111686707,
+        "margem": 0.5916119813919067,
+        "aceito": true
+      },
+      {
+        "texto": "pegar a linha de metrô",
+        "real": "transporte",
+        "previsto": "transporte",
+        "cosseno": 0.6317749619483948,
+        "margem": 0.14926353096961975,
+        "aceito": true
+      },
+      {
+        "texto": "bilhete para viajar de trem",
+        "real": "transporte",
+        "previsto": "transporte",
+        "cosseno": 0.7708370685577393,
+        "margem": 0.31154748797416687,
+        "aceito": true
+      },
+      {
+        "texto": "plantinha do canteiro",
+        "real": "plantas",
+        "previsto": "culinaria",
+        "cosseno": 0.6285830140113831,
+        "margem": 0.26975876092910767,
+        "aceito": true
+      },
+      {
+        "texto": "terra para plantar alface",
+        "real": "plantas",
+        "previsto": "plantas",
+        "cosseno": 0.6908059120178223,
+        "margem": 0.2608397603034973,
+        "aceito": true
+      },
+      {
+        "texto": "c lembra daql parada q falei antes?",
+        "real": "memoria",
+        "previsto": "memoria",
+        "cosseno": 0.6762349605560303,
+        "margem": 0.31997865438461304,
+        "aceito": true
+      },
+      {
+        "texto": "Qual argumento eu tinha usado no começo desse papo?",
+        "real": "memoria",
+        "previsto": "culinaria",
+        "cosseno": 0.3619851768016815,
+        "margem": 0.024063706398010254,
+        "aceito": false
+      },
+      {
+        "texto": "Quanto fica um terço de uma dúzia?",
+        "real": "matematica",
+        "previsto": "hipotese",
+        "cosseno": 0.3068528473377228,
+        "margem": 0.0036375224590301514,
+        "aceito": false
+      },
+      {
+        "texto": "Qual valor satisfaz as duas equações?",
+        "real": "matematica",
+        "previsto": "comparacao",
+        "cosseno": 0.4836898148059845,
+        "margem": 0.0644690990447998,
+        "aceito": false
+      },
+      {
+        "texto": "Minha função quebrou quando recebeu uma lista vazia.",
+        "real": "codigo",
+        "previsto": "ensino",
+        "cosseno": 0.5297186970710754,
+        "margem": 0.2453954517841339,
+        "aceito": true
+      },
+      {
+        "texto": "Como eu passo argumentos pra esse script?",
+        "real": "codigo",
+        "previsto": "codigo",
+        "cosseno": 0.6769312620162964,
+        "margem": 0.30384624004364014,
+        "aceito": true
+      },
+      {
+        "texto": "onde q os dois jeitos se parecem?",
+        "real": "comparacao",
+        "previsto": "comparacao",
+        "cosseno": 0.6821513772010803,
+        "margem": 0.26712244749069214,
+        "aceito": true
+      },
+      {
+        "texto": "Coloque lado a lado a abordagem curta e a longa.",
+        "real": "comparacao",
+        "previsto": "criatividade",
+        "cosseno": 0.6727791428565979,
+        "margem": 0.34427163004875183,
+        "aceito": true
+      },
+      {
+        "texto": "oq significa capacidade térmica?",
+        "real": "conceito",
+        "previsto": "conceito",
+        "cosseno": 0.9102668166160583,
+        "margem": 0.646982729434967,
+        "aceito": true
+      },
+      {
+        "texto": "Em que consiste uma relação de homonímia?",
+        "real": "conceito",
+        "previsto": "comparacao",
+        "cosseno": 0.5042343735694885,
+        "margem": 0.15157392621040344,
+        "aceito": true
+      },
+      {
+        "texto": "Por que o vidro embaça perto do vapor?",
+        "real": "explicacao",
+        "previsto": "codigo",
+        "cosseno": 0.4756300151348114,
+        "margem": 0.04706883430480957,
+        "aceito": false
+      },
+      {
+        "texto": "cm q espalha a luz no nevoeiro?",
+        "real": "explicacao",
+        "previsto": "desconhecida",
+        "cosseno": 0.48010098934173584,
+        "margem": 0.1585078239440918,
+        "aceito": true
+      },
+      {
+        "texto": "oq c faria no meu canto nessa situação?",
+        "real": "conselho",
+        "previsto": "conselho",
+        "cosseno": 0.6612855195999146,
+        "margem": 0.3490484058856964,
+        "aceito": true
+      },
+      {
+        "texto": "Tem alguma orientação pra eu escolher uma solução?",
+        "real": "conselho",
+        "previsto": "clareza",
+        "cosseno": 0.5488503575325012,
+        "margem": 0.1774303913116455,
+        "aceito": true
+      },
+      {
+        "texto": "Tem como dar um exemplo do dia a dia?",
+        "real": "exemplo",
+        "previsto": "exemplo",
+        "cosseno": 0.7189592719078064,
+        "margem": 0.37531012296676636,
+        "aceito": true
+      },
+      {
+        "texto": "ilustra c um caso curto, pfv",
+        "real": "exemplo",
+        "previsto": "criatividade",
+        "cosseno": 0.3816957175731659,
+        "margem": 0.06421449780464172,
+        "aceito": false
+      },
+      {
+        "texto": "qro te ensinar um negócio q descobri",
+        "real": "ensino",
+        "previsto": "ensino",
+        "cosseno": 0.6117653846740723,
+        "margem": 0.12696883082389832,
+        "aceito": true
+      },
+      {
+        "texto": "posso acrescentar uma coisa ao que c já sabe?",
+        "real": "ensino",
+        "previsto": "ensino",
+        "cosseno": 0.6426449418067932,
+        "margem": 0.3187640905380249,
+        "aceito": true
+      },
+      {
+        "texto": "e se fosse diferente do jeito q a gente pensou?",
+        "real": "hipotese",
+        "previsto": "hipotese",
+        "cosseno": 0.423304945230484,
+        "margem": 0.05728653073310852,
+        "aceito": false
+      },
+      {
+        "texto": "Supondo que o material seja mais leve, o resultado muda?",
+        "real": "hipotese",
+        "previsto": "hipotese",
+        "cosseno": 0.435931921005249,
+        "margem": 0.02117711305618286,
+        "aceito": false
+      },
+      {
+        "texto": "mano, passei a tarde toda na biblioteca",
+        "real": "relato",
+        "previsto": "animais",
+        "cosseno": 0.5375463366508484,
+        "margem": 0.051708102226257324,
+        "aceito": false
+      },
+      {
+        "texto": "hj atravessei a cidade pra encontrar minha prima",
+        "real": "relato",
+        "previsto": "relato",
+        "cosseno": 0.4994678497314453,
+        "margem": 0.09412047266960144,
+        "aceito": false
+      },
+      {
+        "texto": "blah tks i",
+        "real": "desconhecida",
+        "previsto": "astronomia",
+        "cosseno": 0.4992002844810486,
+        "margem": 0.09934589266777039,
+        "aceito": false
+      },
+      {
+        "texto": "nrr lps x",
+        "real": "desconhecida",
+        "previsto": "desconhecida",
+        "cosseno": 0.5518606901168823,
+        "margem": 0.2218228578567505,
+        "aceito": true
+      }
+    ]
+  }
+}
