@@ -62,7 +62,7 @@ class Texto:
 
 
 def validar_dialogo(r):
-    if not isinstance(r, dict) or not isinstance(r.get("turnos"), list) or not 1 <= len(r["turnos"]) <= 6:
+    if not isinstance(r, dict) or not isinstance(r.get("turnos"), list) or not 1 <= len(r["turnos"]) <= 16:
         raise ValueError("Estrutura inválida de turno")
     if "contexto" in r and (not isinstance(r["contexto"], str) or len(r["contexto"]) > 2048):
         raise ValueError("Contexto inválido")

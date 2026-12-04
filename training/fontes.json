@@ -10,5 +10,23 @@
     "treino": ["romance", "contos", "cronica", "teatro"],
     "validacao": ["romance/marm09.txt", "contos/macn004.txt"],
     "teste": ["romance/marm10.txt", "contos/macn005.txt"]
+  },
+  "oasst1": {
+    "origem": "https://huggingface.co/datasets/OpenAssistant/oasst1",
+    "licenca": "Apache-2.0",
+    "licencaUrl": "https://huggingface.co/datasets/OpenAssistant/oasst1/raw/fdf72ae0827c1cda404aff25b6603abec9e3399b/LICENSE",
+    "snapshot": "https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/fdf72ae0827c1cda404aff25b6603abec9e3399b/2023-04-12_oasst_ready.messages.jsonl.gz",
+    "sha256": "286a6e9a5a413b3272ae9c0b5a20d327983dea1c24342ae28cb244a6da65185c",
+    "idioma": "pt-BR"
+  },
+  "tatoeba": {
+    "origem": "https://tatoeba.org/en/downloads",
+    "licenca": "CC BY 2.0 FR",
+    "licencaUrl": "https://creativecommons.org/licenses/by/2.0/fr/",
+    "snapshot": "https://downloads.tatoeba.org/exports/per_language/por/por_sentences_detailed.tsv.bz2",
+    "capturaUtc": "2026-12-04",
+    "sha256": "922b1604cb4765a0cc8d025e556afc44ab08abae60fddf2ae8ef6338a9c7d9be",
+    "idioma": "por",
+    "autoria": "Colaboradores de Tatoeba. IDs de frases e atribuição disponíveis no snapshot detalhado."
   }
 }

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "ignorar": ["a", "as", "ao", "aos", "com", "da", "das", "de", "do", "dos", "e", "ela", "ele", "em", "eu", "isso", "me", "meu", "meus", "minha", "minhas", "no", "na", "nos", "nas", "o", "os", "para", "pela", "pelo", "por", "pra", "pro", "q", "que", "qual", "um", "uma", "vc", "voce"],
+  "grupos": {
+    "nome": ["nome", "nomes", "apelido", "apelidos", "chamo", "chamamos", "chama", "chamava", "chamar", "chamasse", "chamei", "batizei", "batizar", "batizado", "batizou", "atende", "denominacao", "denominei"],
+    "destino": ["destino", "roteiro", "local", "localidade", "cidade", "onde", "aonde", "lugar", "viagem", "viajar", "viajei", "viajou", "passagem", "viajarei", "viajo", "seguirei", "chegarei", "percorrer"],
+    "correcao": ["corrijo", "corrigi", "corrigir", "corrigindo", "corrigido", "corrigida", "correcao", "atualizado", "atualizacao", "revisei", "decidi", "mudei", "desisti", "risquei", "substitui"],
+    "atual": ["agora", "atualmente", "atual", "afinal", "recente", "realidade", "realmente", "efetivamente", "verdade", "mesmo"],
+    "negativo": ["nao", "n", "nunca", "nem", "recusar", "recusei", "recusaria", "dispenso", "dispensei", "rejeito", "rejeitei", "fora", "descartei"],
+    "preferencia": ["prefiro", "preferencia", "favorita", "favorito", "gosto", "gostar", "quis", "quero", "escolhi", "escolher", "aceito", "aceitei", "aceitaria", "aceita", "escolho", "escolha"],
+    "bebida": ["bebo", "beber", "bebi", "bebida", "bebidas", "tomar", "tomo", "tomei"],
+    "posse": ["possuo", "possuia", "possui", "possuir", "possuiam", "pertence", "pertencem", "tenho", "possuidor", "proprietario", "posse", "pertenco"],
+    "hipotese": ["queria", "sonho", "gostaria", "desejaria", "cogitei", "tivesse", "pretendo", "talvez", "compraria", "faria", "fosse"],
+    "transferencia": ["guardou", "guardado", "guardava", "entreguei", "entregou", "entrega", "transferi", "trouxe", "levou", "levado", "retirou", "recolher", "recolheu", "recolhido", "pegou", "levei", "deixei", "levar", "carregou", "carreguei", "encarregado", "responsavel"],
+    "objeto": ["objeto", "item", "coisa", "bem"],
+    "atividade": ["atividade", "atividades", "evento", "eventos", "agenda", "programacao", "ocorreu", "houve", "aconteceu", "prevista", "previsto", "acontece"],
+    "hoje": ["hoje", "hj", "presente"],
+    "amanha": ["amanha", "proxima", "seguinte"],
+    "passado": ["ontem", "tinha", "anterior", "antes", "passado", "era", "infancia", "vendido", "vendi"],
+    "manha": ["manha", "matinal", "amanhecer"],
+    "tarde": ["tarde", "vespertino"],
+    "inicio": ["inicio", "primeiro", "primeira", "primeiramente", "abriu", "comeco", "comecei", "inicial", "abertura"],
+    "fim": ["fim", "final", "ultimo", "ultima", "finalizei", "encerramento", "termino"],
+    "alvo_pessoa": ["quem", "pessoa", "individuo"]
+  }
+}

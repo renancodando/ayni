@@ -1,7 +1,8 @@
 """Codificação e ponteiro neural do Ayni para apontar até três palavras das mensagens do usuário."""
 
 from dataclasses import dataclass
-import math
+import json
+from pathlib import Path
 import re
 import unicodedata
 
@@ -22,6 +23,10 @@ SPAN = 3
 MAGIA = b"AYNIPTR1"
 PALAVRA = re.compile(r"[^\W_]+(?:[-’'][^\W_]+)*", re.UNICODE)
 QUEBRA = re.compile(r"[^,;.!?:\n]+")
+FONTE_LEXEMAS = Path(__file__).resolve().parents[1]/"models/lexemas-contexto.json"
+LEXEMAS = json.loads(FONTE_LEXEMAS.read_text(encoding="utf-8"))
+CANONICOS = {termo:grupo for grupo, termos in LEXEMAS["grupos"].items() for termo in termos}
+IGNORAR = set(LEXEMAS["ignorar"])
 
 
 def normalizar(texto):
@@ -37,7 +42,8 @@ def hash_id(palavra):
 
 def codigos(s):
     t = normalizar(s)
-    return [hash_id(t), hash_id("^"+t[:3]), hash_id(t[-3:]+"$")]
+    ch = "@"+CANONICOS[t] if t in CANONICOS else t
+    return [hash_id(ch), hash_id("^"+t[:3]), hash_id(t[-3:]+"$")]
 
 
 @dataclass
@@ -53,9 +59,10 @@ class Caso:
 
 def preparar(pergunta, turnos, resposta=None):
     turnos = [unicodedata.normalize("NFC", s[:2400]) for s in turnos[-MAX_TURNS:]]
-    q = [codigos(r.group()) for r in PALAVRA.finditer(unicodedata.normalize("NFC", pergunta))][:MAX_QUERY]
+    termos = [r.group() for r in PALAVRA.finditer(unicodedata.normalize("NFC", pergunta))][:MAX_QUERY]
+    q = [codigos(r) for r in termos]
     q = q or [codigos("?")]
-    consulta = {r[0] for r in q}
+    consulta = {r[0] for texto,r in zip(termos,q) if normalizar(texto) not in IGNORAR}
     pedacos = []
     for i, texto in enumerate(turnos):
         for faixa in QUEBRA.finditer(texto):

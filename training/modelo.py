@@ -93,14 +93,17 @@ class AyniLM(nn.Module):
         if isinstance(m, (nn.Linear, nn.Embedding)):
             nn.init.normal_(m.weight, std=.02)
 
-    def forward(self, tokens):
+    def representar(self, tokens):
         if tokens.ndim != 2 or not 0 < tokens.shape[1] <= self.config.context:
             raise ValueError("A entrada deve ser [lote, tokens] dentro do contexto configurado")
         tamanho = tokens.shape[1]
         x = self.emb(tokens)
         for bloco in self.blocks:
             x = bloco(x, self.seno[:tamanho], self.cosseno[:tamanho])
-        return F.linear(self.norm(x), self.emb.weight)
+        return self.norm(x)
+
+    def forward(self, tokens):
+        return F.linear(self.representar(tokens), self.emb.weight)
 
     def perda(self, tokens, alvos):
         logits = self(tokens)

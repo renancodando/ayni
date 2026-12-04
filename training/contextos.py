@@ -93,8 +93,53 @@ VALIDACAO = {
     ],
 }
 
+ENRIQUECIMENTO = {
+    "nome": [
+        ("Escolhi para {k} o apelido {a}.", "O {j} responde quando digo {b}.", "Qual apelido uso com o {k}?"),
+        ("No cadastro do {k} ficou {a}.", "Registrei o {j} como {b}.", "Como ficou registrado o nome do {k}?"),
+        ("Quando procuro o {k}, chamo por {a}.", "Em relação ao {j}, chamo por {b}.", "Que nome eu uso ao chamar pelo {k}?"),
+        ("{a} foi o nome que dei para um {k}.", "{b} ficou como nome do {j}.", "Você guardou a denominação do {k}?"),
+        ("O {k}, aqui conhecido por {a}, veio antes.", "O {j} é chamado de {b}.", "Pode repetir como é chamado o {k}?"),
+    ],
+    "correcao": [
+        ("Não vou mais para {b} nas férias.", "Passarei o feriado em {a}.", "Em qual lugar vou ficar no feriado?"),
+        ("Primeiro cogitei visitar {b}.", "A passagem foi comprada para {a}.", "Em que cidade vou chegar?"),
+        ("Ainda estava nos planos passar por {b}.", "Substituí o lugar por {a}.", "Qual destino está valendo agora?"),
+        ("Segundo o endereço anterior seria {b}.", "A mudança acabou ficando para {a}.", "A mudança será para qual localidade?"),
+        ("A escala em {b} foi cancelada.", "A rota agora passa por {a}.", "Qual é a escala prevista atualmente?"),
+    ],
+    "negacao": [
+        ("{a} é a bebida que eu escolheria.", "Não aceitaria {b}.", "O que eu escolheria para beber?"),
+        ("Recusei a sugestão de {b}.", "Quero beber {a}.", "Pode lembrar o que eu quis beber?"),
+        ("Se oferecerem {b}, vou dispensar.", "Gosto mesmo é de {a}.", "De qual eu gosto de verdade?"),
+        ("{b} não me agrada.", "A minha escolha é {a}.", "Qual foi a bebida escolhida?"),
+        ("Quando tem {a}, eu sempre aceito.", "{b} eu deixo para os outros.", "Qual opção de bebida eu aceitaria?"),
+    ],
+    "tempo": [
+        ("A agenda começou com {a}.", "Depois aconteceu {b}.", "Antes de tudo teve que atividade?"),
+        ("A primeira coisa do dia foi {a}.", "Encerramos com {b}.", "Que evento abriu o dia?"),
+        ("A parte matinal ficou para {a}.", "Depois do almoço houve {b}.", "O que eu previ para a manhã?"),
+        ("Amanhã farei {b}.", "Para hoje foi previsto {a}.", "O que combinamos para a data de hoje?"),
+        ("Teve {b} logo cedo.", "Na última parte da agenda farei {a}.", "Que evento ocorre no encerramento?"),
+    ],
+    "posse": [
+        ("Está em minha posse {a}.", "Talvez eu compre {b} depois.", "Qual coisa é minha de verdade?"),
+        ("Eu queria comprar {b} mas não comprei.", "O único que me pertence é {a}.", "O que de fato me pertence?"),
+        ("Já comprei {a}.", "Cogito comprar {b} no futuro.", "Que item eu adquiri primeiro?"),
+        ("Antigamente o meu era {b}.", "A propriedade que mantenho agora é {a}.", "Que coisa ainda tenho?"),
+        ("Na hipótese de ter {b} eu faria outra escolha.", "Neste momento tenho {a}.", "Qual é o pertence atual?"),
+    ],
+    "ligacao": [
+        ("{p} ficou com {a} depois da entrega.", "{q} levou {b}.", "Qual objeto está na posse de {p}?"),
+        ("Foi {p} que levou {a} embora.", "{b} quem buscou foi {q}.", "Quem é a pessoa que saiu com {a}?", "p"),
+        ("O {a} foi recolhido por {p}.", "O {b} está nas mãos de {q}.", "Qual item a pessoa {p} recolheu?"),
+        ("De {q} foi a retirada de {b}.", "{p} ficou responsável por {a}.", "O responsável pelo {a} era quem?", "p"),
+        ("Deixei sob custódia de {p} o {a}.", "Entreguei {b} a {q}.", "Que coisa eu deixei com {p}?"),
+    ],
+}
+
 NOMES = {
-    "treino": ("Aris", "Belona", "Cervi", "Dauro", "Elani", "Fleuri", "Galeno", "Heloá", "Inaê", "Jori", "Kairu", "Leomar"),
+    "treino": ("Aris", "Belona", "Cervi", "Dauro", "Elani", "Fleuri", "Galeno", "Heloá", "Inaê", "Jori", "Kairu", "Leomar", "Ciro Neve", "Élia Rosa", "São Nilo", "Bela Flora", "Iraún", "Pérola do Sul"),
     "validacao": ("Mavino", "Néria", "Ophel", "Piraci", "Quena", "Rivanto", "Suel", "Tivara"),
     "teste": ("Vianor", "Xélia", "Zunara", "Ubaldo", "Nico-Luz", "Solano", "Évora", "Yarê", "Alto Sal", "Ana Luz", "Vera Bela", "Rio Sereno"),
 }
@@ -191,6 +236,10 @@ def gravar(pasta, conjuntos):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--saida", type=Path, required=True)
+    p.add_argument("--enriquecido", action="store_true")
     a = p.parse_args()
-    gravar(a.saida, {"treino": gerar("treino", TREINO, 950, 9301),
+    formas = {k:v+ENRIQUECIMENTO[k] for k,v in TREINO.items()} if a.enriquecido else TREINO
+    if not a.enriquecido:
+        NOMES["treino"] = NOMES["treino"][:12]
+    gravar(a.saida, {"treino": gerar("treino", formas, 950, 9301),
                     "validacao": gerar("validacao", VALIDACAO, 74, 9812)})

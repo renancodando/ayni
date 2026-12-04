@@ -16,7 +16,7 @@ import torch
 from torch.nn import functional as F
 
 from artefato import salvar_json
-from ponteiro import DIM, F_SIZE, HID, MAGIA, MAX_CONTEXT, MAX_TURNS, SPAN, VOCAB, Ponteiro, calibracao, lote, normalizar, preparar
+from ponteiro import DIM, F_SIZE, FONTE_LEXEMAS, HID, MAGIA, MAX_CONTEXT, MAX_TURNS, SPAN, VOCAB, Ponteiro, calibracao, lote, normalizar, preparar
 from treinar import salvar_checkpoint
 
 
@@ -91,7 +91,8 @@ def treinar(a):
     modelo = Ponteiro()
     inicial = {k:v.detach().clone() for k,v in modelo.state_dict().items()}
     opt = torch.optim.AdamW(modelo.parameters(),lr=.002,weight_decay=.035)
-    contrato = dict(seed=a.seed,passos=a.passos,batch=a.batch,threads=a.threads,treino=th,validacao=vh)
+    lexico_hash = sha256(FONTE_LEXEMAS.read_bytes()).hexdigest()
+    contrato = dict(seed=a.seed,passos=a.passos,batch=a.batch,threads=a.threads,treino=th,validacao=vh,lexemas=lexico_hash)
     passo_inicial, processados, melhor, curva = 0,0,math.inf,[]
     if a.retomar:
         ck = torch.load(a.retomar,weights_only=True,map_location="cpu")
@@ -141,7 +142,7 @@ def treinar(a):
             f.write(p.detach().numpy().astype("<f4").tobytes())
     total = sum(p.numel() for p in modelo.parameters())
     metricas["perda"] = erro
-    meta = {"version":1,"id":"ayni-ponteiro-contextual-pt-v1","format":"AYNIPTR1","precision":"fp32",
+    meta = {"version":2,"id":"ayni-ponteiro-contextual-pt-v2","format":"AYNIPTR1","precision":"fp32","lexemasSha256":lexico_hash,
             "config":{"vocab":VOCAB,"dim":DIM,"hidden":HID,"spans":SPAN,"features":F_SIZE,"context":MAX_CONTEXT,"turns":MAX_TURNS},
             "parameters":total,"limiar":limiar,"weights":{"file":"pesos.bin","bytes":caminho.stat().st_size,
                                                            "sha256":sha256(caminho.read_bytes()).hexdigest()},

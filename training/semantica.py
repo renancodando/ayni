@@ -5,6 +5,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+from math import log2
 from pathlib import Path
 import random
 import re
@@ -27,11 +28,11 @@ ORIGEM = "ayni-dialogos/1, perguntas originais e frases de domínios procedurais
 
 
 class Encoder(nn.Module):
-    def __init__(self, vocab, classes):
+    def __init__(self, vocab, classes, dim=DIM):
         super().__init__()
-        self.emb = nn.Embedding(vocab, DIM, padding_idx=0)
-        self.proj = nn.Linear(DIM, DIM)
-        self.classes = nn.Parameter(torch.randn(classes, DIM)*.1)
+        self.emb = nn.Embedding(vocab, dim, padding_idx=0)
+        self.proj = nn.Linear(dim, dim)
+        self.classes = nn.Parameter(torch.randn(classes, dim)*.1)
         nn.init.normal_(self.emb.weight, std=.08)
 
     def forward(self, ids):
@@ -72,6 +73,15 @@ def trigramas(t):
     return {s[i:i+3] for i in range(len(s)-2)}
 
 
+def medir_rank(metricas, posicoes):
+    if not posicoes:
+        return
+    metricas["recall@3"] += sum(p<=3 for p in posicoes)/len(posicoes)
+    metricas["mrr"] += 1/posicoes[0]
+    metricas["ndcg@5"] += (sum(1/log2(p+1) for p in posicoes if p<=5)/
+                           sum(1/log2(p+2) for p in range(min(5,len(posicoes)))))
+
+
 @torch.no_grad()
 def medir(modelo, tokenizer, linhas, treino, classes):
     z, escores = modelo(codificar(tokenizer, [e["texto"] for e in linhas]))
@@ -80,13 +90,24 @@ def medir(modelo, tokenizer, linhas, treino, classes):
     acerto = top.indices[:,0] == verdade
     apto = (top.values[:,0]>=SCORE_MINIMO) & (top.values[:,0]-top.values[:,1]>=MARGEM_MINIMA)
     corpus = [trigramas(e["texto"]) for e in treino]
+    ref,_ = modelo(codificar(tokenizer,[e["texto"] for e in treino]))
+    sim = z@ref.T
+    recuperacao = {k:{"recall@3":0.,"mrr":0.,"ndcg@5":0.} for k in ("lexical","neural","hibrida")}
     lex = 0
     por_classe = defaultdict(lambda: {"total":0,"corretos":0,"aceitos":0,"acertosAceitos":0})
     resultados = []
     for i, e in enumerate(linhas):
         q = trigramas(e["texto"])
-        rank = max(range(len(treino)),key=lambda j:len(q&corpus[j])/max(1,len(q|corpus[j])))
-        lex += treino[rank]["classe"]==e["classe"]
+        lexical = [len(q&x)/max(1,len(q|x)) for x in corpus]
+        neural = sim[i].tolist()
+        hibrida = [.40*l+.60*(n+1)/2 for l,n in zip(lexical,neural)]
+        relevante = [t["classe"]==e["classe"] for t in treino]
+        for k,score in zip(recuperacao,(lexical,neural,hibrida)):
+            ranking = sorted(range(len(treino)),key=lambda j:(-score[j],j))
+            at = [pos for pos,j in enumerate(ranking,1) if relevante[j]]
+            medir_rank(recuperacao[k],at)
+            if k=="lexical":
+                lex += int(bool(at) and at[0]==1)
         p = por_classe[e["classe"]]
         p["total"] += 1
         p["corretos"] += int(acerto[i])
@@ -97,6 +118,7 @@ def medir(modelo, tokenizer, linhas, treino, classes):
     return {"total":len(linhas),"acertos":int(acerto.sum()),"baselineTrigramas":lex,
             "aceitos":int(apto.sum()),"acertosAceitos":int((apto & acerto).sum()),
             "porClasse":dict(por_classe),"perda":F.cross_entropy(escores*10,verdade).item(),
+            "recuperacaoPorClasse":{k:{m:v/len(linhas) for m,v in p.items()} for k,p in recuperacao.items()},
             "amostras":resultados}
 
 
@@ -109,7 +131,7 @@ def executar(a):
     dados = {k:[json.loads(s) for s in p.read_text(encoding="utf-8").splitlines()] for k,p in caminhos.items()}
     grupos = sorted({r["classe"] for r in dados["treino"]})
     textos = [[r["texto"] for r in dados["treino"] if r["classe"]==g] for g in grupos]
-    modelo = Encoder(t.get_vocab_size(), len(grupos))
+    modelo = Encoder(t.get_vocab_size(), len(grupos), a.dim)
     iniciais = [p.detach().clone() for p in modelo.parameters()]
     opt = torch.optim.AdamW(modelo.parameters(), lr=.004, weight_decay=.06)
     inicial = medir(modelo, t, dados["validacao"], dados["treino"], grupos)
@@ -148,13 +170,14 @@ def executar(a):
     arquivo = a.saida/"semantica.bin"
     parametros = sum(p.numel() for p in modelo.parameters())
     m = {
-        "version":1,"id":"ayni-semantic-leve-v1","dim":DIM,"vocab":t.get_vocab_size(),"classes":grupos,
+        "version":1,"id":"ayni-semantic-leve-"+a.revisao,"dim":a.dim,"vocab":t.get_vocab_size(),"classes":grupos,
         "precision":"fp32","parameters":parametros,
         "weights":{"file":arquivo.name,"bytes":arquivo.stat().st_size,"sha256":hash_arquivo(arquivo)},
         "tokenizerSha256":hash_arquivo(a.corpus/"tokenizador.json"),
         "thresholds":{"score":SCORE_MINIMO,"margin":MARGEM_MINIMA},
         "training":{
-            "origem":ORIGEM,"seed":a.seed,"steps":a.passos,"melhorPasso":melhor_passo,
+            "origem":ORIGEM if a.revisao=="v1" else "roteiros autorais de intenção e domínios do Ayni com perturbações ortográficas",
+            "seed":a.seed,"steps":a.passos,"melhorPasso":melhor_passo,
             "tokens":tokens,"tokensNoMelhor":tokens_melhor,
             "alterados":sum(int((x!=y.detach()).sum()) for x,y in zip(iniciais,modelo.parameters())),
             "exemplos":{k:{"registros":len(dados[k]),"sha256":hash_arquivo(p)} for k,p in caminhos.items()},
@@ -177,4 +200,6 @@ if __name__=="__main__":
     p.add_argument("--passos",type=int,default=450)
     p.add_argument("--seed",type=int,default=942)
     p.add_argument("--threads",type=int,default=1)
+    p.add_argument("--dim",type=int,choices=(48,64,80,96),default=DIM)
+    p.add_argument("--revisao",choices=("v1","v2"),default="v1")
     executar(p.parse_args())
