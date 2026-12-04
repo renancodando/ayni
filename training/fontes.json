@@ -1,0 +1,14 @@
+{
+  "versao": 1,
+  "machado": {
+    "origem": "https://machado.mec.gov.br/",
+    "espelho": "https://raw.githubusercontent.com/nltk/nltk_data/5f09e470fe339e1a119dd174ca284129a3c7a5bb/packages/corpora/machado.zip",
+    "sha256": "772463b1553c1b0ff1fc0360768b31f59b488f7a52d44cc92c3e31ca289acce9",
+    "licenca": "Domínio público, conforme machado/README do pacote",
+    "autoria": "Machado de Assis (1839–1908)",
+    "idioma": "pt-BR",
+    "treino": ["romance", "contos", "cronica", "teatro"],
+    "validacao": ["romance/marm09.txt", "contos/macn004.txt"],
+    "teste": ["romance/marm10.txt", "contos/macn005.txt"]
+  }
+}
