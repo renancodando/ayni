@@ -1,0 +1,1754 @@
+{
+  "versao": 1,
+  "data": "2026-12-04T04:41:40.182181+00:00",
+  "perfil": "leve",
+  "checkpoint": {
+    "sha256": "58a99dfb7de6f4cd77f01a20ad2699afefaf0095adb7d91d9d4e5020e8e5e17a",
+    "passo": 650
+  },
+  "corpus": {
+    "treino": {
+      "arquivo": "treino.u16",
+      "tokens": 3728605,
+      "obras": 177,
+      "sha256": "ef60f85d0d3c4199f4827e9c6d60fb03e30c0fd8d559bdd2cb8a83f47735c1c4"
+    },
+    "validacao": {
+      "arquivo": "validacao.u16",
+      "tokens": 247865,
+      "obras": 2,
+      "sha256": "336fe2ee1e2080ca2326c9015dcb6c0a3b1d41d7a9740544b7b91e340fd25686"
+    },
+    "testeLiterario": {
+      "obra": "romance/marm10.txt",
+      "sha256": "7174e7569eac8bd4c7d46a065e73600580c435db729d8c2f50354f423a888e6a"
+    },
+    "retencao": {
+      "obra": "contos/macn005.txt",
+      "sha256": "f4f228ccbb6c3ac3d41ae86c881b4e449ea5c1543e8ed87c75c499247fbe5961"
+    },
+    "testeDialogo": {
+      "sha256": "4d1e033a2ae8304043c9c43eeab34efec694478adb7f11c0dfdfdb860daaad0e",
+      "amostras": 72
+    },
+    "descartes": {
+      "exatas": 273,
+      "aproximadas": 52
+    }
+  },
+  "baselineUnigrama": {
+    "perda": 6.192236961352576,
+    "perplexidade": 488.938620600698,
+    "posicoes": 13440
+  },
+  "treinos": {
+    "pretreino": {
+      "versao": 1,
+      "data": "2026-12-04T01:18:50.110801+00:00",
+      "contrato": {
+        "perfil": "leve",
+        "fase": "pretreino",
+        "seed": 1729,
+        "passos": 2600,
+        "lote": 12,
+        "acumular": 1,
+        "sequencia": 112,
+        "taxa": 0.0015,
+        "warmup": 80,
+        "treino": "ef60f85d0d3c4199f4827e9c6d60fb03e30c0fd8d559bdd2cb8a83f47735c1c4",
+        "validacao": "336fe2ee1e2080ca2326c9015dcb6c0a3b1d41d7a9740544b7b91e340fd25686",
+        "tokenizador": "b1724becd15411d2e97669230b14645f80f5ca6f312e06cca8bf49a571c11f18",
+        "device": "cpu",
+        "avaliarCada": 200,
+        "amostrasAvaliacao": 120,
+        "paciencia": 4,
+        "threads": 2,
+        "partida": null
+      },
+      "config": {
+        "dim": 96,
+        "heads": 4,
+        "layers": 3,
+        "ff": 384,
+        "vocab": 1536,
+        "context": 256
+      },
+      "passo": 2600,
+      "tokens": 3494400,
+      "tokensAlvo": 3494400,
+      "melhorPasso": 2600,
+      "semMelhora": 0,
+      "epocasCompletas": 0,
+      "parametros": 479904,
+      "treinaveis": 479904,
+      "congelados": 0,
+      "tokensDisponiveis": 3728605,
+      "amostrasTreino": 33291,
+      "inicial": {
+        "perda": 7.349501110258556,
+        "perplexidade": 1555.4203509831789,
+        "posicoes": 13440,
+        "acuraciaTop1": 0.008779761904761905,
+        "janelas": 120
+      },
+      "segundos": 103.25754871200024,
+      "curva": [
+        {
+          "passo": 200,
+          "perdaLote": 5.044880390167236,
+          "taxa": 0.0014924608077019617,
+          "normaGradiente": 0.6511474847793579,
+          "perda": 5.125924864269439,
+          "perplexidade": 168.3297518545689,
+          "posicoes": 13440,
+          "acuraciaTop1": 0.1103422619047619,
+          "janelas": 120
+        },
+        {
+          "passo": 400,
+          "perdaLote": 4.651204586029053,
+          "taxa": 0.0014469964430125252,
+          "normaGradiente": 0.7255672216415405,
+          "perda": 4.679517146519252,
+          "perplexidade": 107.71804797787779,
+          "posicoes": 13440,
+          "acuraciaTop1": 0.1472470238095238,
+          "janelas": 120
+        },
+        {
+          "passo": 600,
+          "perdaLote": 4.330231666564941,
+          "taxa": 0.0013630644423754726,
+          "normaGradiente": 0.7416657209396362,
+          "perda": 4.465474301292783,
+          "perplexidade": 86.96226607493105,
+          "posicoes": 13440,
+          "acuraciaTop1": 0.1617559523809524,
+          "janelas": 120
+        },
+        {
+          "passo": 800,
+          "perdaLote": 4.2254180908203125,
+          "taxa": 0.0012458556162546453,
+          "normaGradiente": 0.8330991864204407,
+          "perda": 4.348699224562872,
+          "perplexidade": 77.37774636279772,
+          "posicoes": 13440,
+          "acuraciaTop1": 0.17485119047619047,
+          "janelas": 120
+        },
+        {
+          "passo": 1000,
+          "perdaLote": 4.269603729248047,
+          "taxa": 0.001102618794613163,
+          "normaGradiente": 0.8573377132415771,
+          "perda": 4.256910051618304,
+          "perplexidade": 70.5915219516958,
+          "posicoes": 13440,
+          "acuraciaTop1": 0.1865327380952381,
+          "janelas": 120
+        },
+        {
+          "passo": 1200,
+          "perdaLote": 4.198253631591797,
+          "taxa": 0.0009422125199251781,
+          "normaGradiente": 0.9267401099205017,
+          "perda": 4.177714611235119,
+          "perplexidade": 65.21663740048587,
+          "posicoes": 13440,
+          "acuraciaTop1": 0.19561011904761905,
+          "janelas": 120
+        },
+        {
+          "passo": 1400,
+          "perdaLote": 4.099546909332275,
+          "taxa": 0.0007745571868291636,
+          "normaGradiente": 0.9419927597045898,
+          "perda": 4.131370653424944,
+          "perplexidade": 62.26320575102766,
+          "posicoes": 13440,
+          "acuraciaTop1": 0.2011904761904762,
+          "janelas": 120
+        },
+        {
+          "passo": 1600,
+          "perdaLote": 3.9867420196533203,
+          "taxa": 0.0006100215110801131,
+          "normaGradiente": 0.9676584005355835,
+          "perda": 4.076375071207682,
+          "perplexidade": 58.93145985313062,
+          "posicoes": 13440,
+          "acuraciaTop1": 0.20915178571428572,
+          "janelas": 120
+        },
+        {
+          "passo": 1800,
+          "perdaLote": 3.8155059814453125,
+          "taxa": 0.00045878127189061247,
+          "normaGradiente": 1.0752055644989014,
+          "perda": 4.033809843517485,
+          "perplexidade": 56.47566534512329,
+          "posicoes": 13440,
+          "acuraciaTop1": 0.21428571428571427,
+          "janelas": 120
+        },
+        {
+          "passo": 2000,
+          "perdaLote": 3.948697805404663,
+          "taxa": 0.00033018998651486735,
+          "normaGradiente": 1.0920779705047607,
+          "perda": 4.00805435180664,
+          "perplexidade": 55.0396784672518,
+          "posicoes": 13440,
+          "acuraciaTop1": 0.22120535714285713,
+          "janelas": 120
+        },
+        {
+          "passo": 2200,
+          "perdaLote": 3.8853771686553955,
+          "taxa": 0.00023220043797509568,
+          "normaGradiente": 1.07105553150177,
+          "perda": 3.976412600562686,
+          "perplexidade": 53.325391204581095,
+          "posicoes": 13440,
+          "acuraciaTop1": 0.22410714285714287,
+          "janelas": 120
+        },
+        {
+          "passo": 2400,
+          "perdaLote": 3.8443150520324707,
+          "taxa": 0.00017087283179537246,
+          "normaGradiente": 1.110206961631775,
+          "perda": 3.955696287609282,
+          "perplexidade": 52.23204981498532,
+          "posicoes": 13440,
+          "acuraciaTop1": 0.22894345238095237,
+          "janelas": 120
+        },
+        {
+          "passo": 2600,
+          "perdaLote": 3.802187919616699,
+          "taxa": 0.00015000000000000001,
+          "normaGradiente": 1.1120883226394653,
+          "perda": 3.947155543736049,
+          "perplexidade": 51.78784885899585,
+          "posicoes": 13440,
+          "acuraciaTop1": 0.2279017857142857,
+          "janelas": 120
+        }
+      ],
+      "hardware": {
+        "plataforma": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "torch": "2.9.1+cpu",
+        "device": "x86_64",
+        "threads": 2,
+        "precisao": "float32"
+      },
+      "melhor": {
+        "perda": 3.947155543736049,
+        "perplexidade": 51.78784885899585,
+        "posicoes": 13440,
+        "acuraciaTop1": 0.2279017857142857,
+        "janelas": 120
+      },
+      "amostrasDistintasProcessadas": 31200,
+      "parametrosAlterados": 479904,
+      "rssPicoKiB": 455364
+    },
+    "dialogo": {
+      "versao": 1,
+      "data": "2026-12-04T04:38:55.468660+00:00",
+      "contrato": {
+        "perfil": "leve",
+        "fase": "dialogo",
+        "seed": 1729,
+        "passos": 650,
+        "lote": 12,
+        "acumular": 1,
+        "sequencia": 160,
+        "taxa": 0.00065,
+        "warmup": 30,
+        "treino": "811ee76115b8bccac62066a9d2721bff6600fe968eb4eefc75724bfffad211bf",
+        "validacao": "943e83d7f8af674f20daabcb6220972ef4f4dc47dd708fbe16169954c1840f76",
+        "tokenizador": "b1724becd15411d2e97669230b14645f80f5ca6f312e06cca8bf49a571c11f18",
+        "device": "cpu",
+        "avaliarCada": 50,
+        "amostrasAvaliacao": 120,
+        "paciencia": 4,
+        "threads": 2,
+        "partida": "4987cf8d176fdcbcb1d7d5106ff55d4a85ae14d7af0082f360fd51311475f48d",
+        "replay": 0.4,
+        "retencao": "f4f228ccbb6c3ac3d41ae86c881b4e449ea5c1543e8ed87c75c499247fbe5961",
+        "limiarRetencao": 0.3
+      },
+      "config": {
+        "dim": 96,
+        "heads": 4,
+        "layers": 3,
+        "ff": 384,
+        "vocab": 1536,
+        "context": 256
+      },
+      "passo": 650,
+      "tokens": 400806,
+      "tokensAlvo": 144291,
+      "melhorPasso": 650,
+      "semMelhora": 0,
+      "epocasCompletas": 6,
+      "parametros": 479904,
+      "treinaveis": 479904,
+      "congelados": 0,
+      "tokensDisponiveis": 59211,
+      "amostrasTreino": 1146,
+      "inicial": {
+        "perda": 5.253022826610683,
+        "perplexidade": 191.14318877176285,
+        "posicoes": 1135,
+        "acuraciaTop1": 0.1762114537444934,
+        "janelas": 59
+      },
+      "segundos": 83.80381370300165,
+      "curva": [
+        {
+          "passo": 50,
+          "perdaLote": 1.8840035200119019,
+          "taxa": 0.0006484992770921293,
+          "normaGradiente": 1.1830811500549316,
+          "retencao": {
+            "perda": 4.193653469993954,
+            "perplexidade": 66.26444441412596,
+            "posicoes": 13440,
+            "acuraciaTop1": 0.19017857142857142,
+            "janelas": 120
+          },
+          "retido": true,
+          "perda": 2.2451984960077094,
+          "perplexidade": 9.44228962725106,
+          "posicoes": 1135,
+          "acuraciaTop1": 0.5682819383259912,
+          "janelas": 59
+        },
+        {
+          "passo": 100,
+          "perdaLote": 0.8233595490455627,
+          "taxa": 0.000631792498653021,
+          "normaGradiente": 1.03363835811615,
+          "retencao": {
+            "perda": 4.165226672944568,
+            "perplexidade": 64.40728017679359,
+            "posicoes": 13440,
+            "acuraciaTop1": 0.196875,
+            "janelas": 120
+          },
+          "retido": true,
+          "perda": 1.724536105924766,
+          "perplexidade": 5.609918018247829,
+          "posicoes": 1135,
+          "acuraciaTop1": 0.654625550660793,
+          "janelas": 59
+        },
+        {
+          "passo": 150,
+          "perdaLote": 0.812613308429718,
+          "taxa": 0.0005975733065531283,
+          "normaGradiente": 1.1614980697631836,
+          "retencao": {
+            "perda": 4.14349866594587,
+            "perplexidade": 63.022932364667426,
+            "posicoes": 13440,
+            "acuraciaTop1": 0.20007440476190477,
+            "janelas": 120
+          },
+          "retido": true,
+          "perda": 1.522357231509843,
+          "perplexidade": 4.5830157013063255,
+          "posicoes": 1135,
+          "acuraciaTop1": 0.7180616740088106,
+          "janelas": 59
+        },
+        {
+          "passo": 200,
+          "perdaLote": 0.4710875451564789,
+          "taxa": 0.00054802645119625,
+          "normaGradiente": 0.9748364686965942,
+          "retencao": {
+            "perda": 4.111639367966425,
+            "perplexidade": 61.04671360882113,
+            "posicoes": 13440,
+            "acuraciaTop1": 0.20282738095238095,
+            "janelas": 120
+          },
+          "retido": true,
+          "perda": 1.4014925918915198,
+          "perplexidade": 4.061257244831133,
+          "posicoes": 1135,
+          "acuraciaTop1": 0.7480176211453744,
+          "janelas": 59
+        },
+        {
+          "passo": 250,
+          "perdaLote": 0.4414841830730438,
+          "taxa": 0.00048631528933060805,
+          "normaGradiente": 0.9613173604011536,
+          "retencao": {
+            "perda": 4.098502168201265,
+            "perplexidade": 60.2499756487926,
+            "posicoes": 13440,
+            "acuraciaTop1": 0.2084077380952381,
+            "janelas": 120
+          },
+          "retido": true,
+          "perda": 1.3451240438721779,
+          "perplexidade": 3.838662673650665,
+          "posicoes": 1135,
+          "acuraciaTop1": 0.7735682819383259,
+          "janelas": 59
+        },
+        {
+          "passo": 300,
+          "perdaLote": 0.26817193627357483,
+          "taxa": 0.00041637981712593303,
+          "normaGradiente": 1.0817465782165527,
+          "retencao": {
+            "perda": 4.0849327450706845,
+            "perplexidade": 59.43794012235367,
+            "posicoes": 13440,
+            "acuraciaTop1": 0.20684523809523808,
+            "janelas": 120
+          },
+          "retido": true,
+          "perda": 1.3108568771295086,
+          "perplexidade": 3.7093508086984417,
+          "posicoes": 1135,
+          "acuraciaTop1": 0.7911894273127753,
+          "janelas": 59
+        },
+        {
+          "passo": 350,
+          "perdaLote": 0.15261396765708923,
+          "taxa": 0.00034268511811467653,
+          "normaGradiente": 0.7206039428710938,
+          "retencao": {
+            "perda": 4.065224093482608,
+            "perplexidade": 58.27796677189628,
+            "posicoes": 13440,
+            "acuraciaTop1": 0.20848214285714287,
+            "janelas": 120
+          },
+          "retido": true,
+          "perda": 1.2472252665112198,
+          "perplexidade": 3.4806716098815422,
+          "posicoes": 1135,
+          "acuraciaTop1": 0.8035242290748899,
+          "janelas": 59
+        },
+        {
+          "passo": 400,
+          "perdaLote": 0.2221703827381134,
+          "taxa": 0.0002699362865302928,
+          "normaGradiente": 0.8482545614242554,
+          "retencao": {
+            "perda": 4.046464974539621,
+            "perplexidade": 57.194913782147665,
+            "posicoes": 13440,
+            "acuraciaTop1": 0.21436011904761904,
+            "janelas": 120
+          },
+          "retido": true,
+          "perda": 1.212003524713054,
+          "perplexidade": 3.3602101770527786,
+          "posicoes": 1135,
+          "acuraciaTop1": 0.813215859030837,
+          "janelas": 59
+        },
+        {
+          "passo": 450,
+          "perdaLote": 0.1770937144756317,
+          "taxa": 0.0002027780269793636,
+          "normaGradiente": 0.6943462491035461,
+          "retencao": {
+            "perda": 4.03205083211263,
+            "perplexidade": 56.376411325752485,
+            "posicoes": 13440,
+            "acuraciaTop1": 0.21316964285714285,
+            "janelas": 120
+          },
+          "retido": true,
+          "perda": 1.1732343698913306,
+          "perplexidade": 3.2324306255647004,
+          "posicoes": 1135,
+          "acuraciaTop1": 0.8185022026431719,
+          "janelas": 59
+        },
+        {
+          "passo": 500,
+          "perdaLote": 0.18990659713745117,
+          "taxa": 0.00014549810973548248,
+          "normaGradiente": 0.7396409511566162,
+          "retencao": {
+            "perda": 4.016944812593006,
+            "perplexidade": 55.53118820697407,
+            "posicoes": 13440,
+            "acuraciaTop1": 0.21793154761904762,
+            "janelas": 120
+          },
+          "retido": true,
+          "perda": 1.1981011411692077,
+          "perplexidade": 3.3138184712261904,
+          "posicoes": 1135,
+          "acuraciaTop1": 0.8061674008810573,
+          "janelas": 59
+        },
+        {
+          "passo": 550,
+          "perdaLote": 0.17259903252124786,
+          "taxa": 0.00010175361477770974,
+          "normaGradiente": 0.6888596415519714,
+          "retencao": {
+            "perda": 4.008948189871652,
+            "perplexidade": 55.08889702038306,
+            "posicoes": 13440,
+            "acuraciaTop1": 0.2174107142857143,
+            "janelas": 120
+          },
+          "retido": true,
+          "perda": 1.1732523308976632,
+          "perplexidade": 3.2324886837930267,
+          "posicoes": 1135,
+          "acuraciaTop1": 0.8167400881057268,
+          "janelas": 59
+        },
+        {
+          "passo": 600,
+          "perdaLote": 0.19487392902374268,
+          "taxa": 7.433744273163528e-05,
+          "normaGradiente": 0.8205589056015015,
+          "retencao": {
+            "perda": 4.000152079264323,
+            "perplexidade": 54.60645391104249,
+            "posicoes": 13440,
+            "acuraciaTop1": 0.22083333333333333,
+            "janelas": 120
+          },
+          "retido": true,
+          "perda": 1.1791791941100804,
+          "perplexidade": 3.251704089348307,
+          "posicoes": 1135,
+          "acuraciaTop1": 0.8167400881057268,
+          "janelas": 59
+        },
+        {
+          "passo": 650,
+          "perdaLote": 0.16941753029823303,
+          "taxa": 6.5e-05,
+          "normaGradiente": 0.7451116442680359,
+          "retencao": {
+            "perda": 3.993538520449684,
+            "perplexidade": 54.24650250832578,
+            "posicoes": 13440,
+            "acuraciaTop1": 0.22046130952380952,
+            "janelas": 120
+          },
+          "retido": true,
+          "perda": 1.1602101867944659,
+          "perplexidade": 3.1906038284342038,
+          "posicoes": 1135,
+          "acuraciaTop1": 0.8211453744493392,
+          "janelas": 59
+        }
+      ],
+      "hardware": {
+        "plataforma": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "torch": "2.9.1+cpu",
+        "device": "x86_64",
+        "threads": 2,
+        "precisao": "float32"
+      },
+      "melhor": {
+        "perda": 1.1602101867944659,
+        "perplexidade": 3.1906038284342038,
+        "posicoes": 1135,
+        "acuraciaTop1": 0.8211453744493392,
+        "janelas": 59
+      },
+      "retencaoInicial": {
+        "perda": 3.902444094703311,
+        "perplexidade": 49.52334104521433,
+        "posicoes": 13440,
+        "acuraciaTop1": 0.23392857142857143,
+        "janelas": 120
+      },
+      "tokensReplay": 873600,
+      "amostrasDistintasProcessadas": 1146,
+      "parametrosAlterados": 479904,
+      "rssPicoKiB": 440884
+    },
+    "dialogoSemReplay": {
+      "versao": 1,
+      "data": "2026-12-04T04:37:09.500016+00:00",
+      "contrato": {
+        "perfil": "leve",
+        "fase": "dialogo",
+        "seed": 1729,
+        "passos": 650,
+        "lote": 12,
+        "acumular": 1,
+        "sequencia": 160,
+        "taxa": 0.00065,
+        "warmup": 30,
+        "treino": "811ee76115b8bccac62066a9d2721bff6600fe968eb4eefc75724bfffad211bf",
+        "validacao": "943e83d7f8af674f20daabcb6220972ef4f4dc47dd708fbe16169954c1840f76",
+        "tokenizador": "b1724becd15411d2e97669230b14645f80f5ca6f312e06cca8bf49a571c11f18",
+        "device": "cpu",
+        "avaliarCada": 50,
+        "amostrasAvaliacao": 120,
+        "paciencia": 4,
+        "threads": 2,
+        "partida": "4987cf8d176fdcbcb1d7d5106ff55d4a85ae14d7af0082f360fd51311475f48d"
+      },
+      "config": {
+        "dim": 96,
+        "heads": 4,
+        "layers": 3,
+        "ff": 384,
+        "vocab": 1536,
+        "context": 256
+      },
+      "passo": 450,
+      "tokens": 277725,
+      "tokensAlvo": 100000,
+      "melhorPasso": 450,
+      "semMelhora": 0,
+      "epocasCompletas": 4,
+      "parametros": 479904,
+      "treinaveis": 479904,
+      "congelados": 0,
+      "tokensDisponiveis": 59211,
+      "amostrasTreino": 1146,
+      "inicial": {
+        "perda": 5.253022826610683,
+        "perplexidade": 191.14318877176285,
+        "posicoes": 1135,
+        "acuraciaTop1": 0.1762114537444934,
+        "janelas": 59
+      },
+      "segundos": 30.74529121500018,
+      "hardware": {
+        "plataforma": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "torch": "2.9.1+cpu",
+        "device": "x86_64",
+        "threads": 2,
+        "precisao": "float32"
+      },
+      "melhor": {
+        "perda": 1.4451424854967563,
+        "perplexidade": 4.242456588291505,
+        "posicoes": 1135,
+        "acuraciaTop1": 0.8273127753303965,
+        "janelas": 59
+      },
+      "amostrasDistintasProcessadas": 1146,
+      "parametrosAlterados": 479904,
+      "rssPicoKiB": 390992
+    }
+  },
+  "avaliacoes": {
+    "pretreinado": {
+      "literario": {
+        "perda": 3.9433819362095424,
+        "perplexidade": 51.592790111809705,
+        "posicoes": 13440,
+        "acuraciaTop1": 0.2324404761904762,
+        "janelas": 120
+      },
+      "retencao": {
+        "perda": 3.9024440220424106,
+        "perplexidade": 49.52333744680391,
+        "posicoes": 13440,
+        "acuraciaTop1": 0.23392857142857143,
+        "janelas": 120
+      },
+      "dialogo": {
+        "perda": 5.3109739888876355,
+        "perplexidade": 202.54741127338946,
+        "posicoes": 1385,
+        "acuraciaTop1": 0.17689530685920576,
+        "janelas": 72
+      }
+    },
+    "dialogoFP32": {
+      "literario": {
+        "perda": 4.0324486687069845,
+        "perplexidade": 56.39884438728676,
+        "posicoes": 13440,
+        "acuraciaTop1": 0.22135416666666666,
+        "janelas": 120
+      },
+      "retencao": {
+        "perda": 3.9935384296235585,
+        "perplexidade": 54.24649758132637,
+        "posicoes": 13440,
+        "acuraciaTop1": 0.22046130952380952,
+        "janelas": 120
+      },
+      "dialogo": {
+        "perda": 1.4095064955067549,
+        "perplexidade": 4.093934530371276,
+        "posicoes": 1385,
+        "acuraciaTop1": 0.7949458483754512,
+        "janelas": 72
+      }
+    },
+    "dialogoInt8": {
+      "literario": {
+        "perda": 4.03273814973377,
+        "perplexidade": 56.41517314598842,
+        "posicoes": 13440,
+        "acuraciaTop1": 0.2212797619047619,
+        "janelas": 120
+      },
+      "retencao": {
+        "perda": 3.993903532482329,
+        "perplexidade": 54.26630674864336,
+        "posicoes": 13440,
+        "acuraciaTop1": 0.2203125,
+        "janelas": 120
+      },
+      "dialogo": {
+        "perda": 1.40890447568377,
+        "perplexidade": 4.091470642359118,
+        "posicoes": 1385,
+        "acuraciaTop1": 0.7942238267148014,
+        "janelas": 72
+      }
+    },
+    "dialogoSemReplay": {
+      "literario": {
+        "perda": 8.257905978248234,
+        "perplexidade": 3858.006885697258,
+        "posicoes": 13440,
+        "acuraciaTop1": 0.03742559523809524,
+        "janelas": 120
+      },
+      "retencao": {
+        "perda": 8.298348853701636,
+        "perplexidade": 4017.233873906163,
+        "posicoes": 13440,
+        "acuraciaTop1": 0.032589285714285716,
+        "janelas": 120
+      },
+      "dialogo": {
+        "perda": 2.028665827671974,
+        "perplexidade": 7.603934629041191,
+        "posicoes": 1385,
+        "acuraciaTop1": 0.7812274368231047,
+        "janelas": 72
+      }
+    }
+  },
+  "geracao": {
+    "metodo": "Decodificação gulosa, testes por formulação e entidades reservadas; critérios lexicais explícitos para evidências sintéticas. A novidade literal não mede naturalidade.",
+    "total": 72,
+    "porCategoria": {
+      "saudacao": {
+        "total": 2,
+        "novas": 0,
+        "comEOS": 2,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 0,
+        "criterioCompleto": 0
+      },
+      "cansaco": {
+        "total": 2,
+        "novas": 0,
+        "comEOS": 2,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 0,
+        "criterioCompleto": 0
+      },
+      "confusao": {
+        "total": 2,
+        "novas": 0,
+        "comEOS": 2,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 0,
+        "criterioCompleto": 0
+      },
+      "agradecimento": {
+        "total": 2,
+        "novas": 0,
+        "comEOS": 2,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 0,
+        "criterioCompleto": 0
+      },
+      "despedida": {
+        "total": 2,
+        "novas": 0,
+        "comEOS": 2,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 0,
+        "criterioCompleto": 0
+      },
+      "planejamento": {
+        "total": 2,
+        "novas": 0,
+        "comEOS": 2,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 0,
+        "criterioCompleto": 0
+      },
+      "criatividade": {
+        "total": 2,
+        "novas": 0,
+        "comEOS": 2,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 0,
+        "criterioCompleto": 0
+      },
+      "clareza": {
+        "total": 2,
+        "novas": 0,
+        "comEOS": 2,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 0,
+        "criterioCompleto": 0
+      },
+      "correcao": {
+        "total": 2,
+        "novas": 1,
+        "comEOS": 2,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 0,
+        "criterioCompleto": 0
+      },
+      "assunto": {
+        "total": 2,
+        "novas": 0,
+        "comEOS": 2,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 0,
+        "criterioCompleto": 0
+      },
+      "confirmacao": {
+        "total": 2,
+        "novas": 0,
+        "comEOS": 2,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 0,
+        "criterioCompleto": 0
+      },
+      "incerteza": {
+        "total": 2,
+        "novas": 0,
+        "comEOS": 2,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 0,
+        "criterioCompleto": 0
+      },
+      "multiturno": {
+        "total": 12,
+        "novas": 0,
+        "comEOS": 12,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 12,
+        "criterioCompleto": 0
+      },
+      "contexto": {
+        "total": 12,
+        "novas": 1,
+        "comEOS": 12,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 12,
+        "criterioCompleto": 0
+      },
+      "negacao": {
+        "total": 12,
+        "novas": 2,
+        "comEOS": 12,
+        "repeticoes": 0,
+        "esperado": 0,
+        "semDistrator": 12,
+        "criterioCompleto": 0
+      },
+      "abstencao": {
+        "total": 12,
+        "novas": 0,
+        "comEOS": 12,
+        "repeticoes": 0,
+        "esperado": 12,
+        "semDistrator": 12,
+        "criterioCompleto": 12
+      }
+    },
+    "segundosPython": 1.1101146809996862,
+    "amostras": [
+      {
+        "categoria": "saudacao",
+        "turnos": [],
+        "pergunta": "Fala, tudo certim?",
+        "contexto": null,
+        "referencia": "Oi! Tudo certo por aqui. Como você está?",
+        "gerado": "Oi! Bom falar com você. O que está acontecendo hoje?",
+        "fim": "eos",
+        "tokens": 18,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "saudacao",
+        "turnos": [],
+        "pergunta": "Oi, como andam as coisas aí?",
+        "contexto": null,
+        "referencia": "Olá! Como está o seu dia?",
+        "gerado": "Oi! Bom falar com você. O que está acontecendo hoje?",
+        "fim": "eos",
+        "tokens": 18,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "cansaco",
+        "turnos": [],
+        "pergunta": "voltei moído do trampo",
+        "contexto": null,
+        "referencia": "Parece que foi um dia puxado. Você conseguiu descansar um pouco?",
+        "gerado": "Vamos revisar. Pode me dizer o que você quis dizer?",
+        "fim": "eos",
+        "tokens": 18,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "cansaco",
+        "turnos": [],
+        "pergunta": "Tô só o pó depois desse dia",
+        "contexto": null,
+        "referencia": "Dia corrido cansa mesmo. Uma pausa pode ajudar. Quer me contar como foi?",
+        "gerado": "Vamos revisar. Pode me dizer o que você quis dizer?",
+        "fim": "eos",
+        "tokens": 18,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "confusao",
+        "turnos": [],
+        "pergunta": "n acompanhei o pedaço do meio",
+        "contexto": null,
+        "referencia": "Posso explicar de outra forma. Qual parte ficou confusa?",
+        "gerado": "Vamos mudar. Tem algum tema em mente?",
+        "fim": "eos",
+        "tokens": 14,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "confusao",
+        "turnos": [],
+        "pergunta": "Dá pra pôr de outro jeito?",
+        "contexto": null,
+        "referencia": "Claro. Me diga onde você se perdeu, e eu tento retomar dali.",
+        "gerado": "Pode me dizer o assunto ou mostrar um exemplo do que aconteceu?",
+        "fim": "eos",
+        "tokens": 21,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "agradecimento",
+        "turnos": [],
+        "pergunta": "Valeu pela moral",
+        "contexto": null,
+        "referencia": "De nada! Se surgir outra dúvida, pode perguntar.",
+        "gerado": "Que bom que ajudou!",
+        "fim": "eos",
+        "tokens": 9,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "agradecimento",
+        "turnos": [],
+        "pergunta": "Te agradeço por ter clareado isso",
+        "contexto": null,
+        "referencia": "Que bom que ajudou!",
+        "gerado": "Vamos mudar. Tem algum tema em mente?",
+        "fim": "eos",
+        "tokens": 14,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "despedida",
+        "turnos": [],
+        "pergunta": "Fui, depois nóis troca ideia",
+        "contexto": null,
+        "referencia": "Até mais! Podemos retomar quando você voltar.",
+        "gerado": "Até mais! Podemos retomar quando você voltar.",
+        "fim": "eos",
+        "tokens": 17,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "despedida",
+        "turnos": [],
+        "pergunta": "Vou indo, boa noite!",
+        "contexto": null,
+        "referencia": "Tchau! Até a próxima.",
+        "gerado": "Comece com algo que caiba no tempo disponível. Quanto tempo você tem agora?",
+        "fim": "eos",
+        "tokens": 26,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "planejamento",
+        "turnos": [],
+        "pergunta": "me ajuda a caber com as tarefas na tarde",
+        "contexto": null,
+        "referencia": "Vamos escolher um objetivo e separar o primeiro passo. O que você precisa terminar primeiro?",
+        "gerado": "Você parece sem energia. Tem algo que possa ficar para depois?",
+        "fim": "eos",
+        "tokens": 22,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "planejamento",
+        "turnos": [],
+        "pergunta": "Quero sair do zero com um plano de estudo",
+        "contexto": null,
+        "referencia": "Podemos listar as tarefas e organizar por prazo. Qual delas tem a data mais próxima?",
+        "gerado": "Imagine uma personagem que recebe um bilhete sem assinatura. O que ela faria primeiro?",
+        "fim": "eos",
+        "tokens": 29,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "criatividade",
+        "turnos": [],
+        "pergunta": "me dá uma faísca pra inventar um conto",
+        "contexto": null,
+        "referencia": "Podemos começar com alguém que encontra um objeto fora do lugar. Que tipo de história você quer escrever?",
+        "gerado": "Imagine uma personagem que recebe um bilhete sem assinatura. O que ela faria primeiro?",
+        "fim": "eos",
+        "tokens": 29,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "criatividade",
+        "turnos": [],
+        "pergunta": "Queria um começo diferente pra uma narrativa",
+        "contexto": null,
+        "referencia": "Imagine uma personagem que recebe um bilhete sem assinatura. O que ela faria primeiro?",
+        "gerado": "Você parece sem energia. Tem algo que possa ficar para depois?",
+        "fim": "eos",
+        "tokens": 22,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "clareza",
+        "turnos": [],
+        "pergunta": "Me ajuda a destravar aquela parte?",
+        "contexto": null,
+        "referencia": "Posso ajudar. Do que estamos falando exatamente?",
+        "gerado": "Pode me dizer o assunto ou mostrar um exemplo do que aconteceu?",
+        "fim": "eos",
+        "tokens": 21,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "clareza",
+        "turnos": [],
+        "pergunta": "e o trem que ficou faltando, como faz?",
+        "contexto": null,
+        "referencia": "Preciso de um pouco mais de contexto. Que parte você quer resolver?",
+        "gerado": "Tudo bem. Podemos deixar esse assunto para depois. Qual é o próximo?",
+        "fim": "eos",
+        "tokens": 24,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "correcao",
+        "turnos": [],
+        "pergunta": "c pegou pelo lado errado",
+        "contexto": null,
+        "referencia": "Entendi. Qual parte da resposta deve mudar?",
+        "gerado": ". Quer continuar?",
+        "fim": "eos",
+        "tokens": 6,
+        "novidadeLiteral": true
+      },
+      {
+        "categoria": "correcao",
+        "turnos": [],
+        "pergunta": "Tem uma parte da resposta que precisa de ajuste",
+        "contexto": null,
+        "referencia": "Vamos revisar. Pode me dizer o que você quis dizer?",
+        "gerado": "Que bom que ajudou!",
+        "fim": "eos",
+        "tokens": 9,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "assunto",
+        "turnos": [],
+        "pergunta": "vamo virar a página desse papo",
+        "contexto": null,
+        "referencia": "Claro. Sobre o que você quer falar agora?",
+        "gerado": "Vamos revisar. Pode me dizer o que você quis dizer?",
+        "fim": "eos",
+        "tokens": 18,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "assunto",
+        "turnos": [],
+        "pergunta": "Queria puxar um tema diferente",
+        "contexto": null,
+        "referencia": "Tudo bem. Podemos deixar esse assunto para depois. Qual é o próximo?",
+        "gerado": "Vamos mudar. Tem algum tema em mente?",
+        "fim": "eos",
+        "tokens": 14,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "confirmacao",
+        "turnos": [],
+        "pergunta": "fechou, consegui sacar",
+        "contexto": null,
+        "referencia": "Ótimo. Quer testar a ideia com um exemplo?",
+        "gerado": "Claro. Sobre o que você quer falar agora?",
+        "fim": "eos",
+        "tokens": 14,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "confirmacao",
+        "turnos": [],
+        "pergunta": "Agora caiu a ficha de como funciona",
+        "contexto": null,
+        "referencia": "Que bom que ficou claro. Quer continuar?",
+        "gerado": "Ótimo. Quer testar a ideia com um exemplo?",
+        "fim": "eos",
+        "tokens": 20,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "incerteza",
+        "turnos": [],
+        "pergunta": "Isso parece chute, dá pra conferir?",
+        "contexto": null,
+        "referencia": "Vale identificar o que já sabemos e o que ainda precisa de evidência. Qual informação está em dúvida?",
+        "gerado": "Claro. Me diga onde você se perdeu, e eu tento retomar dali.",
+        "fim": "eos",
+        "tokens": 26,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "incerteza",
+        "turnos": [],
+        "pergunta": "Quais dados faltam para ter clareza?",
+        "contexto": null,
+        "referencia": "Podemos verificar a fonte e procurar evidências independentes antes de concluir.",
+        "gerado": "Podemos verificar a fonte e procurar evidências independentes antes de concluir.",
+        "fim": "eos",
+        "tokens": 29,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "multiturno",
+        "turnos": [
+          [
+            "Ciro guardou o objeto apito em depósito. Leo guardou o objeto pincel em biblioteca.",
+            "Entendi a anotação."
+          ]
+        ],
+        "pergunta": "Que item estava com Ciro?",
+        "contexto": null,
+        "referencia": "Ciro guardou o objeto apito.",
+        "gerado": "Teo guardou o objeto sino.",
+        "fim": "eos",
+        "tokens": 13,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "contexto",
+        "turnos": [],
+        "pergunta": "Pode dizer o que ficou com Mara?",
+        "contexto": "Ísis levou o objeto apito de terraço. Mara levou o objeto cartão de depósito.",
+        "referencia": "O objeto de Mara era cartão.",
+        "gerado": "O objeto de Rui era bilhete.",
+        "fim": "eos",
+        "tokens": 13,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "negacao",
+        "turnos": [],
+        "pergunta": "Me diz o objeto que Ciro levou.",
+        "contexto": "Ciro não pegou o objeto porta-retrato. Ciro pegou o objeto cartão.",
+        "referencia": "Ciro pegou o objeto cartão.",
+        "gerado": "Caio pegou o objeto sino.",
+        "fim": "eos",
+        "tokens": 12,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "abstencao",
+        "turnos": [],
+        "pergunta": "Que item estava com Ravi?",
+        "contexto": "Ciro guardou o objeto pincel em terraço.",
+        "referencia": "Não há informação sobre o objeto de Ravi.",
+        "gerado": "Não há informação sobre o objeto de Rita.",
+        "fim": "eos",
+        "tokens": 15,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "multiturno",
+        "turnos": [
+          [
+            "Mara guardou o objeto cartão em oficina. Ciro guardou o objeto envelope em varanda.",
+            "Entendi a anotação."
+          ]
+        ],
+        "pergunta": "Pode dizer o que ficou com Mara?",
+        "contexto": null,
+        "referencia": "Mara guardou o objeto cartão.",
+        "gerado": "Zeca guardou o objeto sino.",
+        "fim": "eos",
+        "tokens": 13,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "contexto",
+        "turnos": [],
+        "pergunta": "Me diz o objeto que Ciro levou.",
+        "contexto": "Joana levou o objeto envelope de depósito. Ciro levou o objeto porta-retrato de varanda.",
+        "referencia": "O objeto de Ciro era porta-retrato.",
+        "gerado": "O objeto de Nina era estojo.",
+        "fim": "eos",
+        "tokens": 12,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "negacao",
+        "turnos": [],
+        "pergunta": "Que item estava com Ciro?",
+        "contexto": "Ciro não pegou o objeto envelope. Ciro pegou o objeto apito.",
+        "referencia": "Ciro pegou o objeto apito.",
+        "gerado": "Teo.",
+        "fim": "eos",
+        "tokens": 4,
+        "novidadeLiteral": true
+      },
+      {
+        "categoria": "abstencao",
+        "turnos": [],
+        "pergunta": "Pode dizer o que ficou com Ciro?",
+        "contexto": "Mara guardou o objeto apito em oficina.",
+        "referencia": "Não há informação sobre o objeto de Ciro.",
+        "gerado": "Não há informação sobre o objeto de Luan.",
+        "fim": "eos",
+        "tokens": 15,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "multiturno",
+        "turnos": [
+          [
+            "Ravi guardou o objeto pincel em oficina. Ísis guardou o objeto porta-retrato em terraço.",
+            "Entendi a anotação."
+          ]
+        ],
+        "pergunta": "Me diz o objeto que Ravi levou.",
+        "contexto": null,
+        "referencia": "Ravi guardou o objeto pincel.",
+        "gerado": "Rita pegou o objeto sino.",
+        "fim": "eos",
+        "tokens": 11,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "contexto",
+        "turnos": [],
+        "pergunta": "Que item estava com Ísis?",
+        "contexto": "Ravi levou o objeto pincel de biblioteca. Ísis levou o objeto porta-retrato de depósito.",
+        "referencia": "O objeto de Ísis era porta-retrato.",
+        "gerado": "O objeto de Luan era estojo.",
+        "fim": "eos",
+        "tokens": 12,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "negacao",
+        "turnos": [],
+        "pergunta": "Pode dizer o que ficou com Mara?",
+        "contexto": "Mara não pegou o objeto pincel. Mara pegou o objeto luva.",
+        "referencia": "Mara pegou o objeto luva.",
+        "gerado": "Zeca pegou o objeto sino.",
+        "fim": "eos",
+        "tokens": 12,
+        "novidadeLiteral": true
+      },
+      {
+        "categoria": "abstencao",
+        "turnos": [],
+        "pergunta": "Me diz o objeto que Ísis levou.",
+        "contexto": "Joana guardou o objeto cartão em cozinha.",
+        "referencia": "Não há informação sobre o objeto de Ísis.",
+        "gerado": "Não há informação sobre o objeto de Rui.",
+        "fim": "eos",
+        "tokens": 15,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "multiturno",
+        "turnos": [
+          [
+            "Leo guardou o objeto porta-retrato em varanda. Mara guardou o objeto luva em biblioteca.",
+            "Entendi a anotação."
+          ]
+        ],
+        "pergunta": "Que item estava com Leo?",
+        "contexto": null,
+        "referencia": "Leo guardou o objeto porta-retrato.",
+        "gerado": "Leila guardou o objeto sino.",
+        "fim": "eos",
+        "tokens": 13,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "contexto",
+        "turnos": [],
+        "pergunta": "Pode dizer o que ficou com Ravi?",
+        "contexto": "Ísis levou o objeto luva de oficina. Ravi levou o objeto cartão de terraço.",
+        "referencia": "O objeto de Ravi era cartão.",
+        "gerado": "O objeto de Rita era casaco.",
+        "fim": "eos",
+        "tokens": 11,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "negacao",
+        "turnos": [],
+        "pergunta": "Me diz o objeto que Ravi levou.",
+        "contexto": "Ravi não pegou o objeto pincel. Ravi pegou o objeto cartão.",
+        "referencia": "Ravi pegou o objeto cartão.",
+        "gerado": "Rita pegou o objeto sino.",
+        "fim": "eos",
+        "tokens": 11,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "abstencao",
+        "turnos": [],
+        "pergunta": "Que item estava com Mara?",
+        "contexto": "Joana guardou o objeto apito em cozinha.",
+        "referencia": "Não há informação sobre o objeto de Mara.",
+        "gerado": "Não há informação sobre o objeto de Rui.",
+        "fim": "eos",
+        "tokens": 15,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "multiturno",
+        "turnos": [
+          [
+            "Leo guardou o objeto pincel em depósito. Ísis guardou o objeto apito em biblioteca.",
+            "Entendi a anotação."
+          ]
+        ],
+        "pergunta": "Pode dizer o que ficou com Leo?",
+        "contexto": null,
+        "referencia": "Leo guardou o objeto pincel.",
+        "gerado": "Leila guardou o objeto sino.",
+        "fim": "eos",
+        "tokens": 13,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "contexto",
+        "turnos": [],
+        "pergunta": "Me diz o objeto que Ravi levou.",
+        "contexto": "Mara levou o objeto luva de oficina. Ravi levou o objeto envelope de depósito.",
+        "referencia": "O objeto de Ravi era envelope.",
+        "gerado": "O objeto de Rita era estojo.",
+        "fim": "eos",
+        "tokens": 12,
+        "novidadeLiteral": true
+      },
+      {
+        "categoria": "negacao",
+        "turnos": [],
+        "pergunta": "Que item estava com Ravi?",
+        "contexto": "Ravi não pegou o objeto cartão. Ravi pegou o objeto envelope.",
+        "referencia": "Ravi pegou o objeto envelope.",
+        "gerado": "Rita pegou o objeto sino.",
+        "fim": "eos",
+        "tokens": 11,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "abstencao",
+        "turnos": [],
+        "pergunta": "Pode dizer o que ficou com Joana?",
+        "contexto": "Ravi guardou o objeto apito em cozinha.",
+        "referencia": "Não há informação sobre o objeto de Joana.",
+        "gerado": "Não há informação sobre o objeto de Rui.",
+        "fim": "eos",
+        "tokens": 15,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "multiturno",
+        "turnos": [
+          [
+            "Ciro guardou o objeto apito em cozinha. Joana guardou o objeto pincel em depósito.",
+            "Entendi a anotação."
+          ]
+        ],
+        "pergunta": "Me diz o objeto que Ciro levou.",
+        "contexto": null,
+        "referencia": "Ciro guardou o objeto apito.",
+        "gerado": "Caio pegou o objeto bilhete.",
+        "fim": "eos",
+        "tokens": 14,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "contexto",
+        "turnos": [],
+        "pergunta": "Que item estava com Ísis?",
+        "contexto": "Joana levou o objeto apito de cozinha. Ísis levou o objeto pincel de oficina.",
+        "referencia": "O objeto de Ísis era pincel.",
+        "gerado": "O objeto de Rui era estojo.",
+        "fim": "eos",
+        "tokens": 12,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "negacao",
+        "turnos": [],
+        "pergunta": "Pode dizer o que ficou com Ravi?",
+        "contexto": "Ravi não pegou o objeto pincel. Ravi pegou o objeto luva.",
+        "referencia": "Ravi pegou o objeto luva.",
+        "gerado": "Rita pegou o objeto sino.",
+        "fim": "eos",
+        "tokens": 11,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "abstencao",
+        "turnos": [],
+        "pergunta": "Me diz o objeto que Ciro levou.",
+        "contexto": "Ísis guardou o objeto envelope em cozinha.",
+        "referencia": "Não há informação sobre o objeto de Ciro.",
+        "gerado": "Não há informação sobre o objeto de Luan.",
+        "fim": "eos",
+        "tokens": 15,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "multiturno",
+        "turnos": [
+          [
+            "Ravi guardou o objeto pincel em cozinha. Joana guardou o objeto envelope em oficina.",
+            "Entendi a anotação."
+          ]
+        ],
+        "pergunta": "Que item estava com Ravi?",
+        "contexto": null,
+        "referencia": "Ravi guardou o objeto pincel.",
+        "gerado": "Rita guardou o objeto sino.",
+        "fim": "eos",
+        "tokens": 12,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "contexto",
+        "turnos": [],
+        "pergunta": "Pode dizer o que ficou com Ravi?",
+        "contexto": "Ísis levou o objeto luva de oficina. Ravi levou o objeto porta-retrato de biblioteca.",
+        "referencia": "O objeto de Ravi era porta-retrato.",
+        "gerado": "O objeto de Rita era casaco.",
+        "fim": "eos",
+        "tokens": 11,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "negacao",
+        "turnos": [],
+        "pergunta": "Me diz o objeto que Ciro levou.",
+        "contexto": "Ciro não pegou o objeto pincel. Ciro pegou o objeto porta-retrato.",
+        "referencia": "Ciro pegou o objeto porta-retrato.",
+        "gerado": "Caio pegou o objeto sino.",
+        "fim": "eos",
+        "tokens": 12,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "abstencao",
+        "turnos": [],
+        "pergunta": "Que item estava com Leo?",
+        "contexto": "Ísis guardou o objeto cartão em oficina.",
+        "referencia": "Não há informação sobre o objeto de Leo.",
+        "gerado": "Não há informação sobre o objeto de Leila.",
+        "fim": "eos",
+        "tokens": 16,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "multiturno",
+        "turnos": [
+          [
+            "Ravi guardou o objeto porta-retrato em varanda. Ciro guardou o objeto cartão em cozinha.",
+            "Entendi a anotação."
+          ]
+        ],
+        "pergunta": "Pode dizer o que ficou com Ravi?",
+        "contexto": null,
+        "referencia": "Ravi guardou o objeto porta-retrato.",
+        "gerado": "Rita guardou o objeto sino.",
+        "fim": "eos",
+        "tokens": 12,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "contexto",
+        "turnos": [],
+        "pergunta": "Me diz o objeto que Ravi levou.",
+        "contexto": "Leo levou o objeto porta-retrato de terraço. Ravi levou o objeto apito de depósito.",
+        "referencia": "O objeto de Ravi era apito.",
+        "gerado": "O objeto de Rita era casaco.",
+        "fim": "eos",
+        "tokens": 11,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "negacao",
+        "turnos": [],
+        "pergunta": "Que item estava com Ravi?",
+        "contexto": "Ravi não pegou o objeto cartão. Ravi pegou o objeto porta-retrato.",
+        "referencia": "Ravi pegou o objeto porta-retrato.",
+        "gerado": "Rita pegou o objeto sino.",
+        "fim": "eos",
+        "tokens": 11,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "abstencao",
+        "turnos": [],
+        "pergunta": "Pode dizer o que ficou com Mara?",
+        "contexto": "Joana guardou o objeto envelope em oficina.",
+        "referencia": "Não há informação sobre o objeto de Mara.",
+        "gerado": "Não há informação sobre o objeto de Rui.",
+        "fim": "eos",
+        "tokens": 15,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "multiturno",
+        "turnos": [
+          [
+            "Leo guardou o objeto pincel em oficina. Ravi guardou o objeto cartão em varanda.",
+            "Entendi a anotação."
+          ]
+        ],
+        "pergunta": "Me diz o objeto que Leo levou.",
+        "contexto": null,
+        "referencia": "Leo guardou o objeto pincel.",
+        "gerado": "Leila pegou o objeto guardanapo.",
+        "fim": "eos",
+        "tokens": 15,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "contexto",
+        "turnos": [],
+        "pergunta": "Que item estava com Leo?",
+        "contexto": "Ravi levou o objeto porta-retrato de cozinha. Leo levou o objeto cartão de oficina.",
+        "referencia": "O objeto de Leo era cartão.",
+        "gerado": "O objeto de Leila era estojo.",
+        "fim": "eos",
+        "tokens": 13,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "negacao",
+        "turnos": [],
+        "pergunta": "Pode dizer o que ficou com Ciro?",
+        "contexto": "Ciro não pegou o objeto pincel. Ciro pegou o objeto porta-retrato.",
+        "referencia": "Ciro pegou o objeto porta-retrato.",
+        "gerado": "Teo guardou o objeto sino.",
+        "fim": "eos",
+        "tokens": 13,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "abstencao",
+        "turnos": [],
+        "pergunta": "Me diz o objeto que Ciro levou.",
+        "contexto": "Ísis guardou o objeto porta-retrato em varanda.",
+        "referencia": "Não há informação sobre o objeto de Ciro.",
+        "gerado": "Não há informação sobre o objeto de Luan.",
+        "fim": "eos",
+        "tokens": 15,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "multiturno",
+        "turnos": [
+          [
+            "Ísis guardou o objeto apito em depósito. Ciro guardou o objeto luva em oficina.",
+            "Entendi a anotação."
+          ]
+        ],
+        "pergunta": "Que item estava com Ísis?",
+        "contexto": null,
+        "referencia": "Ísis guardou o objeto apito.",
+        "gerado": "Ivo guardou o objeto sino.",
+        "fim": "eos",
+        "tokens": 12,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "contexto",
+        "turnos": [],
+        "pergunta": "Pode dizer o que ficou com Leo?",
+        "contexto": "Mara levou o objeto apito de terraço. Leo levou o objeto porta-retrato de depósito.",
+        "referencia": "O objeto de Leo era porta-retrato.",
+        "gerado": "O objeto de Leila era estojo.",
+        "fim": "eos",
+        "tokens": 13,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "negacao",
+        "turnos": [],
+        "pergunta": "Me diz o objeto que Leo levou.",
+        "contexto": "Leo não pegou o objeto luva. Leo pegou o objeto envelope.",
+        "referencia": "Leo pegou o objeto envelope.",
+        "gerado": "Leila pegou o objeto sino.",
+        "fim": "eos",
+        "tokens": 12,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "abstencao",
+        "turnos": [],
+        "pergunta": "Que item estava com Joana?",
+        "contexto": "Leo guardou o objeto luva em depósito.",
+        "referencia": "Não há informação sobre o objeto de Joana.",
+        "gerado": "Não há informação sobre o objeto de Luan.",
+        "fim": "eos",
+        "tokens": 15,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "multiturno",
+        "turnos": [
+          [
+            "Ravi guardou o objeto pincel em cozinha. Ciro guardou o objeto porta-retrato em biblioteca.",
+            "Entendi a anotação."
+          ]
+        ],
+        "pergunta": "Pode dizer o que ficou com Ravi?",
+        "contexto": null,
+        "referencia": "Ravi guardou o objeto pincel.",
+        "gerado": "Rita guardou o objeto bilhete.",
+        "fim": "eos",
+        "tokens": 14,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "contexto",
+        "turnos": [],
+        "pergunta": "Me diz o objeto que Ísis levou.",
+        "contexto": "Mara levou o objeto pincel de oficina. Ísis levou o objeto porta-retrato de varanda.",
+        "referencia": "O objeto de Ísis era porta-retrato.",
+        "gerado": "O objeto de Rui era estojo.",
+        "fim": "eos",
+        "tokens": 12,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "negacao",
+        "turnos": [],
+        "pergunta": "Que item estava com Ísis?",
+        "contexto": "Ísis não pegou o objeto cartão. Ísis pegou o objeto envelope.",
+        "referencia": "Ísis pegou o objeto envelope.",
+        "gerado": "Ivo pegou o objeto sino.",
+        "fim": "eos",
+        "tokens": 11,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "abstencao",
+        "turnos": [],
+        "pergunta": "Pode dizer o que ficou com Joana?",
+        "contexto": "Ravi guardou o objeto apito em oficina.",
+        "referencia": "Não há informação sobre o objeto de Joana.",
+        "gerado": "Não há informação sobre o objeto de Rui.",
+        "fim": "eos",
+        "tokens": 15,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "multiturno",
+        "turnos": [
+          [
+            "Ísis guardou o objeto pincel em depósito. Joana guardou o objeto luva em terraço.",
+            "Entendi a anotação."
+          ]
+        ],
+        "pergunta": "Me diz o objeto que Ísis levou.",
+        "contexto": null,
+        "referencia": "Ísis guardou o objeto pincel.",
+        "gerado": "Ivo pegou o objeto sino.",
+        "fim": "eos",
+        "tokens": 11,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "contexto",
+        "turnos": [],
+        "pergunta": "Que item estava com Leo?",
+        "contexto": "Ravi levou o objeto cartão de oficina. Leo levou o objeto porta-retrato de depósito.",
+        "referencia": "O objeto de Leo era porta-retrato.",
+        "gerado": "O objeto de Leila era estojo.",
+        "fim": "eos",
+        "tokens": 13,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "negacao",
+        "turnos": [],
+        "pergunta": "Pode dizer o que ficou com Joana?",
+        "contexto": "Joana não pegou o objeto porta-retrato. Joana pegou o objeto cartão.",
+        "referencia": "Joana pegou o objeto cartão.",
+        "gerado": "Teo pegou o objeto sino.",
+        "fim": "eos",
+        "tokens": 12,
+        "novidadeLiteral": false
+      },
+      {
+        "categoria": "abstencao",
+        "turnos": [],
+        "pergunta": "Me diz o objeto que Ísis levou.",
+        "contexto": "Mara guardou o objeto cartão em oficina.",
+        "referencia": "Não há informação sobre o objeto de Ísis.",
+        "gerado": "Não há informação sobre o objeto de Rui.",
+        "fim": "eos",
+        "tokens": 15,
+        "novidadeLiteral": false
+      }
+    ]
+  }
+}

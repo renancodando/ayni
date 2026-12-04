@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0-alpha.1
+
+- Treina dois Transformers autoregressivos próprios do zero com BPE em português, ajuste conversacional e replay. Distribui Leve e Micro quantizados e validados por hash, com geração e cancelamento local em Worker, inclusive offline após carregar os pesos.
+- Integra a geração experimental a contextos selecionados e preserva verificadores de memória, inferência e cálculo. Isola WebLLM/Qwen no painel legado. Adiciona um encoder próprio para inspeção de candidatos.
+- Adiciona equações e sistemas lineares, conversões dimensionais e probabilidade elementar ao verificador. Adiciona composição tipada de habilidades com filtros e ordenação.
+- Treina e avalia um preditor de transições em mapas reservados, verifica planos contra o simulador e permite investigações locais persistentes com pausa e retomada.
+- Adiciona promoção autorizada e reversível da GRU na consolidação. Registra comparação de uma expansão de FFN com controle e um ensaio de STDP com atividade real.
+- Integra modelo convolucional próprio de formas PNG, formatação segura de respostas e cópia de texto. Preserva pesos, backups, experimentos e memórias das versões anteriores.
+- Publica relatórios de dados, treino e avaliação com separação de conjuntos e limites de generalização. Core e Advanced permanecem como configurações para pesquisa.
+
 ## 2.0.0-alpha.1
 
 - Adiciona o orquestrador Gênese, o fluxo auditável de módulos e um verificador aritmético de frações.

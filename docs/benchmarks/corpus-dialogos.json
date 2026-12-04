@@ -1,0 +1,74 @@
+{
+  "versao": 1,
+  "corpus": "ayni-dialogos/1",
+  "origem": "Amostras originais e gerador determinístico deste projeto",
+  "autorizados": null,
+  "particoes": {
+    "treino": {
+      "registros": 1146,
+      "sha256": "811ee76115b8bccac62066a9d2721bff6600fe968eb4eefc75724bfffad211bf",
+      "categorias": {
+        "saudacao": 32,
+        "cansaco": 32,
+        "confusao": 32,
+        "agradecimento": 32,
+        "despedida": 32,
+        "planejamento": 32,
+        "criatividade": 32,
+        "clareza": 32,
+        "correcao": 32,
+        "assunto": 32,
+        "confirmacao": 32,
+        "incerteza": 32,
+        "multiturno": 192,
+        "contexto": 192,
+        "negacao": 188,
+        "abstencao": 190
+      }
+    },
+    "validacao": {
+      "registros": 59,
+      "sha256": "943e83d7f8af674f20daabcb6220972ef4f4dc47dd708fbe16169954c1840f76",
+      "categorias": {
+        "saudacao": 2,
+        "cansaco": 2,
+        "confusao": 2,
+        "agradecimento": 2,
+        "despedida": 2,
+        "planejamento": 2,
+        "criatividade": 2,
+        "clareza": 2,
+        "correcao": 2,
+        "assunto": 2,
+        "confirmacao": 2,
+        "incerteza": 2,
+        "multiturno": 9,
+        "contexto": 9,
+        "negacao": 8,
+        "abstencao": 9
+      }
+    },
+    "teste": {
+      "registros": 72,
+      "sha256": "4d1e033a2ae8304043c9c43eeab34efec694478adb7f11c0dfdfdb860daaad0e",
+      "categorias": {
+        "saudacao": 2,
+        "cansaco": 2,
+        "confusao": 2,
+        "agradecimento": 2,
+        "despedida": 2,
+        "planejamento": 2,
+        "criatividade": 2,
+        "clareza": 2,
+        "correcao": 2,
+        "assunto": 2,
+        "confirmacao": 2,
+        "incerteza": 2,
+        "multiturno": 12,
+        "contexto": 12,
+        "negacao": 12,
+        "abstencao": 12
+      }
+    }
+  }
+}

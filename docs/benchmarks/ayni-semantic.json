@@ -1,0 +1,945 @@
+{
+  "version": 1,
+  "id": "ayni-semantic-leve-v1",
+  "dim": 48,
+  "vocab": 1536,
+  "classes": [
+    "agradecimento",
+    "animais",
+    "assunto",
+    "astronomia",
+    "cansaco",
+    "clareza",
+    "confirmacao",
+    "confusao",
+    "correcao",
+    "criatividade",
+    "culinaria",
+    "despedida",
+    "incerteza",
+    "musica",
+    "planejamento",
+    "plantas",
+    "saudacao",
+    "transporte"
+  ],
+  "precision": "fp32",
+  "parameters": 76944,
+  "weights": {
+    "file": "semantica.bin",
+    "bytes": 307784,
+    "sha256": "0f5a1a59afc3bab12933dcd2aaf9cea4d05512b92f69263f9ffa1a87c802c9c8"
+  },
+  "tokenizerSha256": "b1724becd15411d2e97669230b14645f80f5ca6f312e06cca8bf49a571c11f18",
+  "thresholds": {
+    "score": 0.38,
+    "margin": 0.1
+  },
+  "training": {
+    "origem": "ayni-dialogos/1, perguntas originais e frases de domínios procedurais",
+    "seed": 942,
+    "steps": 450,
+    "melhorPasso": 350,
+    "tokens": 318224,
+    "tokensNoMelhor": 247549,
+    "alterados": 76944,
+    "exemplos": {
+      "treino": {
+        "registros": 132,
+        "sha256": "a063b7588d3bce7e65185531b51a0b086b30d884d5b5a6660daf69c8c6232bad"
+      },
+      "validacao": {
+        "registros": 36,
+        "sha256": "ba901d2effa4547fcb084f15dae744b38c55ed153ab4a1bad519415c4a183298"
+      },
+      "teste": {
+        "registros": 36,
+        "sha256": "3ffed2f729d6bae8edd16d51916edc913f00376ba966cffdf38fb740f0f16f54"
+      }
+    },
+    "data": "2026-12-04T04:38:13.079121+00:00",
+    "segundos": 1.5018435519996274,
+    "device": "CPU",
+    "threads": 1,
+    "curve": [
+      {
+        "passo": 50,
+        "treino": 0.47115233540534973,
+        "validacao": 1.4599369764328003,
+        "acertos": 24
+      },
+      {
+        "passo": 100,
+        "treino": 0.4496230483055115,
+        "validacao": 1.4060996770858765,
+        "acertos": 25
+      },
+      {
+        "passo": 150,
+        "treino": 0.4517766833305359,
+        "validacao": 1.3161064386367798,
+        "acertos": 26
+      },
+      {
+        "passo": 200,
+        "treino": 0.4472333788871765,
+        "validacao": 1.1784857511520386,
+        "acertos": 26
+      },
+      {
+        "passo": 250,
+        "treino": 0.44496381282806396,
+        "validacao": 1.1309161186218262,
+        "acertos": 25
+      },
+      {
+        "passo": 300,
+        "treino": 0.4452645778656006,
+        "validacao": 1.0535519123077393,
+        "acertos": 26
+      },
+      {
+        "passo": 350,
+        "treino": 0.44621625542640686,
+        "validacao": 1.0385897159576416,
+        "acertos": 25
+      },
+      {
+        "passo": 400,
+        "treino": 0.448354572057724,
+        "validacao": 1.0909208059310913,
+        "acertos": 24
+      },
+      {
+        "passo": 450,
+        "treino": 0.44513586163520813,
+        "validacao": 1.0938000679016113,
+        "acertos": 24
+      }
+    ]
+  },
+  "initialValidation": {
+    "total": 36,
+    "acertos": 2,
+    "baselineTrigramas": 24,
+    "aceitos": 0,
+    "acertosAceitos": 0,
+    "perda": 3.6732242107391357
+  },
+  "validation": {
+    "total": 36,
+    "acertos": 25,
+    "baselineTrigramas": 24,
+    "aceitos": 28,
+    "acertosAceitos": 23,
+    "porClasse": {
+      "saudacao": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "cansaco": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "confusao": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "agradecimento": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "despedida": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "planejamento": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "criatividade": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "clareza": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "correcao": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "assunto": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 0,
+        "acertosAceitos": 0
+      },
+      "confirmacao": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "incerteza": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "animais": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "astronomia": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "musica": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "culinaria": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "transporte": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "plantas": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      }
+    },
+    "perda": 1.0385897159576416,
+    "amostras": [
+      {
+        "texto": "Oie, tudo em ordem por aí?",
+        "real": "saudacao",
+        "previsto": "saudacao",
+        "cosseno": 0.9034785032272339,
+        "margem": 0.6482402682304382,
+        "aceito": true
+      },
+      {
+        "texto": "Salve, como c tá hoje?",
+        "real": "saudacao",
+        "previsto": "saudacao",
+        "cosseno": 0.7368840575218201,
+        "margem": 0.4696371257305145,
+        "aceito": true
+      },
+      {
+        "texto": "Minha energia acabou depois da aula",
+        "real": "cansaco",
+        "previsto": "cansaco",
+        "cosseno": 0.6943482756614685,
+        "margem": 0.4134818911552429,
+        "aceito": true
+      },
+      {
+        "texto": "hj foi corrido e fiquei exausta",
+        "real": "cansaco",
+        "previsto": "correcao",
+        "cosseno": 0.7389294505119324,
+        "margem": 0.2947286069393158,
+        "aceito": true
+      },
+      {
+        "texto": "Essa parte ficou meio embaralhada para mim",
+        "real": "confusao",
+        "previsto": "cansaco",
+        "cosseno": 0.42737290263175964,
+        "margem": 0.130706787109375,
+        "aceito": true
+      },
+      {
+        "texto": "Não peguei a ideia inteira",
+        "real": "confusao",
+        "previsto": "confirmacao",
+        "cosseno": 0.4785066246986389,
+        "margem": 0.05184203386306763,
+        "aceito": false
+      },
+      {
+        "texto": "Ajudou muito, valeu mesmo",
+        "real": "agradecimento",
+        "previsto": "agradecimento",
+        "cosseno": 0.8367701172828674,
+        "margem": 0.5606536865234375,
+        "aceito": true
+      },
+      {
+        "texto": "Fiquei grata pela explicação",
+        "real": "agradecimento",
+        "previsto": "confusao",
+        "cosseno": 0.7260252833366394,
+        "margem": 0.24373823404312134,
+        "aceito": true
+      },
+      {
+        "texto": "Vou encerrar por hoje. Até breve!",
+        "real": "despedida",
+        "previsto": "despedida",
+        "cosseno": 0.6362370848655701,
+        "margem": 0.3162483274936676,
+        "aceito": true
+      },
+      {
+        "texto": "Deixo pra continuar outro dia. Tchau!",
+        "real": "despedida",
+        "previsto": "despedida",
+        "cosseno": 0.7336341738700867,
+        "margem": 0.40484628081321716,
+        "aceito": true
+      },
+      {
+        "texto": "Tenho várias tarefas e não sei qual vem primeiro",
+        "real": "planejamento",
+        "previsto": "planejamento",
+        "cosseno": 0.61978679895401,
+        "margem": 0.11229664087295532,
+        "aceito": true
+      },
+      {
+        "texto": "Queria pôr meu estudo em ordem",
+        "real": "planejamento",
+        "previsto": "planejamento",
+        "cosseno": 0.7123762369155884,
+        "margem": 0.3283426761627197,
+        "aceito": true
+      },
+      {
+        "texto": "Quero bolar uma história e travei na primeira cena",
+        "real": "criatividade",
+        "previsto": "criatividade",
+        "cosseno": 0.6717989444732666,
+        "margem": 0.4282453656196594,
+        "aceito": true
+      },
+      {
+        "texto": "Tem uma sugestão para um conto de aventura?",
+        "real": "criatividade",
+        "previsto": "criatividade",
+        "cosseno": 0.9061493873596191,
+        "margem": 0.6121706962585449,
+        "aceito": true
+      },
+      {
+        "texto": "E aí, como eu prossigo com aquilo?",
+        "real": "clareza",
+        "previsto": "saudacao",
+        "cosseno": 0.6869623064994812,
+        "margem": 0.08216172456741333,
+        "aceito": false
+      },
+      {
+        "texto": "Tem como resolver sobre a parada que falei?",
+        "real": "clareza",
+        "previsto": "clareza",
+        "cosseno": 0.743369996547699,
+        "margem": 0.24866265058517456,
+        "aceito": true
+      },
+      {
+        "texto": "Acho que você interpretou a pergunta de outro jeito",
+        "real": "correcao",
+        "previsto": "plantas",
+        "cosseno": 0.6020902991294861,
+        "margem": 0.18508273363113403,
+        "aceito": true
+      },
+      {
+        "texto": "Quero acertar uma informação que ficou errada",
+        "real": "correcao",
+        "previsto": "correcao",
+        "cosseno": 0.7284033298492432,
+        "margem": 0.25499874353408813,
+        "aceito": true
+      },
+      {
+        "texto": "Quero deixar esse tema em pausa",
+        "real": "assunto",
+        "previsto": "assunto",
+        "cosseno": 0.5129649043083191,
+        "margem": 0.09220460057258606,
+        "aceito": false
+      },
+      {
+        "texto": "Podemos sair desse tópico agora?",
+        "real": "assunto",
+        "previsto": "despedida",
+        "cosseno": 0.41011425852775574,
+        "margem": 0.044151902198791504,
+        "aceito": false
+      },
+      {
+        "texto": "Agora consegui acompanhar a ideia",
+        "real": "confirmacao",
+        "previsto": "confirmacao",
+        "cosseno": 0.7951827049255371,
+        "margem": 0.5635278224945068,
+        "aceito": true
+      },
+      {
+        "texto": "A explicação encaixou",
+        "real": "confirmacao",
+        "previsto": "confirmacao",
+        "cosseno": 0.6230946183204651,
+        "margem": 0.22441482543945312,
+        "aceito": true
+      },
+      {
+        "texto": "Ainda falta evidência para fechar essa conclusão",
+        "real": "incerteza",
+        "previsto": "incerteza",
+        "cosseno": 0.5764634013175964,
+        "margem": 0.11064356565475464,
+        "aceito": true
+      },
+      {
+        "texto": "Como lidar com uma informação que pode estar errada?",
+        "real": "incerteza",
+        "previsto": "clareza",
+        "cosseno": 0.6713875532150269,
+        "margem": 0.06300908327102661,
+        "aceito": false
+      },
+      {
+        "texto": "bichos que vivem em casa",
+        "real": "animais",
+        "previsto": "transporte",
+        "cosseno": 0.5219891667366028,
+        "margem": 0.01779031753540039,
+        "aceito": false
+      },
+      {
+        "texto": "alimentar um gato doméstico",
+        "real": "animais",
+        "previsto": "animais",
+        "cosseno": 0.7097708582878113,
+        "margem": 0.2076587677001953,
+        "aceito": true
+      },
+      {
+        "texto": "o céu estrelado pela lente do telescópio",
+        "real": "astronomia",
+        "previsto": "astronomia",
+        "cosseno": 0.8787134289741516,
+        "margem": 0.5554159283638,
+        "aceito": true
+      },
+      {
+        "texto": "os anéis de Saturno",
+        "real": "astronomia",
+        "previsto": "assunto",
+        "cosseno": 0.4231884479522705,
+        "margem": 0.09222367405891418,
+        "aceito": false
+      },
+      {
+        "texto": "sons de um concerto no teatro",
+        "real": "musica",
+        "previsto": "plantas",
+        "cosseno": 0.472840279340744,
+        "margem": 0.10470670461654663,
+        "aceito": true
+      },
+      {
+        "texto": "ensaiar uma música",
+        "real": "musica",
+        "previsto": "musica",
+        "cosseno": 0.5124601721763611,
+        "margem": 0.08462986350059509,
+        "aceito": false
+      },
+      {
+        "texto": "temperar os legumes no almoço",
+        "real": "culinaria",
+        "previsto": "culinaria",
+        "cosseno": 0.8376587629318237,
+        "margem": 0.48575878143310547,
+        "aceito": true
+      },
+      {
+        "texto": "cozinhar uma refeição",
+        "real": "culinaria",
+        "previsto": "culinaria",
+        "cosseno": 0.8451098203659058,
+        "margem": 0.3880755305290222,
+        "aceito": true
+      },
+      {
+        "texto": "passagem de ônibus na rodoviária",
+        "real": "transporte",
+        "previsto": "transporte",
+        "cosseno": 0.6835362911224365,
+        "margem": 0.35461390018463135,
+        "aceito": true
+      },
+      {
+        "texto": "viagem de bicicleta",
+        "real": "transporte",
+        "previsto": "transporte",
+        "cosseno": 0.7359414100646973,
+        "margem": 0.4248131513595581,
+        "aceito": true
+      },
+      {
+        "texto": "cultivar uma árvore frutífera",
+        "real": "plantas",
+        "previsto": "plantas",
+        "cosseno": 0.7372863292694092,
+        "margem": 0.39651045203208923,
+        "aceito": true
+      },
+      {
+        "texto": "mudas na estufa",
+        "real": "plantas",
+        "previsto": "plantas",
+        "cosseno": 0.7087624073028564,
+        "margem": 0.30090296268463135,
+        "aceito": true
+      }
+    ]
+  },
+  "test": {
+    "total": 36,
+    "acertos": 20,
+    "baselineTrigramas": 21,
+    "aceitos": 28,
+    "acertosAceitos": 20,
+    "porClasse": {
+      "saudacao": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "cansaco": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "confusao": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 2,
+        "acertosAceitos": 0
+      },
+      "agradecimento": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "despedida": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "planejamento": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 2,
+        "acertosAceitos": 1
+      },
+      "criatividade": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "clareza": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "correcao": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "assunto": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "confirmacao": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      },
+      "incerteza": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "animais": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "astronomia": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 2,
+        "acertosAceitos": 0
+      },
+      "musica": {
+        "total": 2,
+        "corretos": 0,
+        "aceitos": 1,
+        "acertosAceitos": 0
+      },
+      "culinaria": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "transporte": {
+        "total": 2,
+        "corretos": 2,
+        "aceitos": 2,
+        "acertosAceitos": 2
+      },
+      "plantas": {
+        "total": 2,
+        "corretos": 1,
+        "aceitos": 1,
+        "acertosAceitos": 1
+      }
+    },
+    "perda": 2.0725133419036865,
+    "amostras": [
+      {
+        "texto": "Fala, tudo certim?",
+        "real": "saudacao",
+        "previsto": "saudacao",
+        "cosseno": 0.6412032842636108,
+        "margem": 0.3775290548801422,
+        "aceito": true
+      },
+      {
+        "texto": "Oi, como andam as coisas aí?",
+        "real": "saudacao",
+        "previsto": "saudacao",
+        "cosseno": 0.9457539319992065,
+        "margem": 0.7295687794685364,
+        "aceito": true
+      },
+      {
+        "texto": "voltei moído do trampo",
+        "real": "cansaco",
+        "previsto": "cansaco",
+        "cosseno": 0.7093196511268616,
+        "margem": 0.3568679690361023,
+        "aceito": true
+      },
+      {
+        "texto": "Tô só o pó depois desse dia",
+        "real": "cansaco",
+        "previsto": "cansaco",
+        "cosseno": 0.5738031268119812,
+        "margem": 0.1185358464717865,
+        "aceito": true
+      },
+      {
+        "texto": "n acompanhei o pedaço do meio",
+        "real": "confusao",
+        "previsto": "cansaco",
+        "cosseno": 0.7009766697883606,
+        "margem": 0.40292060375213623,
+        "aceito": true
+      },
+      {
+        "texto": "Dá pra pôr de outro jeito?",
+        "real": "confusao",
+        "previsto": "clareza",
+        "cosseno": 0.7251414060592651,
+        "margem": 0.20749950408935547,
+        "aceito": true
+      },
+      {
+        "texto": "Valeu pela moral",
+        "real": "agradecimento",
+        "previsto": "agradecimento",
+        "cosseno": 0.8559451699256897,
+        "margem": 0.4549838900566101,
+        "aceito": true
+      },
+      {
+        "texto": "Te agradeço por ter clareado isso",
+        "real": "agradecimento",
+        "previsto": "astronomia",
+        "cosseno": 0.4932256042957306,
+        "margem": 0.0036610960960388184,
+        "aceito": false
+      },
+      {
+        "texto": "Fui, depois nóis troca ideia",
+        "real": "despedida",
+        "previsto": "assunto",
+        "cosseno": 0.5453191995620728,
+        "margem": 0.16197335720062256,
+        "aceito": true
+      },
+      {
+        "texto": "Vou indo, boa noite!",
+        "real": "despedida",
+        "previsto": "despedida",
+        "cosseno": 0.8413821458816528,
+        "margem": 0.5119993090629578,
+        "aceito": true
+      },
+      {
+        "texto": "me ajuda a caber com as tarefas na tarde",
+        "real": "planejamento",
+        "previsto": "clareza",
+        "cosseno": 0.5775678157806396,
+        "margem": 0.26035836338996887,
+        "aceito": true
+      },
+      {
+        "texto": "Quero sair do zero com um plano de estudo",
+        "real": "planejamento",
+        "previsto": "planejamento",
+        "cosseno": 0.7637430429458618,
+        "margem": 0.5198820233345032,
+        "aceito": true
+      },
+      {
+        "texto": "me dá uma faísca pra inventar um conto",
+        "real": "criatividade",
+        "previsto": "criatividade",
+        "cosseno": 0.8366929888725281,
+        "margem": 0.6174824237823486,
+        "aceito": true
+      },
+      {
+        "texto": "Queria um começo diferente pra uma narrativa",
+        "real": "criatividade",
+        "previsto": "criatividade",
+        "cosseno": 0.8787587881088257,
+        "margem": 0.6084911823272705,
+        "aceito": true
+      },
+      {
+        "texto": "Me ajuda a destravar aquela parte?",
+        "real": "clareza",
+        "previsto": "clareza",
+        "cosseno": 0.573256254196167,
+        "margem": 0.20013654232025146,
+        "aceito": true
+      },
+      {
+        "texto": "e o trem que ficou faltando, como faz?",
+        "real": "clareza",
+        "previsto": "saudacao",
+        "cosseno": 0.5206928253173828,
+        "margem": 0.022773534059524536,
+        "aceito": false
+      },
+      {
+        "texto": "c pegou pelo lado errado",
+        "real": "correcao",
+        "previsto": "correcao",
+        "cosseno": 0.7732834219932556,
+        "margem": 0.33260995149612427,
+        "aceito": true
+      },
+      {
+        "texto": "Tem uma parte da resposta que precisa de ajuste",
+        "real": "correcao",
+        "previsto": "transporte",
+        "cosseno": 0.5030645728111267,
+        "margem": 0.03871792554855347,
+        "aceito": false
+      },
+      {
+        "texto": "vamo virar a página desse papo",
+        "real": "assunto",
+        "previsto": "musica",
+        "cosseno": 0.5051760673522949,
+        "margem": 0.04585307836532593,
+        "aceito": false
+      },
+      {
+        "texto": "Queria puxar um tema diferente",
+        "real": "assunto",
+        "previsto": "assunto",
+        "cosseno": 0.5674635171890259,
+        "margem": 0.26700013875961304,
+        "aceito": true
+      },
+      {
+        "texto": "fechou, consegui sacar",
+        "real": "confirmacao",
+        "previsto": "confirmacao",
+        "cosseno": 0.9002230763435364,
+        "margem": 0.6451855301856995,
+        "aceito": true
+      },
+      {
+        "texto": "Agora caiu a ficha de como funciona",
+        "real": "confirmacao",
+        "previsto": "animais",
+        "cosseno": 0.5097182393074036,
+        "margem": 0.03289353847503662,
+        "aceito": false
+      },
+      {
+        "texto": "Isso parece chute, dá pra conferir?",
+        "real": "incerteza",
+        "previsto": "confusao",
+        "cosseno": 0.5639601945877075,
+        "margem": 0.18297773599624634,
+        "aceito": true
+      },
+      {
+        "texto": "Quais dados faltam para ter clareza?",
+        "real": "incerteza",
+        "previsto": "animais",
+        "cosseno": 0.42636924982070923,
+        "margem": 0.07151243090629578,
+        "aceito": false
+      },
+      {
+        "texto": "cuide dos filhotes",
+        "real": "animais",
+        "previsto": "animais",
+        "cosseno": 0.626200795173645,
+        "margem": 0.1436099112033844,
+        "aceito": true
+      },
+      {
+        "texto": "o cachorro da vizinhança",
+        "real": "animais",
+        "previsto": "animais",
+        "cosseno": 0.6364811062812805,
+        "margem": 0.12108677625656128,
+        "aceito": true
+      },
+      {
+        "texto": "observação do brilho lunar",
+        "real": "astronomia",
+        "previsto": "correcao",
+        "cosseno": 0.5313698649406433,
+        "margem": 0.16899147629737854,
+        "aceito": true
+      },
+      {
+        "texto": "trajeto do astro em torno do Sol",
+        "real": "astronomia",
+        "previsto": "cansaco",
+        "cosseno": 0.6335844993591309,
+        "margem": 0.1823575496673584,
+        "aceito": true
+      },
+      {
+        "texto": "tocar acordes na guitarra",
+        "real": "musica",
+        "previsto": "transporte",
+        "cosseno": 0.41769951581954956,
+        "margem": 0.029289603233337402,
+        "aceito": false
+      },
+      {
+        "texto": "organizar um coral",
+        "real": "musica",
+        "previsto": "planejamento",
+        "cosseno": 0.744074285030365,
+        "margem": 0.43801674246788025,
+        "aceito": true
+      },
+      {
+        "texto": "fazer o jantar com legumes",
+        "real": "culinaria",
+        "previsto": "culinaria",
+        "cosseno": 0.6183865070343018,
+        "margem": 0.14892324805259705,
+        "aceito": true
+      },
+      {
+        "texto": "assar massa na cozinha",
+        "real": "culinaria",
+        "previsto": "culinaria",
+        "cosseno": 0.7402526140213013,
+        "margem": 0.3400471806526184,
+        "aceito": true
+      },
+      {
+        "texto": "pegar a linha de metrô",
+        "real": "transporte",
+        "previsto": "transporte",
+        "cosseno": 0.7319326996803284,
+        "margem": 0.3264871835708618,
+        "aceito": true
+      },
+      {
+        "texto": "bilhete para viajar de trem",
+        "real": "transporte",
+        "previsto": "transporte",
+        "cosseno": 0.8620464205741882,
+        "margem": 0.5272722244262695,
+        "aceito": true
+      },
+      {
+        "texto": "plantinha do canteiro",
+        "real": "plantas",
+        "previsto": "correcao",
+        "cosseno": 0.43462732434272766,
+        "margem": 0.02246910333633423,
+        "aceito": false
+      },
+      {
+        "texto": "terra para plantar alface",
+        "real": "plantas",
+        "previsto": "plantas",
+        "cosseno": 0.6989072561264038,
+        "margem": 0.3062589168548584,
+        "aceito": true
+      }
+    ]
+  }
+}

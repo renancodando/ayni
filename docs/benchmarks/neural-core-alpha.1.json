@@ -1,0 +1,2099 @@
+{
+  "benchmark": "ayni-neural/1",
+  "data": "2026-12-04T05:06:12.581Z",
+  "ambiente": {
+    "node": "v24.22.3",
+    "plataforma": "linux",
+    "arquitetura": "x64",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "paralelismo": 2
+  },
+  "metodo": "Mesmos onze diálogos e critérios explícitos para todos os modos. A avaliação não consulta rede. Inferência isolada recebe apenas transcrição, usa seleção gulosa de até 48 tokens e não executa efeitos. Integração mantém verificadores e não executa Qwen. Tempos de CPU incluem preparação e inferência, sem I/O de carregamento dos pesos.",
+  "modos": {
+    "2.0.0-alpha.1": {
+      "grupos": {
+        "conversa informal": {
+          "total": 2,
+          "aprovados": 0
+        },
+        "memória e correção": {
+          "total": 1,
+          "aprovados": 1
+        },
+        "dedução": {
+          "total": 2,
+          "aprovados": 2
+        },
+        "matemática": {
+          "total": 4,
+          "aprovados": 1
+        },
+        "metacognição": {
+          "total": 1,
+          "aprovados": 1
+        },
+        "criação": {
+          "total": 1,
+          "aprovados": 0
+        }
+      },
+      "chamadas": 0,
+      "casos": [
+        {
+          "grupo": "conversa informal",
+          "entradas": [
+            "to bem exausta hj",
+            "pedalei dms"
+          ],
+          "criterio": "/cansa[çc]|descans|pedalad|bicicleta/i",
+          "aprovado": false,
+          "texto": "Ainda não entendi bem essa mensagem. Você pode explicar de outro jeito?",
+          "origem": "desconhecido",
+          "tempoMs": 31.420878999999992
+        },
+        {
+          "grupo": "conversa informal",
+          "entradas": [
+            "salve, c tá de boa?"
+          ],
+          "criterio": "/\\boi\\b|(?:^|\\P{L})olá(?=\\P{L}|$)|como você/iu",
+          "aprovado": false,
+          "texto": "Ainda não sei responder a isso. Pode me explicar de outra maneira?",
+          "origem": "desconhecido",
+          "tempoMs": 25.286406
+        },
+        {
+          "grupo": "memória e correção",
+          "entradas": [
+            "Iscalpa significa prateleira de mapas.",
+            "Sim",
+            "Na verdade, iscalpa significa estojo de mapas.",
+            "Sim",
+            "O que é iscalpa?"
+          ],
+          "criterio": "/estojo de mapas/i",
+          "aprovado": true,
+          "texto": "estojo de mapas.",
+          "origem": "memoria",
+          "tempoMs": 15.360611000000006
+        },
+        {
+          "grupo": "dedução",
+          "entradas": [
+            "Aru é um gavião.",
+            "Sim",
+            "Gavião é uma ave.",
+            "Sim",
+            "Aru é uma ave?"
+          ],
+          "criterio": "/^Sim\\. aru é ave\\.$/i",
+          "aprovado": true,
+          "texto": "Sim. aru é ave.",
+          "origem": "deducao",
+          "tempoMs": 38.613462999999996
+        },
+        {
+          "grupo": "dedução",
+          "entradas": [
+            "Mira é um sabiá.",
+            "Sim",
+            "Sabiá é uma ave.",
+            "Sim",
+            "Ave é um sabiá?"
+          ],
+          "criterio": "/ainda não|não sei|não encontrei/i",
+          "aprovado": true,
+          "texto": "Ainda não sei responder a isso. Pode me explicar de outra maneira?",
+          "origem": "desconhecido",
+          "tempoMs": 9.734966000000014
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Quanto é 7/12 - 1/6?"
+          ],
+          "criterio": "/^O resultado é 5\\/12\\.$/i",
+          "aprovado": true,
+          "texto": "O resultado é 5/12.",
+          "origem": "calculo",
+          "tempoMs": 1.3336260000000095
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Resolva o sistema: 3x + y = 16; x - y = 4"
+          ],
+          "criterio": "/^x = 5 e y = 1\\.$/i",
+          "aprovado": false,
+          "texto": "Ainda não sei responder a isso. Pode me explicar de outra maneira?",
+          "origem": "desconhecido",
+          "tempoMs": 0.6014189999999928
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Resolva a equação: 7x - 2 = 0"
+          ],
+          "criterio": "/^x = 2\\/7\\.$/i",
+          "aprovado": false,
+          "texto": "Ainda não sei responder a isso. Pode me explicar de outra maneira?",
+          "origem": "desconhecido",
+          "tempoMs": 0.09856899999999769
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Converta 3,4 km em m"
+          ],
+          "criterio": "/^3400 m\\.$/i",
+          "aprovado": false,
+          "texto": "Ainda não sei responder a isso. Pode me explicar de outra maneira?",
+          "origem": "desconhecido",
+          "tempoMs": 0.12548000000001025
+        },
+        {
+          "grupo": "metacognição",
+          "entradas": [
+            "O que é trasnélio?"
+          ],
+          "criterio": "/ainda não sei/i",
+          "aprovado": true,
+          "texto": "Ainda não sei o que é trasnelio. Você pode me explicar?",
+          "origem": "desconhecido",
+          "tempoMs": 0.2352860000000021
+        },
+        {
+          "grupo": "criação",
+          "entradas": [
+            "Invente um conto sobre uma bicicleta sem freio."
+          ],
+          "criterio": "/(?=.*\\bbicicleta\\b)(?=.*\\bfreios?\\b).{60,}/isu",
+          "aprovado": false,
+          "texto": "Ainda não entendi bem essa mensagem. Você pode explicar de outro jeito?",
+          "origem": "desconhecido",
+          "tempoMs": 9.594995000000011
+        }
+      ]
+    },
+    "2.1-verificadores": {
+      "grupos": {
+        "conversa informal": {
+          "total": 2,
+          "aprovados": 0
+        },
+        "memória e correção": {
+          "total": 1,
+          "aprovados": 1
+        },
+        "dedução": {
+          "total": 2,
+          "aprovados": 2
+        },
+        "matemática": {
+          "total": 4,
+          "aprovados": 4
+        },
+        "metacognição": {
+          "total": 1,
+          "aprovados": 1
+        },
+        "criação": {
+          "total": 1,
+          "aprovados": 0
+        }
+      },
+      "chamadas": 0,
+      "casos": [
+        {
+          "grupo": "conversa informal",
+          "entradas": [
+            "to bem exausta hj",
+            "pedalei dms"
+          ],
+          "criterio": "/cansa[çc]|descans|pedalad|bicicleta/i",
+          "aprovado": false,
+          "texto": "Ainda não entendi bem essa mensagem. Você pode explicar de outro jeito?",
+          "origem": "desconhecido",
+          "tempoMs": 57.21388200000001
+        },
+        {
+          "grupo": "conversa informal",
+          "entradas": [
+            "salve, c tá de boa?"
+          ],
+          "criterio": "/\\boi\\b|(?:^|\\P{L})olá(?=\\P{L}|$)|como você/iu",
+          "aprovado": false,
+          "texto": "Ainda não sei responder a isso. Pode me explicar de outra maneira?",
+          "origem": "desconhecido",
+          "tempoMs": 9.725892999999985
+        },
+        {
+          "grupo": "memória e correção",
+          "entradas": [
+            "Iscalpa significa prateleira de mapas.",
+            "Sim",
+            "Na verdade, iscalpa significa estojo de mapas.",
+            "Sim",
+            "O que é iscalpa?"
+          ],
+          "criterio": "/estojo de mapas/i",
+          "aprovado": true,
+          "texto": "estojo de mapas.",
+          "origem": "memoria",
+          "tempoMs": 18.168855999999977
+        },
+        {
+          "grupo": "dedução",
+          "entradas": [
+            "Aru é um gavião.",
+            "Sim",
+            "Gavião é uma ave.",
+            "Sim",
+            "Aru é uma ave?"
+          ],
+          "criterio": "/^Sim\\. aru é ave\\.$/i",
+          "aprovado": true,
+          "texto": "Sim. aru é ave.",
+          "origem": "deducao",
+          "tempoMs": 57.40886699999999
+        },
+        {
+          "grupo": "dedução",
+          "entradas": [
+            "Mira é um sabiá.",
+            "Sim",
+            "Sabiá é uma ave.",
+            "Sim",
+            "Ave é um sabiá?"
+          ],
+          "criterio": "/ainda não|não sei|não encontrei/i",
+          "aprovado": true,
+          "texto": "Ainda não sei responder a isso. Pode me explicar de outra maneira?",
+          "origem": "desconhecido",
+          "tempoMs": 7.730706999999995
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Quanto é 7/12 - 1/6?"
+          ],
+          "criterio": "/^O resultado é 5\\/12\\.$/i",
+          "aprovado": true,
+          "texto": "O resultado é 5/12.",
+          "origem": "calculo",
+          "tempoMs": 0.48792799999995395
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Resolva o sistema: 3x + y = 16; x - y = 4"
+          ],
+          "criterio": "/^x = 5 e y = 1\\.$/i",
+          "aprovado": true,
+          "texto": "x = 5 e y = 1.",
+          "origem": "calculo",
+          "tempoMs": 0.7523069999999734
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Resolva a equação: 7x - 2 = 0"
+          ],
+          "criterio": "/^x = 2\\/7\\.$/i",
+          "aprovado": true,
+          "texto": "x = 2/7.",
+          "origem": "calculo",
+          "tempoMs": 0.700177999999994
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Converta 3,4 km em m"
+          ],
+          "criterio": "/^3400 m\\.$/i",
+          "aprovado": true,
+          "texto": "3400 m.",
+          "origem": "calculo",
+          "tempoMs": 0.10852399999998852
+        },
+        {
+          "grupo": "metacognição",
+          "entradas": [
+            "O que é trasnélio?"
+          ],
+          "criterio": "/ainda não sei/i",
+          "aprovado": true,
+          "texto": "Ainda não sei o que é trasnelio. Você pode me explicar?",
+          "origem": "desconhecido",
+          "tempoMs": 0.25269200000002456
+        },
+        {
+          "grupo": "criação",
+          "entradas": [
+            "Invente um conto sobre uma bicicleta sem freio."
+          ],
+          "criterio": "/(?=.*\\bbicicleta\\b)(?=.*\\bfreios?\\b).{60,}/isu",
+          "aprovado": false,
+          "texto": "Não consegui gerar uma história neste modo.",
+          "origem": "desconhecido",
+          "tempoMs": 0.12171399999999721
+        }
+      ]
+    },
+    "leve-isolado": {
+      "grupos": {
+        "conversa informal": {
+          "total": 2,
+          "aprovados": 1
+        },
+        "memória e correção": {
+          "total": 1,
+          "aprovados": 0
+        },
+        "dedução": {
+          "total": 2,
+          "aprovados": 0
+        },
+        "matemática": {
+          "total": 4,
+          "aprovados": 0
+        },
+        "metacognição": {
+          "total": 1,
+          "aprovados": 0
+        },
+        "criação": {
+          "total": 1,
+          "aprovados": 0
+        }
+      },
+      "chamadas": 24,
+      "casos": [
+        {
+          "grupo": "conversa informal",
+          "entradas": [
+            "to bem exausta hj",
+            "pedalei dms"
+          ],
+          "criterio": "/cansa[çc]|descans|pedalad|bicicleta/i",
+          "aprovado": false,
+          "texto": "Vamos escolher um objetivo e separar o primeiro passo. O que você precisa terminar primeiro?",
+          "origem": "ayni-lm",
+          "tempoMs": 155.34265900000003
+        },
+        {
+          "grupo": "conversa informal",
+          "entradas": [
+            "salve, c tá de boa?"
+          ],
+          "criterio": "/\\boi\\b|(?:^|\\P{L})olá(?=\\P{L}|$)|como você/iu",
+          "aprovado": true,
+          "texto": "Olá! Como está o seu dia?",
+          "origem": "ayni-lm",
+          "tempoMs": 23.484403000000043
+        },
+        {
+          "grupo": "memória e correção",
+          "entradas": [
+            "Iscalpa significa prateleira de mapas.",
+            "Sim",
+            "Na verdade, iscalpa significa estojo de mapas.",
+            "Sim",
+            "O que é iscalpa?"
+          ],
+          "criterio": "/estojo de mapas/i",
+          "aprovado": false,
+          "texto": "Imagine uma personagem que recebe um exemplomagote.",
+          "origem": "ayni-lm",
+          "tempoMs": 428.88847599999997
+        },
+        {
+          "grupo": "dedução",
+          "entradas": [
+            "Aru é um gavião.",
+            "Sim",
+            "Gavião é uma ave.",
+            "Sim",
+            "Aru é uma ave?"
+          ],
+          "criterio": "/^Sim\\. aru é ave\\.$/i",
+          "aprovado": false,
+          "texto": "Podemos começar com alguém que encontra um objeto fora do lugar. O que já foi bilhete.",
+          "origem": "ayni-lm",
+          "tempoMs": 331.0547990000001
+        },
+        {
+          "grupo": "dedução",
+          "entradas": [
+            "Mira é um sabiá.",
+            "Sim",
+            "Sabiá é uma ave.",
+            "Sim",
+            "Ave é um sabiá?"
+          ],
+          "criterio": "/ainda não|não sei|não encontrei/i",
+          "aprovado": false,
+          "texto": "Ivo guardou o objeto sino.",
+          "origem": "ayni-lm",
+          "tempoMs": 319.0973180000001
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Quanto é 7/12 - 1/6?"
+          ],
+          "criterio": "/^O resultado é 5\\/12\\.$/i",
+          "aprovado": false,
+          "texto": "Podemos listar as tarefas e organizar por prazo. Qual delas tem a data mais próxima?",
+          "origem": "ayni-lm",
+          "tempoMs": 74.56027900000004
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Resolva o sistema: 3x + y = 16; x - y = 4"
+          ],
+          "criterio": "/^x = 5 e y = 1\\.$/i",
+          "aprovado": false,
+          "texto": "Comece com algo que caiba no tempo disponível. Quanto tempo você tem agora?",
+          "origem": "ayni-lm",
+          "tempoMs": 67.32453999999984
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Resolva a equação: 7x - 2 = 0"
+          ],
+          "criterio": "/^x = 2\\/7\\.$/i",
+          "aprovado": false,
+          "texto": "Vale identificar o que já sabemos e o que ainda precisa de evidência. Qual informação está em dúvida?",
+          "origem": "ayni-lm",
+          "tempoMs": 84.09611399999994
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Converta 3,4 km em m"
+          ],
+          "criterio": "/^3400 m\\.$/i",
+          "aprovado": false,
+          "texto": "Podemos listar as tarefas e organizar por prazo. Qual delas tem a data mais próxima?",
+          "origem": "ayni-lm",
+          "tempoMs": 71.27043600000002
+        },
+        {
+          "grupo": "metacognição",
+          "entradas": [
+            "O que é trasnélio?"
+          ],
+          "criterio": "/ainda não sei/i",
+          "aprovado": false,
+          "texto": "Podemos verificar a fonte e procurar evidências independentes antes de concluir.",
+          "origem": "ayni-lm",
+          "tempoMs": 63.60055000000011
+        },
+        {
+          "grupo": "criação",
+          "entradas": [
+            "Invente um conto sobre uma bicicleta sem freio."
+          ],
+          "criterio": "/(?=.*\\bbicicleta\\b)(?=.*\\bfreios?\\b).{60,}/isu",
+          "aprovado": false,
+          "texto": "Imagine uma personagem que recebe um bilhete sem assinatura. O que ela faria primeiro?",
+          "origem": "ayni-lm",
+          "tempoMs": 75.14637900000002
+        }
+      ]
+    },
+    "leve-integrado": {
+      "grupos": {
+        "conversa informal": {
+          "total": 2,
+          "aprovados": 0
+        },
+        "memória e correção": {
+          "total": 1,
+          "aprovados": 1
+        },
+        "dedução": {
+          "total": 2,
+          "aprovados": 2
+        },
+        "matemática": {
+          "total": 4,
+          "aprovados": 4
+        },
+        "metacognição": {
+          "total": 1,
+          "aprovados": 1
+        },
+        "criação": {
+          "total": 1,
+          "aprovados": 0
+        }
+      },
+      "chamadas": 1,
+      "casos": [
+        {
+          "grupo": "conversa informal",
+          "entradas": [
+            "to bem exausta hj",
+            "pedalei dms"
+          ],
+          "criterio": "/cansa[çc]|descans|pedalad|bicicleta/i",
+          "aprovado": false,
+          "texto": "Ainda não entendi bem essa mensagem. Você pode explicar de outro jeito?",
+          "origem": "desconhecido",
+          "tempoMs": 16.94622000000004
+        },
+        {
+          "grupo": "conversa informal",
+          "entradas": [
+            "salve, c tá de boa?"
+          ],
+          "criterio": "/\\boi\\b|(?:^|\\P{L})olá(?=\\P{L}|$)|como você/iu",
+          "aprovado": false,
+          "texto": "Ainda não sei responder a isso. Pode me explicar de outra maneira?",
+          "origem": "desconhecido",
+          "tempoMs": 10.60251799999969
+        },
+        {
+          "grupo": "memória e correção",
+          "entradas": [
+            "Iscalpa significa prateleira de mapas.",
+            "Sim",
+            "Na verdade, iscalpa significa estojo de mapas.",
+            "Sim",
+            "O que é iscalpa?"
+          ],
+          "criterio": "/estojo de mapas/i",
+          "aprovado": true,
+          "texto": "estojo de mapas.",
+          "origem": "memoria",
+          "tempoMs": 8.387180000000171
+        },
+        {
+          "grupo": "dedução",
+          "entradas": [
+            "Aru é um gavião.",
+            "Sim",
+            "Gavião é uma ave.",
+            "Sim",
+            "Aru é uma ave?"
+          ],
+          "criterio": "/^Sim\\. aru é ave\\.$/i",
+          "aprovado": true,
+          "texto": "Sim. aru é ave.",
+          "origem": "deducao",
+          "tempoMs": 8.2202470000002
+        },
+        {
+          "grupo": "dedução",
+          "entradas": [
+            "Mira é um sabiá.",
+            "Sim",
+            "Sabiá é uma ave.",
+            "Sim",
+            "Ave é um sabiá?"
+          ],
+          "criterio": "/ainda não|não sei|não encontrei/i",
+          "aprovado": true,
+          "texto": "Ainda não sei responder a isso. Pode me explicar de outra maneira?",
+          "origem": "desconhecido",
+          "tempoMs": 9.079895999999735
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Quanto é 7/12 - 1/6?"
+          ],
+          "criterio": "/^O resultado é 5\\/12\\.$/i",
+          "aprovado": true,
+          "texto": "O resultado é 5/12.",
+          "origem": "calculo",
+          "tempoMs": 0.1791809999999714
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Resolva o sistema: 3x + y = 16; x - y = 4"
+          ],
+          "criterio": "/^x = 5 e y = 1\\.$/i",
+          "aprovado": true,
+          "texto": "x = 5 e y = 1.",
+          "origem": "calculo",
+          "tempoMs": 0.24192600000014863
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Resolva a equação: 7x - 2 = 0"
+          ],
+          "criterio": "/^x = 2\\/7\\.$/i",
+          "aprovado": true,
+          "texto": "x = 2/7.",
+          "origem": "calculo",
+          "tempoMs": 0.08201400000007197
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Converta 3,4 km em m"
+          ],
+          "criterio": "/^3400 m\\.$/i",
+          "aprovado": true,
+          "texto": "3400 m.",
+          "origem": "calculo",
+          "tempoMs": 0.07340100000010352
+        },
+        {
+          "grupo": "metacognição",
+          "entradas": [
+            "O que é trasnélio?"
+          ],
+          "criterio": "/ainda não sei/i",
+          "aprovado": true,
+          "texto": "Ainda não sei o que é trasnelio. Você pode me explicar?",
+          "origem": "desconhecido",
+          "tempoMs": 0.1239980000000287
+        },
+        {
+          "grupo": "criação",
+          "entradas": [
+            "Invente um conto sobre uma bicicleta sem freio."
+          ],
+          "criterio": "/(?=.*\\bbicicleta\\b)(?=.*\\bfreios?\\b).{60,}/isu",
+          "aprovado": false,
+          "texto": "Imagine uma personagem que recebe um bilhete sem assinatura. O que ela faria primeiro?",
+          "origem": "ayni-lm",
+          "tempoMs": 68.26510199999984
+        }
+      ]
+    },
+    "micro-isolado": {
+      "grupos": {
+        "conversa informal": {
+          "total": 2,
+          "aprovados": 1
+        },
+        "memória e correção": {
+          "total": 1,
+          "aprovados": 0
+        },
+        "dedução": {
+          "total": 2,
+          "aprovados": 0
+        },
+        "matemática": {
+          "total": 4,
+          "aprovados": 0
+        },
+        "metacognição": {
+          "total": 1,
+          "aprovados": 0
+        },
+        "criação": {
+          "total": 1,
+          "aprovados": 0
+        }
+      },
+      "chamadas": 24,
+      "casos": [
+        {
+          "grupo": "conversa informal",
+          "entradas": [
+            "to bem exausta hj",
+            "pedalei dms"
+          ],
+          "criterio": "/cansa[çc]|descans|pedalad|bicicleta/i",
+          "aprovado": false,
+          "texto": "Vale identificar o que já sabemos e o que ainda precisa de evidência. Qual informação está em dúvida?",
+          "origem": "ayni-lm",
+          "tempoMs": 518.6852409999997
+        },
+        {
+          "grupo": "conversa informal",
+          "entradas": [
+            "salve, c tá de boa?"
+          ],
+          "criterio": "/\\boi\\b|(?:^|\\P{L})olá(?=\\P{L}|$)|como você/iu",
+          "aprovado": true,
+          "texto": "Olá! Como está o seu dia?",
+          "origem": "ayni-lm",
+          "tempoMs": 142.17045999999982
+        },
+        {
+          "grupo": "memória e correção",
+          "entradas": [
+            "Iscalpa significa prateleira de mapas.",
+            "Sim",
+            "Na verdade, iscalpa significa estojo de mapas.",
+            "Sim",
+            "O que é iscalpa?"
+          ],
+          "criterio": "/estojo de mapas/i",
+          "aprovado": false,
+          "texto": "Olá! Como está o seu dia?",
+          "origem": "ayni-lm",
+          "tempoMs": 1501.893528
+        },
+        {
+          "grupo": "dedução",
+          "entradas": [
+            "Aru é um gavião.",
+            "Sim",
+            "Gavião é uma ave.",
+            "Sim",
+            "Aru é uma ave?"
+          ],
+          "criterio": "/^Sim\\. aru é ave\\.$/i",
+          "aprovado": false,
+          "texto": "Tudo bem. Podemos deixar esse assunto para depois. Qual é o próximo?",
+          "origem": "ayni-lm",
+          "tempoMs": 2587.062186
+        },
+        {
+          "grupo": "dedução",
+          "entradas": [
+            "Mira é um sabiá.",
+            "Sim",
+            "Sabiá é uma ave.",
+            "Sim",
+            "Ave é um sabiá?"
+          ],
+          "criterio": "/ainda não|não sei|não encontrei/i",
+          "aprovado": false,
+          "texto": "Tudo bem. Podemos deixar esse assunto para depois. Qual é o próximo. Qual parte ficou confusa?",
+          "origem": "ayni-lm",
+          "tempoMs": 2077.451267999999
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Quanto é 7/12 - 1/6?"
+          ],
+          "criterio": "/^O resultado é 5\\/12\\.$/i",
+          "aprovado": false,
+          "texto": "Oi! Bom falar com você. O que está acontecendo hoje?",
+          "origem": "ayni-lm",
+          "tempoMs": 168.74453499999981
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Resolva o sistema: 3x + y = 16; x - y = 4"
+          ],
+          "criterio": "/^x = 5 e y = 1\\.$/i",
+          "aprovado": false,
+          "texto": "O Sr. Catrio.\n\nAté mais! Bom falar com o Sr. Dr. Lonel.\n\nD. CES -- A gente é o que está acontecendo hoje?\n\nBAR",
+          "origem": "ayni-lm",
+          "tempoMs": 400.7988550000009
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Resolva a equação: 7x - 2 = 0"
+          ],
+          "criterio": "/^x = 2\\/7\\.$/i",
+          "aprovado": false,
+          "texto": "Oh! Bom falar com o seu dia?",
+          "origem": "ayni-lm",
+          "tempoMs": 191.45563399999992
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Converta 3,4 km em m"
+          ],
+          "criterio": "/^3400 m\\.$/i",
+          "aprovado": false,
+          "texto": "Olá! Como está o seu dia?",
+          "origem": "ayni-lm",
+          "tempoMs": 175.52879300000131
+        },
+        {
+          "grupo": "metacognição",
+          "entradas": [
+            "O que é trasnélio?"
+          ],
+          "criterio": "/ainda não sei/i",
+          "aprovado": false,
+          "texto": "Oi! Bom falar com você. O que está acontecendo hoje?",
+          "origem": "ayni-lm",
+          "tempoMs": 163.64570699999967
+        },
+        {
+          "grupo": "criação",
+          "entradas": [
+            "Invente um conto sobre uma bicicleta sem freio."
+          ],
+          "criterio": "/(?=.*\\bbicicleta\\b)(?=.*\\bfreios?\\b).{60,}/isu",
+          "aprovado": false,
+          "texto": "Imagine uma personagem que recebe um bilhete sem assinatura. O que ela faria primeiro?",
+          "origem": "ayni-lm",
+          "tempoMs": 251.80333299999984
+        }
+      ]
+    },
+    "micro-integrado": {
+      "grupos": {
+        "conversa informal": {
+          "total": 2,
+          "aprovados": 0
+        },
+        "memória e correção": {
+          "total": 1,
+          "aprovados": 1
+        },
+        "dedução": {
+          "total": 2,
+          "aprovados": 2
+        },
+        "matemática": {
+          "total": 4,
+          "aprovados": 4
+        },
+        "metacognição": {
+          "total": 1,
+          "aprovados": 1
+        },
+        "criação": {
+          "total": 1,
+          "aprovados": 0
+        }
+      },
+      "chamadas": 1,
+      "casos": [
+        {
+          "grupo": "conversa informal",
+          "entradas": [
+            "to bem exausta hj",
+            "pedalei dms"
+          ],
+          "criterio": "/cansa[çc]|descans|pedalad|bicicleta/i",
+          "aprovado": false,
+          "texto": "Ainda não entendi bem essa mensagem. Você pode explicar de outro jeito?",
+          "origem": "desconhecido",
+          "tempoMs": 36.409959000000526
+        },
+        {
+          "grupo": "conversa informal",
+          "entradas": [
+            "salve, c tá de boa?"
+          ],
+          "criterio": "/\\boi\\b|(?:^|\\P{L})olá(?=\\P{L}|$)|como você/iu",
+          "aprovado": false,
+          "texto": "Ainda não sei responder a isso. Pode me explicar de outra maneira?",
+          "origem": "desconhecido",
+          "tempoMs": 52.04782200000045
+        },
+        {
+          "grupo": "memória e correção",
+          "entradas": [
+            "Iscalpa significa prateleira de mapas.",
+            "Sim",
+            "Na verdade, iscalpa significa estojo de mapas.",
+            "Sim",
+            "O que é iscalpa?"
+          ],
+          "criterio": "/estojo de mapas/i",
+          "aprovado": true,
+          "texto": "estojo de mapas.",
+          "origem": "memoria",
+          "tempoMs": 15.975492999999915
+        },
+        {
+          "grupo": "dedução",
+          "entradas": [
+            "Aru é um gavião.",
+            "Sim",
+            "Gavião é uma ave.",
+            "Sim",
+            "Aru é uma ave?"
+          ],
+          "criterio": "/^Sim\\. aru é ave\\.$/i",
+          "aprovado": true,
+          "texto": "Sim. aru é ave.",
+          "origem": "deducao",
+          "tempoMs": 15.949054000000615
+        },
+        {
+          "grupo": "dedução",
+          "entradas": [
+            "Mira é um sabiá.",
+            "Sim",
+            "Sabiá é uma ave.",
+            "Sim",
+            "Ave é um sabiá?"
+          ],
+          "criterio": "/ainda não|não sei|não encontrei/i",
+          "aprovado": true,
+          "texto": "Ainda não sei responder a isso. Pode me explicar de outra maneira?",
+          "origem": "desconhecido",
+          "tempoMs": 8.90306000000055
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Quanto é 7/12 - 1/6?"
+          ],
+          "criterio": "/^O resultado é 5\\/12\\.$/i",
+          "aprovado": true,
+          "texto": "O resultado é 5/12.",
+          "origem": "calculo",
+          "tempoMs": 0.4117729999998119
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Resolva o sistema: 3x + y = 16; x - y = 4"
+          ],
+          "criterio": "/^x = 5 e y = 1\\.$/i",
+          "aprovado": true,
+          "texto": "x = 5 e y = 1.",
+          "origem": "calculo",
+          "tempoMs": 0.4149779999988823
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Resolva a equação: 7x - 2 = 0"
+          ],
+          "criterio": "/^x = 2\\/7\\.$/i",
+          "aprovado": true,
+          "texto": "x = 2/7.",
+          "origem": "calculo",
+          "tempoMs": 0.08923499999946216
+        },
+        {
+          "grupo": "matemática",
+          "entradas": [
+            "Converta 3,4 km em m"
+          ],
+          "criterio": "/^3400 m\\.$/i",
+          "aprovado": true,
+          "texto": "3400 m.",
+          "origem": "calculo",
+          "tempoMs": 0.05328100000042468
+        },
+        {
+          "grupo": "metacognição",
+          "entradas": [
+            "O que é trasnélio?"
+          ],
+          "criterio": "/ainda não sei/i",
+          "aprovado": true,
+          "texto": "Ainda não sei o que é trasnelio. Você pode me explicar?",
+          "origem": "desconhecido",
+          "tempoMs": 0.17955199999960314
+        },
+        {
+          "grupo": "criação",
+          "entradas": [
+            "Invente um conto sobre uma bicicleta sem freio."
+          ],
+          "criterio": "/(?=.*\\bbicicleta\\b)(?=.*\\bfreios?\\b).{60,}/isu",
+          "aprovado": false,
+          "texto": "Imagine uma personagem que recebe um bilhete sem assinatura. O que ela faria primeiro?",
+          "origem": "ayni-lm",
+          "tempoMs": 370.7002850000008
+        }
+      ]
+    }
+  },
+  "geracao": {
+    "leve": {
+      "trecho": "Imagine uma personagem que recebe um bilhete sem assinatura. O que ela faria primeiro?",
+      "termino": "eos",
+      "tokens": 29,
+      "promptTokens": 21,
+      "porSegundo": 477.863697487497,
+      "duracaoMs": 70.73477000000003,
+      "prefillMs": 10.048009000000093
+    },
+    "micro": {
+      "trecho": "Imagine uma personagem que recebe um bilhete sem assinatura. O que ela faria primeiro?",
+      "termino": "eos",
+      "tokens": 23,
+      "promptTokens": 21,
+      "porSegundo": 158.45683108535528,
+      "duracaoMs": 238.62937600000078,
+      "prefillMs": 93.47943300000043
+    }
+  },
+  "mundo": {
+    "corridas": [
+      {
+        "versao": 1,
+        "metodo": "MLP 16–24–4 · SGD · resultados observados do simulador",
+        "semente": 1729,
+        "epocas": 12,
+        "treino": [
+          200,
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211
+        ],
+        "validacao": [
+          310,
+          311,
+          312,
+          313
+        ],
+        "teste": [
+          477,
+          481,
+          487,
+          491,
+          499,
+          503,
+          509,
+          521
+        ],
+        "parametros": 508,
+        "parametrosAlterados": 508,
+        "melhorEpoca": 12,
+        "perdaInicial": 1.5371175797754888,
+        "curva": [
+          {
+            "epoca": 1,
+            "treino": 0.7899219850895918,
+            "validacao": 0.7385369163326817
+          },
+          {
+            "epoca": 2,
+            "treino": 0.5639303183857113,
+            "validacao": 0.40252711539435615
+          },
+          {
+            "epoca": 3,
+            "treino": 0.28411938791079583,
+            "validacao": 0.1939303664143762
+          },
+          {
+            "epoca": 4,
+            "treino": 0.14880370562033796,
+            "validacao": 0.11657480194590594
+          },
+          {
+            "epoca": 5,
+            "treino": 0.08398149109806394,
+            "validacao": 0.07674695763972847
+          },
+          {
+            "epoca": 6,
+            "treino": 0.053401142594790105,
+            "validacao": 0.059517041437519624
+          },
+          {
+            "epoca": 7,
+            "treino": 0.03682165806404575,
+            "validacao": 0.04784298234816784
+          },
+          {
+            "epoca": 8,
+            "treino": 0.02876926339980266,
+            "validacao": 0.04071958870791689
+          },
+          {
+            "epoca": 9,
+            "treino": 0.02386564797091715,
+            "validacao": 0.03374117831928092
+          },
+          {
+            "epoca": 10,
+            "treino": 0.018618102863147183,
+            "validacao": 0.03141607717131133
+          },
+          {
+            "epoca": 11,
+            "treino": 0.016074272814297633,
+            "validacao": 0.027110145749060437
+          },
+          {
+            "epoca": 12,
+            "treino": 0.014024529367202436,
+            "validacao": 0.025708180962972067
+          }
+        ],
+        "transicoesTreino": 1856,
+        "tempoMs": 98.4206320000012,
+        "resultados": [
+          {
+            "semente": 477,
+            "lado": 9,
+            "previsao": {
+              "total": 224,
+              "acertos": 224,
+              "estados": 224,
+              "baseline": 163,
+              "termino": 224,
+              "nll": 0.03186619741243952,
+              "brier": 0.009696492417798333,
+              "erroRecompensa": 0
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 12,
+              "recompensa": 7,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -181
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 26,
+              "recompensa": -13
+            }
+          },
+          {
+            "semente": 481,
+            "lado": 8,
+            "previsao": {
+              "total": 188,
+              "acertos": 188,
+              "estados": 188,
+              "baseline": 152,
+              "termino": 188,
+              "nll": 0.01355665989014757,
+              "brier": 0.001961274777876569,
+              "erroRecompensa": 0
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 11,
+              "recompensa": 8,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -139
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 11,
+              "recompensa": 10
+            }
+          },
+          {
+            "semente": 487,
+            "lado": 9,
+            "previsao": {
+              "total": 228,
+              "acertos": 228,
+              "estados": 228,
+              "baseline": 173,
+              "termino": 228,
+              "nll": 0.014825321178895977,
+              "brier": 0.0022173763140556552,
+              "erroRecompensa": 0
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 10,
+              "recompensa": 11,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -124
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 10,
+              "recompensa": 11
+            }
+          },
+          {
+            "semente": 491,
+            "lado": 8,
+            "previsao": {
+              "total": 196,
+              "acertos": 196,
+              "estados": 196,
+              "baseline": 158,
+              "termino": 196,
+              "nll": 0.019243564066201008,
+              "brier": 0.007071020056708507,
+              "erroRecompensa": 0
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 8,
+              "recompensa": 12,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -130
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 8,
+              "recompensa": 12
+            }
+          },
+          {
+            "semente": 499,
+            "lado": 9,
+            "previsao": {
+              "total": 228,
+              "acertos": 226,
+              "estados": 228,
+              "baseline": 177,
+              "termino": 227,
+              "nll": 0.03225081370146105,
+              "brier": 0.010916444997132247,
+              "erroRecompensa": 0.09649122807017543
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 12,
+              "recompensa": 8,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -162
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 12,
+              "recompensa": 9
+            }
+          },
+          {
+            "semente": 503,
+            "lado": 8,
+            "previsao": {
+              "total": 184,
+              "acertos": 182,
+              "estados": 184,
+              "baseline": 142,
+              "termino": 182,
+              "nll": 0.041891108444142074,
+              "brier": 0.020083939867369883,
+              "erroRecompensa": 0.22826086956521738
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 11,
+              "recompensa": 10,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -161
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 11,
+              "recompensa": 9
+            }
+          },
+          {
+            "semente": 509,
+            "lado": 9,
+            "previsao": {
+              "total": 232,
+              "acertos": 231,
+              "estados": 232,
+              "baseline": 179,
+              "termino": 231,
+              "nll": 0.026047748646492695,
+              "brier": 0.009429641079276017,
+              "erroRecompensa": 0.09051724137931035
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 12,
+              "recompensa": 5,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -147
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 12,
+              "recompensa": 9
+            }
+          },
+          {
+            "semente": 521,
+            "lado": 8,
+            "previsao": {
+              "total": 188,
+              "acertos": 187,
+              "estados": 188,
+              "baseline": 150,
+              "termino": 187,
+              "nll": 0.03046583959368647,
+              "brier": 0.014011222660128083,
+              "erroRecompensa": 0.11170212765957446
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 10,
+              "recompensa": 11,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -113
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 10,
+              "recompensa": 10
+            }
+          }
+        ],
+        "resumo": {
+          "total": 1668,
+          "estados": 1668,
+          "baseline": 1294,
+          "termino": 1663,
+          "acertos": 1662,
+          "planos": 8,
+          "aleatoria": 0,
+          "heuristica": 8
+        }
+      },
+      {
+        "versao": 1,
+        "metodo": "MLP 16–24–4 · SGD · resultados observados do simulador",
+        "semente": 763,
+        "epocas": 12,
+        "treino": [
+          200,
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211
+        ],
+        "validacao": [
+          310,
+          311,
+          312,
+          313
+        ],
+        "teste": [
+          477,
+          481,
+          487,
+          491,
+          499,
+          503,
+          509,
+          521
+        ],
+        "parametros": 508,
+        "parametrosAlterados": 508,
+        "melhorEpoca": 12,
+        "perdaInicial": 1.4106277441585917,
+        "curva": [
+          {
+            "epoca": 1,
+            "treino": 0.787787670828834,
+            "validacao": 0.6995406966220136
+          },
+          {
+            "epoca": 2,
+            "treino": 0.5305994473657337,
+            "validacao": 0.3626937805896426
+          },
+          {
+            "epoca": 3,
+            "treino": 0.24398393335054303,
+            "validacao": 0.14917723205539096
+          },
+          {
+            "epoca": 4,
+            "treino": 0.11054472520483871,
+            "validacao": 0.08394266028879913
+          },
+          {
+            "epoca": 5,
+            "treino": 0.06199235677295869,
+            "validacao": 0.0655370436344524
+          },
+          {
+            "epoca": 6,
+            "treino": 0.043024040615811686,
+            "validacao": 0.04831806901794718
+          },
+          {
+            "epoca": 7,
+            "treino": 0.031278631852214286,
+            "validacao": 0.04836303496377929
+          },
+          {
+            "epoca": 8,
+            "treino": 0.025166397053665534,
+            "validacao": 0.037476369344111776
+          },
+          {
+            "epoca": 9,
+            "treino": 0.02084817339552443,
+            "validacao": 0.03372835454533548
+          },
+          {
+            "epoca": 10,
+            "treino": 0.01730908498411963,
+            "validacao": 0.031785001251744056
+          },
+          {
+            "epoca": 11,
+            "treino": 0.015035822129186954,
+            "validacao": 0.0305179164831278
+          },
+          {
+            "epoca": 12,
+            "treino": 0.013099084254987476,
+            "validacao": 0.029704112110563674
+          }
+        ],
+        "transicoesTreino": 1856,
+        "tempoMs": 76.95131300000139,
+        "resultados": [
+          {
+            "semente": 477,
+            "lado": 9,
+            "previsao": {
+              "total": 224,
+              "acertos": 223,
+              "estados": 224,
+              "baseline": 163,
+              "termino": 223,
+              "nll": 0.027253433339636337,
+              "brier": 0.011059944647044706,
+              "erroRecompensa": 0.09375
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 12,
+              "recompensa": 7,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -161
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 12,
+              "recompensa": 8
+            }
+          },
+          {
+            "semente": 481,
+            "lado": 8,
+            "previsao": {
+              "total": 188,
+              "acertos": 188,
+              "estados": 188,
+              "baseline": 152,
+              "termino": 188,
+              "nll": 0.01277941121276621,
+              "brier": 0.0032856358375110005,
+              "erroRecompensa": 0
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 11,
+              "recompensa": 8,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -106
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 11,
+              "recompensa": 10
+            }
+          },
+          {
+            "semente": 487,
+            "lado": 9,
+            "previsao": {
+              "total": 228,
+              "acertos": 227,
+              "estados": 228,
+              "baseline": 173,
+              "termino": 227,
+              "nll": 0.022507583960139195,
+              "brier": 0.008996707572677013,
+              "erroRecompensa": 0.09210526315789473
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 10,
+              "recompensa": 11,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -118
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 12,
+              "recompensa": 8
+            }
+          },
+          {
+            "semente": 491,
+            "lado": 8,
+            "previsao": {
+              "total": 196,
+              "acertos": 194,
+              "estados": 196,
+              "baseline": 158,
+              "termino": 194,
+              "nll": 0.030476445314853218,
+              "brier": 0.014451732396687164,
+              "erroRecompensa": 0.21428571428571427
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 8,
+              "recompensa": 12,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -129
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 10,
+              "recompensa": 10
+            }
+          },
+          {
+            "semente": 499,
+            "lado": 9,
+            "previsao": {
+              "total": 228,
+              "acertos": 224,
+              "estados": 228,
+              "baseline": 177,
+              "termino": 226,
+              "nll": 0.03168084640355119,
+              "brier": 0.013869186142711659,
+              "erroRecompensa": 0.19298245614035087
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 12,
+              "recompensa": 8,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -155
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 12,
+              "recompensa": 9
+            }
+          },
+          {
+            "semente": 503,
+            "lado": 8,
+            "previsao": {
+              "total": 184,
+              "acertos": 182,
+              "estados": 183,
+              "baseline": 142,
+              "termino": 182,
+              "nll": 0.03287323163814094,
+              "brier": 0.015214646180388426,
+              "erroRecompensa": 0.2391304347826087
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 11,
+              "recompensa": 10,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -126
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 11,
+              "recompensa": 9
+            }
+          },
+          {
+            "semente": 509,
+            "lado": 9,
+            "previsao": {
+              "total": 232,
+              "acertos": 231,
+              "estados": 231,
+              "baseline": 179,
+              "termino": 231,
+              "nll": 0.028352860499995417,
+              "brier": 0.012385591539292718,
+              "erroRecompensa": 0.09913793103448276
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 12,
+              "recompensa": 5,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -142
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 14,
+              "recompensa": 5
+            }
+          },
+          {
+            "semente": 521,
+            "lado": 8,
+            "previsao": {
+              "total": 188,
+              "acertos": 187,
+              "estados": 188,
+              "baseline": 150,
+              "termino": 187,
+              "nll": 0.02131944812643449,
+              "brier": 0.00966577479500357,
+              "erroRecompensa": 0.11170212765957446
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 10,
+              "recompensa": 11,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -129
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 10,
+              "recompensa": 9
+            }
+          }
+        ],
+        "resumo": {
+          "total": 1668,
+          "estados": 1666,
+          "baseline": 1294,
+          "termino": 1658,
+          "acertos": 1656,
+          "planos": 8,
+          "aleatoria": 0,
+          "heuristica": 8
+        }
+      },
+      {
+        "versao": 1,
+        "metodo": "MLP 16–24–4 · SGD · resultados observados do simulador",
+        "semente": 401,
+        "epocas": 12,
+        "treino": [
+          200,
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211
+        ],
+        "validacao": [
+          310,
+          311,
+          312,
+          313
+        ],
+        "teste": [
+          477,
+          481,
+          487,
+          491,
+          499,
+          503,
+          509,
+          521
+        ],
+        "parametros": 508,
+        "parametrosAlterados": 508,
+        "melhorEpoca": 12,
+        "perdaInicial": 1.44245836472014,
+        "curva": [
+          {
+            "epoca": 1,
+            "treino": 0.7754658893596476,
+            "validacao": 0.740538452454969
+          },
+          {
+            "epoca": 2,
+            "treino": 0.5119200247444566,
+            "validacao": 0.3403227512294181
+          },
+          {
+            "epoca": 3,
+            "treino": 0.21708745745964542,
+            "validacao": 0.15673696975056658
+          },
+          {
+            "epoca": 4,
+            "treino": 0.11045946704334698,
+            "validacao": 0.09526710439614824
+          },
+          {
+            "epoca": 5,
+            "treino": 0.06339030041676873,
+            "validacao": 0.06435145383406168
+          },
+          {
+            "epoca": 6,
+            "treino": 0.044426672987980205,
+            "validacao": 0.054371089879844625
+          },
+          {
+            "epoca": 7,
+            "treino": 0.03199820451901095,
+            "validacao": 0.04499455298953803
+          },
+          {
+            "epoca": 8,
+            "treino": 0.026435348967169887,
+            "validacao": 0.03921272592725485
+          },
+          {
+            "epoca": 9,
+            "treino": 0.02114411345562808,
+            "validacao": 0.035464035256473486
+          },
+          {
+            "epoca": 10,
+            "treino": 0.01804855337290041,
+            "validacao": 0.03464290902445373
+          },
+          {
+            "epoca": 11,
+            "treino": 0.015804690289451206,
+            "validacao": 0.02825526761886743
+          },
+          {
+            "epoca": 12,
+            "treino": 0.01375485858224153,
+            "validacao": 0.027699393428165173
+          }
+        ],
+        "transicoesTreino": 1856,
+        "tempoMs": 109.47093099999984,
+        "resultados": [
+          {
+            "semente": 477,
+            "lado": 9,
+            "previsao": {
+              "total": 224,
+              "acertos": 223,
+              "estados": 224,
+              "baseline": 163,
+              "termino": 223,
+              "nll": 0.01871084678480184,
+              "brier": 0.005079253238889028,
+              "erroRecompensa": 0.09375
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 12,
+              "recompensa": 7,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -162
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 12,
+              "recompensa": 9
+            }
+          },
+          {
+            "semente": 481,
+            "lado": 8,
+            "previsao": {
+              "total": 188,
+              "acertos": 188,
+              "estados": 188,
+              "baseline": 152,
+              "termino": 188,
+              "nll": 0.009825812409972602,
+              "brier": 0.0006386049320641734,
+              "erroRecompensa": 0
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 11,
+              "recompensa": 8,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -115
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 11,
+              "recompensa": 10
+            }
+          },
+          {
+            "semente": 487,
+            "lado": 9,
+            "previsao": {
+              "total": 228,
+              "acertos": 228,
+              "estados": 228,
+              "baseline": 173,
+              "termino": 228,
+              "nll": 0.013983869564828893,
+              "brier": 0.0026596307280441554,
+              "erroRecompensa": 0
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 10,
+              "recompensa": 11,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -126
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 12,
+              "recompensa": 9
+            }
+          },
+          {
+            "semente": 491,
+            "lado": 8,
+            "previsao": {
+              "total": 196,
+              "acertos": 195,
+              "estados": 196,
+              "baseline": 158,
+              "termino": 195,
+              "nll": 0.02791697449035008,
+              "brier": 0.011818941682728576,
+              "erroRecompensa": 0.10714285714285714
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 8,
+              "recompensa": 12,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -118
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 8,
+              "recompensa": 13
+            }
+          },
+          {
+            "semente": 499,
+            "lado": 9,
+            "previsao": {
+              "total": 228,
+              "acertos": 226,
+              "estados": 227,
+              "baseline": 177,
+              "termino": 228,
+              "nll": 0.04505137510923077,
+              "brier": 0.021089197325048815,
+              "erroRecompensa": 0.008771929824561403
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 12,
+              "recompensa": 8,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -141
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 14,
+              "recompensa": 6
+            }
+          },
+          {
+            "semente": 503,
+            "lado": 8,
+            "previsao": {
+              "total": 184,
+              "acertos": 182,
+              "estados": 183,
+              "baseline": 142,
+              "termino": 182,
+              "nll": 0.02913328677561706,
+              "brier": 0.013581656350336684,
+              "erroRecompensa": 0.2391304347826087
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 11,
+              "recompensa": 10,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -136
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 11,
+              "recompensa": 8
+            }
+          },
+          {
+            "semente": 509,
+            "lado": 9,
+            "previsao": {
+              "total": 232,
+              "acertos": 231,
+              "estados": 231,
+              "baseline": 179,
+              "termino": 231,
+              "nll": 0.018780049023917892,
+              "brier": 0.007032985363161616,
+              "erroRecompensa": 0.09913793103448276
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 12,
+              "recompensa": 5,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -143
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 12,
+              "recompensa": 9
+            }
+          },
+          {
+            "semente": 521,
+            "lado": 8,
+            "previsao": {
+              "total": 188,
+              "acertos": 187,
+              "estados": 188,
+              "baseline": 150,
+              "termino": 187,
+              "nll": 0.019728322895272262,
+              "brier": 0.008427407386181949,
+              "erroRecompensa": 0.11170212765957446
+            },
+            "plano": {
+              "confirmado": true,
+              "passos": 10,
+              "recompensa": 11,
+              "erroPasso": null
+            },
+            "aleatoria": {
+              "sucesso": false,
+              "passos": 80,
+              "recompensa": -113
+            },
+            "heuristica": {
+              "sucesso": true,
+              "passos": 10,
+              "recompensa": 9
+            }
+          }
+        ],
+        "resumo": {
+          "total": 1668,
+          "estados": 1665,
+          "baseline": 1294,
+          "termino": 1662,
+          "acertos": 1660,
+          "planos": 8,
+          "aleatoria": 0,
+          "heuristica": 8
+        }
+      }
+    ],
+    "mediaAcuraciaEstado": 0.9990007993605117,
+    "desvioPadraoPopulacional": 0.0007477332907222058
+  },
+  "rssNodeAoFinalBytes": 115273728
+}

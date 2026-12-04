@@ -1,0 +1,103 @@
+{
+  "versao": 1,
+  "metodo": "Net2Wider FFN por replicação e redistribuição",
+  "seed": 63,
+  "passosPorCandidato": 48,
+  "diferencaMaxInicial": 1.71661376953125e-05,
+  "criterios": {
+    "melhoraMinimaValidacao": 0.005,
+    "aumentoMaximoRetencao": 0.15,
+    "aumentoMaximoParametros": 0.2
+  },
+  "avaliacoes": {
+    "anterior": {
+      "config": {
+        "dim": 96,
+        "heads": 4,
+        "layers": 3,
+        "ff": 384,
+        "vocab": 1536,
+        "context": 256
+      },
+      "parametros": 479904,
+      "parametrosMudaram": 0,
+      "treino": null,
+      "validacao": {
+        "perda": 1.1602101498238315,
+        "perplexidade": 3.1906037104755587,
+        "posicoes": 1135,
+        "acuraciaTop1": 0.8211453744493392,
+        "janelas": 59
+      },
+      "retencao": {
+        "perda": 3.99683100382487,
+        "perplexidade": 54.42540256711812,
+        "posicoes": 9600,
+        "acuraciaTop1": 0.22104166666666666,
+        "janelas": 120
+      }
+    },
+    "controle": {
+      "config": {
+        "dim": 96,
+        "heads": 4,
+        "layers": 3,
+        "ff": 384,
+        "vocab": 1536,
+        "context": 256
+      },
+      "parametros": 479904,
+      "parametrosMudaram": 479903,
+      "treino": {
+        "segundos": 3.358610316001432,
+        "tokensAlvo": 37749
+      },
+      "validacao": {
+        "perda": 1.180584306758931,
+        "perplexidade": 3.2562763113858177,
+        "posicoes": 1135,
+        "acuraciaTop1": 0.8176211453744493,
+        "janelas": 59
+      },
+      "retencao": {
+        "perda": 4.0298900858561195,
+        "perplexidade": 56.25472771706911,
+        "posicoes": 9600,
+        "acuraciaTop1": 0.21666666666666667,
+        "janelas": 120
+      }
+    },
+    "candidato": {
+      "config": {
+        "dim": 96,
+        "heads": 4,
+        "layers": 3,
+        "ff": 480,
+        "vocab": 1536,
+        "context": 256
+      },
+      "parametros": 535200,
+      "parametrosMudaram": 535200,
+      "treino": {
+        "segundos": 2.9132996089974768,
+        "tokensAlvo": 37749
+      },
+      "validacao": {
+        "perda": 1.1816259644630196,
+        "perplexidade": 3.2596700039183393,
+        "posicoes": 1135,
+        "acuraciaTop1": 0.8167400881057268,
+        "janelas": 59
+      },
+      "retencao": {
+        "perda": 4.032146606445313,
+        "perplexidade": 56.38181099749709,
+        "posicoes": 9600,
+        "acuraciaTop1": 0.216875,
+        "janelas": 120
+      }
+    }
+  },
+  "aceito": false,
+  "checkpointCandidato": null
+}

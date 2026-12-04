@@ -1,5 +1,7 @@
 # Matriz do Projeto Gênese · 2.0.0-alpha.1
 
+Esta página registra a avaliação histórica da 2.0. A cobertura atual, os testes e as pendências estão na [matriz do Neural Core](matriz-neural-core.md).
+
 Os números acompanham as seções da especificação. O status refere-se ao recorte entregue na linha. Etapas A a K foram abordadas com profundidades diferentes. As capacidades da 1.0 estão descritas na auditoria. Produção permanece na versão anterior.
 
 | Seção | Status e recorte | Código, algoritmo e dependências | Evidência e trabalho restante |
